@@ -32,6 +32,7 @@ rules:
   - hostaggregates
   - images
   - keypairs
+  - leases
   - limits
   - networks
   - ports
@@ -77,6 +78,7 @@ rules:
   - hostaggregates/status
   - images/status
   - keypairs/status
+  - leases/status
   - limits/status
   - networks/status
   - ports/status
