@@ -4765,9 +4765,9 @@ func schema_openstack_resource_controller_v3_api_v1alpha1_HostAggregateFilter(re
 							Format:      "",
 						},
 					},
-					"description": {
+					"availabilityZone": {
 						SchemaProps: spec.SchemaProps{
-							Description: "description of the existing resource",
+							Description: "availabilityZone is the availability zone of the host aggregate.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -4871,9 +4871,9 @@ func schema_openstack_resource_controller_v3_api_v1alpha1_HostAggregateResourceS
 							Format:      "",
 						},
 					},
-					"description": {
+					"availabilityZone": {
 						SchemaProps: spec.SchemaProps{
-							Description: "description is a human-readable description for the resource.",
+							Description: "availabilityZone is the availability zone of the host aggregate. The availability zone must not include ‘:’ in its name.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -4898,16 +4898,50 @@ func schema_openstack_resource_controller_v3_api_v1alpha1_HostAggregateResourceS
 							Format:      "",
 						},
 					},
-					"description": {
+					"availabilityZone": {
 						SchemaProps: spec.SchemaProps{
-							Description: "description is a human-readable description for the resource.",
+							Description: "availabilityZone is the availability zone of the host aggregate.",
 							Type:        []string{"string"},
 							Format:      "",
+						},
+					},
+					"deleted": {
+						SchemaProps: spec.SchemaProps{
+							Description: "deleted is a boolean indicating whether this aggregate is deleted or not.",
+							Type:        []string{"boolean"},
+							Format:      "",
+						},
+					},
+					"uuid": {
+						SchemaProps: spec.SchemaProps{
+							Description: "uuid is the UUID of the host aggregate.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"createdAt": {
+						SchemaProps: spec.SchemaProps{
+							Description: "createdAt shows the date and time when the resource was created.",
+							Ref:         ref("k8s.io/apimachinery/pkg/apis/meta/v1.Time"),
+						},
+					},
+					"updatedAt": {
+						SchemaProps: spec.SchemaProps{
+							Description: "updatedAt shows the date and time when the resource was updated.",
+							Ref:         ref("k8s.io/apimachinery/pkg/apis/meta/v1.Time"),
+						},
+					},
+					"deletedAt": {
+						SchemaProps: spec.SchemaProps{
+							Description: "deletedAt shows the date and time when the resource was deleted.",
+							Ref:         ref("k8s.io/apimachinery/pkg/apis/meta/v1.Time"),
 						},
 					},
 				},
 			},
 		},
+		Dependencies: []string{
+			"k8s.io/apimachinery/pkg/apis/meta/v1.Time"},
 	}
 }
 

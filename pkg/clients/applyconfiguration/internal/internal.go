@@ -1300,7 +1300,7 @@ var schemaYAML = typed.YAMLObject(`types:
 - name: com.github.k-orc.openstack-resource-controller.v3.api.v1alpha1.HostAggregateFilter
   map:
     fields:
-    - name: description
+    - name: availabilityZone
       type:
         scalar: string
     - name: name
@@ -1318,7 +1318,7 @@ var schemaYAML = typed.YAMLObject(`types:
 - name: com.github.k-orc.openstack-resource-controller.v3.api.v1alpha1.HostAggregateResourceSpec
   map:
     fields:
-    - name: description
+    - name: availabilityZone
       type:
         scalar: string
     - name: name
@@ -1327,10 +1327,25 @@ var schemaYAML = typed.YAMLObject(`types:
 - name: com.github.k-orc.openstack-resource-controller.v3.api.v1alpha1.HostAggregateResourceStatus
   map:
     fields:
-    - name: description
+    - name: availabilityZone
       type:
         scalar: string
+    - name: createdAt
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.Time
+    - name: deleted
+      type:
+        scalar: boolean
+    - name: deletedAt
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.Time
     - name: name
+      type:
+        scalar: string
+    - name: updatedAt
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.Time
+    - name: uuid
       type:
         scalar: string
 - name: com.github.k-orc.openstack-resource-controller.v3.api.v1alpha1.HostAggregateSpec

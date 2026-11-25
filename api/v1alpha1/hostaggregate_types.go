@@ -16,6 +16,8 @@ limitations under the License.
 
 package v1alpha1
 
+import metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+
 // HostAggregateResourceSpec contains the desired state of the resource.
 type HostAggregateResourceSpec struct {
 	// name will be the name of the created resource. If not specified, the
@@ -23,19 +25,14 @@ type HostAggregateResourceSpec struct {
 	// +optional
 	Name *OpenStackName `json:"name,omitempty"`
 
-	// description is a human-readable description for the resource.
-	// +kubebuilder:validation:MinLength:=1
-	// +kubebuilder:validation:MaxLength:=255
+	// availabilityZone is the availability zone of the host aggregate.
+	// The availability zone must not include ‘:’ in its name.
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=255
+	// +kubebuilder:validation:Pattern=`^[^:]+$`
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="availabilityZone is immutable"
 	// +optional
-	Description *string `json:"description,omitempty"`
-
-	// TODO(scaffolding): Add more types.
-	// To see what is supported, you can take inspiration from the CreateOpts structure from
-	// github.com/gophercloud/gophercloud/v2/openstack/compute/v2/aggregates
-	//
-	// Until you have implemented mutability for the field, you must add a CEL validation
-	// preventing the field being modified:
-	// `// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="<fieldname> is immutable"`
+	AvailabilityZone string `json:"availabilityZone,omitempty"`
 }
 
 // HostAggregateFilter defines an existing resource by its properties
@@ -45,15 +42,11 @@ type HostAggregateFilter struct {
 	// +optional
 	Name *OpenStackName `json:"name,omitempty"`
 
-	// description of the existing resource
-	// +kubebuilder:validation:MinLength:=1
-	// +kubebuilder:validation:MaxLength:=255
+	// availabilityZone is the availability zone of the host aggregate.
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=255
 	// +optional
-	Description *string `json:"description,omitempty"`
-
-	// TODO(scaffolding): Add more types.
-	// To see what is supported, you can take inspiration from the ListOpts structure from
-	// github.com/gophercloud/gophercloud/v2/openstack/compute/v2/aggregates
+	AvailabilityZone *string `json:"availabilityZone,omitempty"`
 }
 
 // HostAggregateResourceStatus represents the observed state of the resource.
@@ -63,12 +56,28 @@ type HostAggregateResourceStatus struct {
 	// +optional
 	Name string `json:"name,omitempty"`
 
-	// description is a human-readable description for the resource.
-	// +kubebuilder:validation:MaxLength=1024
+	// availabilityZone is the availability zone of the host aggregate.
+	// +kubebuilder:validation:MaxLength=255
 	// +optional
-	Description string `json:"description,omitempty"`
+	AvailabilityZone string `json:"availabilityZone,omitempty"`
 
-	// TODO(scaffolding): Add more types.
-	// To see what is supported, you can take inspiration from the Aggregate structure from
-	// github.com/gophercloud/gophercloud/v2/openstack/compute/v2/aggregates
+	// deleted is a boolean indicating whether this aggregate is deleted or not.
+	// +optional
+	Deleted *bool `json:"deleted,omitempty"`
+
+	// uuid is the UUID of the host aggregate.
+	// +optional
+	UUID UUID `json:"uuid,omitempty"`
+
+	// createdAt shows the date and time when the resource was created.
+	// +optional
+	CreatedAt *metav1.Time `json:"createdAt,omitempty"`
+
+	// updatedAt shows the date and time when the resource was updated.
+	// +optional
+	UpdatedAt *metav1.Time `json:"updatedAt,omitempty"`
+
+	// deletedAt shows the date and time when the resource was deleted.
+	// +optional
+	DeletedAt *metav1.Time `json:"deletedAt,omitempty"`
 }

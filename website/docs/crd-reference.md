@@ -1692,7 +1692,7 @@ _Appears in:_
 | Field | Description | Default | Validation |
 | --- | --- | --- | --- |
 | `name` _[OpenStackName](#openstackname)_ | name of the existing resource |  | MaxLength: 255 <br />MinLength: 1 <br />Pattern: `^[^,]+$` <br />Optional: \{\} <br /> |
-| `description` _string_ | description of the existing resource |  | MaxLength: 255 <br />MinLength: 1 <br />Optional: \{\} <br /> |
+| `availabilityZone` _string_ | availabilityZone is the availability zone of the host aggregate. |  | MaxLength: 255 <br />MinLength: 1 <br />Optional: \{\} <br /> |
 
 
 #### HostAggregateImport
@@ -1729,7 +1729,7 @@ _Appears in:_
 | Field | Description | Default | Validation |
 | --- | --- | --- | --- |
 | `name` _[OpenStackName](#openstackname)_ | name will be the name of the created resource. If not specified, the<br />name of the ORC object will be used. |  | MaxLength: 255 <br />MinLength: 1 <br />Pattern: `^[^,]+$` <br />Optional: \{\} <br /> |
-| `description` _string_ | description is a human-readable description for the resource. |  | MaxLength: 255 <br />MinLength: 1 <br />Optional: \{\} <br /> |
+| `availabilityZone` _string_ | availabilityZone is the availability zone of the host aggregate.<br />The availability zone must not include ‘:’ in its name. |  | MaxLength: 255 <br />MinLength: 1 <br />Pattern: `^[^:]+$` <br />Optional: \{\} <br /> |
 
 
 #### HostAggregateResourceStatus
@@ -1746,7 +1746,12 @@ _Appears in:_
 | Field | Description | Default | Validation |
 | --- | --- | --- | --- |
 | `name` _string_ | name is a Human-readable name for the resource. Might not be unique. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
-| `description` _string_ | description is a human-readable description for the resource. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
+| `availabilityZone` _string_ | availabilityZone is the availability zone of the host aggregate. |  | MaxLength: 255 <br />Optional: \{\} <br /> |
+| `deleted` _boolean_ | deleted is a boolean indicating whether this aggregate is deleted or not. |  | Optional: \{\} <br /> |
+| `uuid` _[UUID](#uuid)_ | uuid is the UUID of the host aggregate. |  | Format: uuid <br />MaxLength: 36 <br />Optional: \{\} <br /> |
+| `createdAt` _[Time](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#time-v1-meta)_ | createdAt shows the date and time when the resource was created. |  | Optional: \{\} <br /> |
+| `updatedAt` _[Time](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#time-v1-meta)_ | updatedAt shows the date and time when the resource was updated. |  | Optional: \{\} <br /> |
+| `deletedAt` _[Time](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#time-v1-meta)_ | deletedAt shows the date and time when the resource was deleted. |  | Optional: \{\} <br /> |
 
 
 #### HostAggregateSpec
@@ -6231,6 +6236,19 @@ _Appears in:_
 | `segmentationID` _integer_ | segmentationID is the segmentation ID for the subport (e.g. VLAN ID). |  | Optional: \{\} <br /> |
 | `segmentationType` _string_ | segmentationType is the segmentation type for the subport (e.g. vlan). |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
 
+
+#### UUID
+
+_Underlying type:_ _string_
+
+
+
+_Validation:_
+- Format: uuid
+- MaxLength: 36
+
+_Appears in:_
+- [HostAggregateResourceStatus](#hostaggregateresourcestatus)
 
 
 

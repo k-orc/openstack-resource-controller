@@ -91,8 +91,9 @@ spec:
                       error state and will not continue to retry.
                     minProperties: 1
                     properties:
-                      description:
-                        description: description of the existing resource
+                      availabilityZone:
+                        description: availabilityZone is the availability zone of
+                          the host aggregate.
                         maxLength: 255
                         minLength: 1
                         type: string
@@ -151,12 +152,17 @@ spec:
 
                   resource must be specified if the management policy is `managed`.
                 properties:
-                  description:
-                    description: description is a human-readable description for the
-                      resource.
+                  availabilityZone:
+                    description: |-
+                      availabilityZone is the availability zone of the host aggregate.
+                      The availability zone must not include ‘:’ in its name.
                     maxLength: 255
                     minLength: 1
+                    pattern: ^[^:]+$
                     type: string
+                    x-kubernetes-validations:
+                    - message: availabilityZone is immutable
+                      rule: self == oldSelf
                   name:
                     description: |-
                       name will be the name of the created resource. If not specified, the
@@ -285,15 +291,39 @@ spec:
                 description: resource contains the observed state of the OpenStack
                   resource.
                 properties:
-                  description:
-                    description: description is a human-readable description for the
-                      resource.
-                    maxLength: 1024
+                  availabilityZone:
+                    description: availabilityZone is the availability zone of the
+                      host aggregate.
+                    maxLength: 255
+                    type: string
+                  createdAt:
+                    description: createdAt shows the date and time when the resource
+                      was created.
+                    format: date-time
+                    type: string
+                  deleted:
+                    description: deleted is a boolean indicating whether this aggregate
+                      is deleted or not.
+                    type: boolean
+                  deletedAt:
+                    description: deletedAt shows the date and time when the resource
+                      was deleted.
+                    format: date-time
                     type: string
                   name:
                     description: name is a Human-readable name for the resource. Might
                       not be unique.
                     maxLength: 1024
+                    type: string
+                  updatedAt:
+                    description: updatedAt shows the date and time when the resource
+                      was updated.
+                    format: date-time
+                    type: string
+                  uuid:
+                    description: uuid is the UUID of the host aggregate.
+                    format: uuid
+                    maxLength: 36
                     type: string
                 type: object
             type: object

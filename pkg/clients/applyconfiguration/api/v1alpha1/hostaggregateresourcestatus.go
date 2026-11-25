@@ -18,11 +18,21 @@ limitations under the License.
 
 package v1alpha1
 
+import (
+	apiv1alpha1 "github.com/k-orc/openstack-resource-controller/v3/api/v1alpha1"
+	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+)
+
 // HostAggregateResourceStatusApplyConfiguration represents a declarative configuration of the HostAggregateResourceStatus type for use
 // with apply.
 type HostAggregateResourceStatusApplyConfiguration struct {
-	Name        *string `json:"name,omitempty"`
-	Description *string `json:"description,omitempty"`
+	Name             *string           `json:"name,omitempty"`
+	AvailabilityZone *string           `json:"availabilityZone,omitempty"`
+	Deleted          *bool             `json:"deleted,omitempty"`
+	UUID             *apiv1alpha1.UUID `json:"uuid,omitempty"`
+	CreatedAt        *v1.Time          `json:"createdAt,omitempty"`
+	UpdatedAt        *v1.Time          `json:"updatedAt,omitempty"`
+	DeletedAt        *v1.Time          `json:"deletedAt,omitempty"`
 }
 
 // HostAggregateResourceStatusApplyConfiguration constructs a declarative configuration of the HostAggregateResourceStatus type for use with
@@ -39,10 +49,50 @@ func (b *HostAggregateResourceStatusApplyConfiguration) WithName(value string) *
 	return b
 }
 
-// WithDescription sets the Description field in the declarative configuration to the given value
+// WithAvailabilityZone sets the AvailabilityZone field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
-// If called multiple times, the Description field is set to the value of the last call.
-func (b *HostAggregateResourceStatusApplyConfiguration) WithDescription(value string) *HostAggregateResourceStatusApplyConfiguration {
-	b.Description = &value
+// If called multiple times, the AvailabilityZone field is set to the value of the last call.
+func (b *HostAggregateResourceStatusApplyConfiguration) WithAvailabilityZone(value string) *HostAggregateResourceStatusApplyConfiguration {
+	b.AvailabilityZone = &value
+	return b
+}
+
+// WithDeleted sets the Deleted field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the Deleted field is set to the value of the last call.
+func (b *HostAggregateResourceStatusApplyConfiguration) WithDeleted(value bool) *HostAggregateResourceStatusApplyConfiguration {
+	b.Deleted = &value
+	return b
+}
+
+// WithUUID sets the UUID field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the UUID field is set to the value of the last call.
+func (b *HostAggregateResourceStatusApplyConfiguration) WithUUID(value apiv1alpha1.UUID) *HostAggregateResourceStatusApplyConfiguration {
+	b.UUID = &value
+	return b
+}
+
+// WithCreatedAt sets the CreatedAt field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the CreatedAt field is set to the value of the last call.
+func (b *HostAggregateResourceStatusApplyConfiguration) WithCreatedAt(value v1.Time) *HostAggregateResourceStatusApplyConfiguration {
+	b.CreatedAt = &value
+	return b
+}
+
+// WithUpdatedAt sets the UpdatedAt field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the UpdatedAt field is set to the value of the last call.
+func (b *HostAggregateResourceStatusApplyConfiguration) WithUpdatedAt(value v1.Time) *HostAggregateResourceStatusApplyConfiguration {
+	b.UpdatedAt = &value
+	return b
+}
+
+// WithDeletedAt sets the DeletedAt field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the DeletedAt field is set to the value of the last call.
+func (b *HostAggregateResourceStatusApplyConfiguration) WithDeletedAt(value v1.Time) *HostAggregateResourceStatusApplyConfiguration {
+	b.DeletedAt = &value
 	return b
 }

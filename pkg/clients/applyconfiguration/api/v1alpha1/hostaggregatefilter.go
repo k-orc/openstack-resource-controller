@@ -25,8 +25,8 @@ import (
 // HostAggregateFilterApplyConfiguration represents a declarative configuration of the HostAggregateFilter type for use
 // with apply.
 type HostAggregateFilterApplyConfiguration struct {
-	Name        *apiv1alpha1.OpenStackName `json:"name,omitempty"`
-	Description *string                    `json:"description,omitempty"`
+	Name             *apiv1alpha1.OpenStackName `json:"name,omitempty"`
+	AvailabilityZone *string                    `json:"availabilityZone,omitempty"`
 }
 
 // HostAggregateFilterApplyConfiguration constructs a declarative configuration of the HostAggregateFilter type for use with
@@ -43,10 +43,10 @@ func (b *HostAggregateFilterApplyConfiguration) WithName(value apiv1alpha1.OpenS
 	return b
 }
 
-// WithDescription sets the Description field in the declarative configuration to the given value
+// WithAvailabilityZone sets the AvailabilityZone field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
-// If called multiple times, the Description field is set to the value of the last call.
-func (b *HostAggregateFilterApplyConfiguration) WithDescription(value string) *HostAggregateFilterApplyConfiguration {
-	b.Description = &value
+// If called multiple times, the AvailabilityZone field is set to the value of the last call.
+func (b *HostAggregateFilterApplyConfiguration) WithAvailabilityZone(value string) *HostAggregateFilterApplyConfiguration {
+	b.AvailabilityZone = &value
 	return b
 }
