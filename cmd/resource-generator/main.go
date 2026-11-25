@@ -276,6 +276,10 @@ var resources []templateFields = []templateFields{
 			`XValidation:rule="self.matches('^[1-9][0-9]{0,9}$') && int(self) <= 2147483647"`,
 		},
 	},
+	{
+		Name:         "SwiftContainer",
+		UsesNameAsID: true,
+	},
 }
 
 // These resources won't be generated
@@ -316,7 +320,7 @@ func main() {
 
 		controllerDirPath := filepath.Join("internal", "controllers", resource.NameLower)
 		if _, err := os.Stat(controllerDirPath); os.IsNotExist(err) {
-			err = os.Mkdir(controllerDirPath, 0755)
+			err = os.Mkdir(controllerDirPath, 0o755)
 			if err != nil {
 				panic(err)
 			}

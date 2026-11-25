@@ -43,6 +43,7 @@ rules:
   - sharenetworks
   - subnets
   - subnetpools
+  - swiftcontainers
   - trunks
   - users
   - volumes
