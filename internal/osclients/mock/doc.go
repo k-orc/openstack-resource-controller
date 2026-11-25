@@ -53,6 +53,9 @@ import (
 //go:generate mockgen -package mock -destination=group.go -source=../group.go github.com/k-orc/openstack-resource-controller/internal/osclients/mock GroupClient
 //go:generate /usr/bin/env bash -c "cat ../../../hack/boilerplate.go.txt group.go > _group.go && mv _group.go group.go"
 
+//go:generate mockgen -package mock -destination=hostaggregate.go -source=../hostaggregate.go github.com/k-orc/openstack-resource-controller/internal/osclients/mock HostAggregateClient
+//go:generate /usr/bin/env bash -c "cat ../../../hack/boilerplate.go.txt hostaggregate.go > _hostaggregate.go && mv _hostaggregate.go hostaggregate.go"
+
 //go:generate mockgen -package mock -destination=keypair.go -source=../keypair.go github.com/k-orc/openstack-resource-controller/internal/osclients/mock KeyPairClient
 //go:generate /usr/bin/env bash -c "cat ../../../hack/boilerplate.go.txt keypair.go > _keypair.go && mv _keypair.go keypair.go"
 

@@ -18,6 +18,7 @@ Package v1alpha1 contains API Schema definitions for the openstack v1alpha1 API 
 - [Flavor](#flavor)
 - [FloatingIP](#floatingip)
 - [Group](#group)
+- [HostAggregate](#hostaggregate)
 - [Image](#image)
 - [KeyPair](#keypair)
 - [Limit](#limit)
@@ -523,6 +524,7 @@ _Appears in:_
 - [FlavorSpec](#flavorspec)
 - [FloatingIPSpec](#floatingipspec)
 - [GroupSpec](#groupspec)
+- [HostAggregateSpec](#hostaggregatespec)
 - [ImageSpec](#imagespec)
 - [KeyPairSpec](#keypairspec)
 - [LimitSpec](#limitspec)
@@ -1656,6 +1658,137 @@ _Appears in:_
 | `TRACE` |  |
 
 
+#### HostAggregate
+
+
+
+HostAggregate is the Schema for an ORC resource.
+
+
+
+
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `apiVersion` _string_ | `openstack.k-orc.cloud/v1alpha1` | | |
+| `kind` _string_ | `HostAggregate` | | |
+| `metadata` _[ObjectMeta](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#objectmeta-v1-meta)_ | Refer to Kubernetes API documentation for fields of `metadata`. |  | Optional: \{\} <br /> |
+| `spec` _[HostAggregateSpec](#hostaggregatespec)_ | spec specifies the desired state of the resource. |  | Required: \{\} <br /> |
+| `status` _[HostAggregateStatus](#hostaggregatestatus)_ | status defines the observed state of the resource. |  | Optional: \{\} <br /> |
+
+
+#### HostAggregateFilter
+
+
+
+HostAggregateFilter defines an existing resource by its properties
+
+_Validation:_
+- MinProperties: 1
+
+_Appears in:_
+- [HostAggregateImport](#hostaggregateimport)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `name` _[OpenStackName](#openstackname)_ | name of the existing resource |  | MaxLength: 255 <br />MinLength: 1 <br />Pattern: `^[^,]+$` <br />Optional: \{\} <br /> |
+| `description` _string_ | description of the existing resource |  | MaxLength: 255 <br />MinLength: 1 <br />Optional: \{\} <br /> |
+
+
+#### HostAggregateImport
+
+
+
+HostAggregateImport specifies an existing resource which will be imported instead of
+creating a new one
+
+_Validation:_
+- MaxProperties: 1
+- MinProperties: 1
+
+_Appears in:_
+- [HostAggregateSpec](#hostaggregatespec)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `id` _string_ | id contains the unique identifier of an existing OpenStack resource. Note<br />that when specifying an import by ID, the resource MUST already exist.<br />The ORC object will enter an error state if the resource does not exist. |  | MaxLength: 10 <br />Optional: \{\} <br /> |
+| `filter` _[HostAggregateFilter](#hostaggregatefilter)_ | filter contains a resource query which is expected to return a single<br />result. The controller will continue to retry if filter returns no<br />results. If filter returns multiple results the controller will set an<br />error state and will not continue to retry. |  | MinProperties: 1 <br />Optional: \{\} <br /> |
+
+
+#### HostAggregateResourceSpec
+
+
+
+HostAggregateResourceSpec contains the desired state of the resource.
+
+
+
+_Appears in:_
+- [HostAggregateSpec](#hostaggregatespec)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `name` _[OpenStackName](#openstackname)_ | name will be the name of the created resource. If not specified, the<br />name of the ORC object will be used. |  | MaxLength: 255 <br />MinLength: 1 <br />Pattern: `^[^,]+$` <br />Optional: \{\} <br /> |
+| `description` _string_ | description is a human-readable description for the resource. |  | MaxLength: 255 <br />MinLength: 1 <br />Optional: \{\} <br /> |
+
+
+#### HostAggregateResourceStatus
+
+
+
+HostAggregateResourceStatus represents the observed state of the resource.
+
+
+
+_Appears in:_
+- [HostAggregateStatus](#hostaggregatestatus)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `name` _string_ | name is a Human-readable name for the resource. Might not be unique. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
+| `description` _string_ | description is a human-readable description for the resource. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
+
+
+#### HostAggregateSpec
+
+
+
+HostAggregateSpec defines the desired state of an ORC object.
+
+
+
+_Appears in:_
+- [HostAggregate](#hostaggregate)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `import` _[HostAggregateImport](#hostaggregateimport)_ | import refers to an existing OpenStack resource which will be imported instead of<br />creating a new one. |  | MaxProperties: 1 <br />MinProperties: 1 <br />Optional: \{\} <br /> |
+| `resource` _[HostAggregateResourceSpec](#hostaggregateresourcespec)_ | resource specifies the desired state of the resource.<br />resource may not be specified if the management policy is `unmanaged`.<br />resource must be specified if the management policy is `managed`. |  | Optional: \{\} <br /> |
+| `managementPolicy` _[ManagementPolicy](#managementpolicy)_ | managementPolicy defines how ORC will treat the object. Valid values are<br />`managed`: ORC will create, update, and delete the resource; `unmanaged`:<br />ORC will import an existing resource, and will not apply updates to it or<br />delete it. | managed | Enum: [managed unmanaged] <br />Optional: \{\} <br /> |
+| `managedOptions` _[ManagedOptions](#managedoptions)_ | managedOptions specifies options which may be applied to managed objects. |  | Optional: \{\} <br /> |
+| `resyncPeriod` _[Duration](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#duration-v1-meta)_ | resyncPeriod defines how frequently the controller will re-reconcile<br />this resource even when no changes have been detected. This overrides<br />the global default resync period. The value must be a valid Go duration<br />string, e.g. "10m", "1h". Set to "0s" to disable periodic resync for<br />this resource. Very low values may cause excessive OpenStack API load. |  | Optional: \{\} <br /> |
+| `cloudCredentialsRef` _[CloudCredentialsReference](#cloudcredentialsreference)_ | cloudCredentialsRef points to a secret containing OpenStack credentials |  | Required: \{\} <br /> |
+
+
+#### HostAggregateStatus
+
+
+
+HostAggregateStatus defines the observed state of an ORC resource.
+
+
+
+_Appears in:_
+- [HostAggregate](#hostaggregate)
+
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `conditions` _[Condition](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#condition-v1-meta) array_ | conditions represents the observed status of the object.<br />Known .status.conditions.type are: "Available", "Progressing"<br />Available represents the availability of the OpenStack resource. If it is<br />true then the resource is ready for use.<br />Progressing indicates whether the controller is still attempting to<br />reconcile the current state of the OpenStack resource to the desired<br />state. Progressing will be False either because the desired state has<br />been achieved, or because some terminal error prevents it from ever being<br />achieved and the controller is no longer attempting to reconcile. If<br />Progressing is True, an observer waiting on the resource should continue<br />to wait. |  | MaxItems: 32 <br />Optional: \{\} <br /> |
+| `id` _string_ | id is the unique identifier of the OpenStack resource. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
+| `resource` _[HostAggregateResourceStatus](#hostaggregateresourcestatus)_ | resource contains the observed state of the OpenStack resource. |  | Optional: \{\} <br /> |
+| `lastSyncTime` _[Time](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.29/#time-v1-meta)_ | lastSyncTime is the timestamp of the last successful reconciliation<br />that fetched state from OpenStack. It is updated each time the<br />controller successfully reads the resource state from the OpenStack<br />API. |  | Optional: \{\} <br /> |
+
+
 #### HostID
 
 
@@ -2669,6 +2802,7 @@ _Appears in:_
 - [FlavorSpec](#flavorspec)
 - [FloatingIPSpec](#floatingipspec)
 - [GroupSpec](#groupspec)
+- [HostAggregateSpec](#hostaggregatespec)
 - [ImageSpec](#imagespec)
 - [KeyPairSpec](#keypairspec)
 - [LimitSpec](#limitspec)
@@ -2716,6 +2850,7 @@ _Appears in:_
 - [FlavorSpec](#flavorspec)
 - [FloatingIPSpec](#floatingipspec)
 - [GroupSpec](#groupspec)
+- [HostAggregateSpec](#hostaggregatespec)
 - [ImageSpec](#imagespec)
 - [KeyPairSpec](#keypairspec)
 - [LimitSpec](#limitspec)
@@ -3033,6 +3168,8 @@ _Appears in:_
 - [ApplicationCredentialResourceSpec](#applicationcredentialresourcespec)
 - [FlavorFilter](#flavorfilter)
 - [FlavorResourceSpec](#flavorresourcespec)
+- [HostAggregateFilter](#hostaggregatefilter)
+- [HostAggregateResourceSpec](#hostaggregateresourcespec)
 - [ImageFilter](#imagefilter)
 - [ImageResourceSpec](#imageresourcespec)
 - [KeyPairFilter](#keypairfilter)

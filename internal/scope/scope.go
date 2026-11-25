@@ -56,6 +56,7 @@ type Scope interface {
 	NewRecordSetClient() (osclients.RecordSetClient, error)
 	NewEndpointClient() (osclients.EndpointClient, error)
 	NewGroupClient() (osclients.GroupClient, error)
+	NewHostAggregateClient() (osclients.HostAggregateClient, error)
 	NewIdentityClient() (osclients.IdentityClient, error)
 	NewImageClient() (osclients.ImageClient, error)
 	NewKeyPairClient() (osclients.KeyPairClient, error)

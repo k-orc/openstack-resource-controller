@@ -36,6 +36,7 @@ import (
 	"github.com/k-orc/openstack-resource-controller/v3/internal/controllers/floatingip"
 	"github.com/k-orc/openstack-resource-controller/v3/internal/controllers/generic/interfaces"
 	"github.com/k-orc/openstack-resource-controller/v3/internal/controllers/group"
+	"github.com/k-orc/openstack-resource-controller/v3/internal/controllers/hostaggregate"
 	"github.com/k-orc/openstack-resource-controller/v3/internal/controllers/image"
 	"github.com/k-orc/openstack-resource-controller/v3/internal/controllers/keypair"
 	"github.com/k-orc/openstack-resource-controller/v3/internal/controllers/limit"
@@ -155,6 +156,7 @@ func main() {
 		role.New(scopeFactory),
 		roleassignment.New(scopeFactory),
 		limit.New(scopeFactory),
+		hostaggregate.New(scopeFactory),
 	}
 
 	restConfig := ctrl.GetConfigOrDie()

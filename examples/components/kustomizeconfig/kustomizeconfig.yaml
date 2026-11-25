@@ -196,6 +196,8 @@ nameReference:
     path: spec/cloudCredentialsRef/secretName
   - kind: Group
     path: spec/cloudCredentialsRef/secretName
+  - kind: HostAggregate
+    path: spec/cloudCredentialsRef/secretName
   - kind: Image
     path: spec/cloudCredentialsRef/secretName
   - kind: KeyPair

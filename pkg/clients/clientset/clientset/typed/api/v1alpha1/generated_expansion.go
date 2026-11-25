@@ -34,6 +34,8 @@ type FloatingIPExpansion interface{}
 
 type GroupExpansion interface{}
 
+type HostAggregateExpansion interface{}
+
 type ImageExpansion interface{}
 
 type KeyPairExpansion interface{}

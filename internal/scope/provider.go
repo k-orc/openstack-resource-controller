@@ -314,6 +314,12 @@ func (s *providerScope) NewRoleAssignmentClient() (clients.RoleAssignmentClient,
 	return client, err
 }
 
+func (s *providerScope) NewHostAggregateClient() (clients.HostAggregateClient, error) {
+	client, err := clients.NewHostAggregateClient(s.providerClient, s.providerClientOpts)
+	s.checkNewClientError(err)
+	return client, err
+}
+
 func (s *providerScope) ExtractToken() (*tokens.Token, error) {
 	client, err := openstack.NewIdentityV3(s.providerClient, gophercloud.EndpointOpts{})
 	if err != nil {
