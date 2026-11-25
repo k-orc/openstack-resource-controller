@@ -19,10 +19,10 @@ package hostaggregate
 import (
 	"context"
 	"iter"
+	"strconv"
 
 	"github.com/gophercloud/gophercloud/v2/openstack/compute/v2/aggregates"
 	corev1 "k8s.io/api/core/v1"
-	"k8s.io/utils/ptr"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -55,7 +55,7 @@ var _ deleteResourceActuator = hostaggregateActuator{}
 var _ reconcileResourceActuator = hostaggregateActuator{}
 
 func (hostaggregateActuator) GetResourceID(osResource *osResourceT) string {
-	return osResource.ID
+	return strconv.Itoa(osResource.ID)
 }
 
 func (actuator hostaggregateActuator) GetOSResourceByID(ctx context.Context, id string) (*osResourceT, progress.ReconcileStatus) {
@@ -76,13 +76,13 @@ func (actuator hostaggregateActuator) ListOSResourcesForAdoption(ctx context.Con
 	// of gophercloud does not support, it's possible to perform client-side filtering.
 	// Check osclients.ResourceFilter
 
-	listOpts := aggregates.ListOpts{
-		Name:        getResourceName(orcObject),
-		Description: ptr.Deref(resourceSpec.Description, ""),
-		// TODO(scaffolding): Add more adoption filters
-	}
+	// listOpts := aggregates.ListOpts{
+	// 	Name:        getResourceName(orcObject),
+	// 	Description: ptr.Deref(resourceSpec.Description, ""),
+	// 	// TODO(scaffolding): Add more adoption filters
+	// }
 
-	return actuator.osClient.ListHostAggregates(ctx, listOpts), true
+	return actuator.osClient.ListHostAggregates(ctx), true
 }
 
 func (actuator hostaggregateActuator) ListOSResourcesForImport(ctx context.Context, obj orcObjectPT, filter filterT) (iter.Seq2[*osResourceT, error], progress.ReconcileStatus) {
@@ -90,20 +90,19 @@ func (actuator hostaggregateActuator) ListOSResourcesForImport(ctx context.Conte
 	// of gophercloud does not support, it's possible to perform client-side filtering.
 	// Check osclients.ResourceFilter
 
-	listOpts := aggregates.ListOpts{
-		Name:        string(ptr.Deref(filter.Name, "")),
-		Description: string(ptr.Deref(filter.Description, "")),
-		// TODO(scaffolding): Add more import filters
-	}
+	// listOpts := aggregates.ListOpts{
+	// 	Name:        string(ptr.Deref(filter.Name, "")),
+	// 	Description: string(ptr.Deref(filter.Description, "")),
+	// 	// TODO(scaffolding): Add more import filters
+	// }
 
-	return actuator.osClient.ListHostAggregates(ctx, listOpts), nil
+	return actuator.osClient.ListHostAggregates(ctx), nil
 }
 
 func (actuator hostaggregateActuator) CreateResource(ctx context.Context, obj orcObjectPT) (*osResourceT, progress.ReconcileStatus) {
 	resource := obj.Spec.Resource
 	createOpts := aggregates.CreateOpts{
-		Name:        getResourceName(obj),
-		Description: ptr.Deref(resource.Description, ""),
+		Name: getResourceName(obj),
 		// TODO(scaffolding): Add more fields
 	}
 
@@ -119,17 +118,15 @@ func (actuator hostaggregateActuator) CreateResource(ctx context.Context, obj or
 }
 
 func (actuator hostaggregateActuator) DeleteResource(ctx context.Context, _ orcObjectPT, resource *osResourceT) progress.ReconcileStatus {
-	return progress.WrapError(actuator.osClient.DeleteHostAggregate(ctx, resource.ID))
+	return progress.WrapError(actuator.osClient.DeleteHostAggregate(ctx, actuator.GetResourceID(resource)))
 }
 
 func (actuator hostaggregateActuator) updateResource(ctx context.Context, obj orcObjectPT, osResource *osResourceT) progress.ReconcileStatus {
 	log := ctrl.LoggerFrom(ctx)
-	resource := obj.Spec.Resource
 
 	updateOpts := aggregates.UpdateOpts{}
 
 	handleNameUpdate(&updateOpts, obj, osResource)
-	handleDescriptionUpdate(&updateOpts, resource, osResource)
 
 	// TODO(scaffolding): add handler for all fields supporting mutability
 
@@ -143,7 +140,7 @@ func (actuator hostaggregateActuator) updateResource(ctx context.Context, obj or
 		return nil
 	}
 
-	_, err = actuator.osClient.UpdateHostAggregate(ctx, osResource.ID, updateOpts)
+	_, err = actuator.osClient.UpdateHostAggregate(ctx, actuator.GetResourceID(osResource), updateOpts)
 
 	if err != nil {
 		if !orcerrors.IsRetryable(err) {
@@ -156,7 +153,7 @@ func (actuator hostaggregateActuator) updateResource(ctx context.Context, obj or
 }
 
 func needsUpdate(updateOpts aggregates.UpdateOpts) (bool, error) {
-	updateOptsMap, err := updateOpts.ToAggregateUpdateMap()
+	updateOptsMap, err := updateOpts.ToAggregatesUpdateMap()
 	if err != nil {
 		return false, err
 	}
@@ -172,14 +169,7 @@ func needsUpdate(updateOpts aggregates.UpdateOpts) (bool, error) {
 func handleNameUpdate(updateOpts *aggregates.UpdateOpts, obj orcObjectPT, osResource *osResourceT) {
 	name := getResourceName(obj)
 	if osResource.Name != name {
-		updateOpts.Name = &name
-	}
-}
-
-func handleDescriptionUpdate(updateOpts *aggregates.UpdateOpts, resource *resourceSpecT, osResource *osResourceT) {
-	description := ptr.Deref(resource.Description, "")
-	if osResource.Description != description {
-		updateOpts.Description = &description
+		updateOpts.Name = name
 	}
 }
 

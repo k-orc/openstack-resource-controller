@@ -102,17 +102,17 @@ func (mr *MockHostAggregateClientMockRecorder) GetHostAggregate(ctx, resourceID 
 }
 
 // ListHostAggregates mocks base method.
-func (m *MockHostAggregateClient) ListHostAggregates(ctx context.Context, listOpts aggregates.ListOptsBuilder) iter.Seq2[*aggregates.Aggregate, error] {
+func (m *MockHostAggregateClient) ListHostAggregates(ctx context.Context) iter.Seq2[*aggregates.Aggregate, error] {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListHostAggregates", ctx, listOpts)
+	ret := m.ctrl.Call(m, "ListHostAggregates", ctx)
 	ret0, _ := ret[0].(iter.Seq2[*aggregates.Aggregate, error])
 	return ret0
 }
 
 // ListHostAggregates indicates an expected call of ListHostAggregates.
-func (mr *MockHostAggregateClientMockRecorder) ListHostAggregates(ctx, listOpts any) *gomock.Call {
+func (mr *MockHostAggregateClientMockRecorder) ListHostAggregates(ctx any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListHostAggregates", reflect.TypeOf((*MockHostAggregateClient)(nil).ListHostAggregates), ctx, listOpts)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListHostAggregates", reflect.TypeOf((*MockHostAggregateClient)(nil).ListHostAggregates), ctx)
 }
 
 // UpdateHostAggregate mocks base method.
