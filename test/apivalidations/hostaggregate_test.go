@@ -17,7 +17,10 @@ limitations under the License.
 package apivalidations
 
 import (
+	"context"
+
 	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -27,7 +30,7 @@ import (
 
 const (
 	hostaggregateName = "hostaggregate"
-	hostaggregateID   = "265c9e4f-0f5a-46e4-9f3f-fb8de25ae120"
+	hostaggregateID   = "12345"
 )
 
 func hostaggregateStub(namespace *corev1.Namespace) *orcv1alpha1.HostAggregate {
@@ -94,12 +97,23 @@ var _ = Describe("ORC HostAggregate API validations", func() {
 		},
 	})
 
-	// TODO(scaffolding): Add more resource-specific validation tests.
-	// Some common things to test:
-	// - Immutability of fields with `self == oldSelf` validation
-	// - Enum validation (valid and invalid values)
-	// - Numeric range validation (min/max bounds)
-	// - Tag uniqueness (if the resource has tags with listType=set)
-	// - Format validation (CIDR, UUID, etc.)
-	// - Cross-field validation rules
+	It("should have immutable AvailabilityZone", func(ctx context.Context) {
+		obj := hostaggregateStub(namespace)
+		patch := baseHostAggregatePatch(obj)
+		patch.Spec.WithResource(testHostAggregateResource().
+			WithAvailabilityZone("Zone"))
+		Expect(applyObj(ctx, obj, patch)).To(Succeed())
+
+		patch.Spec.WithResource(testHostAggregateResource().
+			WithAvailabilityZone("Changed"))
+		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("availabilityZone is immutable")))
+	})
+
+	It("should reject an AvailiabilityZone with a colon", func(ctx context.Context) {
+		obj := hostaggregateStub(namespace)
+		patch := baseHostAggregatePatch(obj)
+		patch.Spec.WithResource(testHostAggregateResource().
+			WithAvailabilityZone("Zone:Zone"))
+		Expect(applyObj(ctx, obj, patch)).NotTo(Succeed())
+	})
 })

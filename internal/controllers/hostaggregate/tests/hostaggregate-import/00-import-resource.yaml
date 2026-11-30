@@ -5,11 +5,10 @@ metadata:
   name: hostaggregate-import
 spec:
   cloudCredentialsRef:
-    cloudName: openstack
+    cloudName: openstack-admin
     secretName: openstack-clouds
   managementPolicy: unmanaged
   import:
     filter:
       name: hostaggregate-import-external
-      description: HostAggregate hostaggregate-import-external from "hostaggregate-import" test
-      # TODO(scaffolding): Add all fields supported by the filter
+      availabilityZone: Zone

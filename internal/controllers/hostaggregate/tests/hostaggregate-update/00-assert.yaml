@@ -6,8 +6,6 @@ resourceRefs:
       kind: HostAggregate
       name: hostaggregate-update
       ref: hostaggregate
-assertAll:
-    - celExpr: "!has(hostaggregate.status.resource.description)"
 ---
 apiVersion: openstack.k-orc.cloud/v1alpha1
 kind: HostAggregate
@@ -16,7 +14,6 @@ metadata:
 status:
   resource:
     name: hostaggregate-update
-    # TODO(scaffolding): Add matches for more fields
   conditions:
   - type: Available
     status: "True"
