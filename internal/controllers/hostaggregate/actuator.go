@@ -72,38 +72,47 @@ func (actuator hostaggregateActuator) ListOSResourcesForAdoption(ctx context.Con
 		return nil, false
 	}
 
-	// TODO(scaffolding) If you need to filter resources on fields that the List() function
-	// of gophercloud does not support, it's possible to perform client-side filtering.
-	// Check osclients.ResourceFilter
+	var filters []osclients.ResourceFilter[osResourceT]
 
-	// listOpts := aggregates.ListOpts{
-	// 	Name:        getResourceName(orcObject),
-	// 	Description: ptr.Deref(resourceSpec.Description, ""),
-	// 	// TODO(scaffolding): Add more adoption filters
-	// }
+	// Add client-side filters
+	name := getResourceName(orcObject)
+	filters = append(filters, func(f *aggregates.Aggregate) bool {
+		return f.Name == name
+	})
 
-	return actuator.osClient.ListHostAggregates(ctx), true
+	filters = append(filters, func(f *aggregates.Aggregate) bool {
+		return f.AvailabilityZone == resourceSpec.AvailabilityZone
+	})
+
+	hostaggregates := actuator.osClient.ListHostAggregates(ctx)
+	return osclients.Filter(hostaggregates, filters...), true
 }
 
 func (actuator hostaggregateActuator) ListOSResourcesForImport(ctx context.Context, obj orcObjectPT, filter filterT) (iter.Seq2[*osResourceT, error], progress.ReconcileStatus) {
-	// TODO(scaffolding) If you need to filter resources on fields that the List() function
-	// of gophercloud does not support, it's possible to perform client-side filtering.
-	// Check osclients.ResourceFilter
+	var filters []osclients.ResourceFilter[osResourceT]
 
-	// listOpts := aggregates.ListOpts{
-	// 	Name:        string(ptr.Deref(filter.Name, "")),
-	// 	Description: string(ptr.Deref(filter.Description, "")),
-	// 	// TODO(scaffolding): Add more import filters
-	// }
+	// Add client-side filters
+	if filter.Name != nil {
+		filters = append(filters, func(f *aggregates.Aggregate) bool {
+			return f.Name == string(*filter.Name)
+		})
+	}
 
-	return actuator.osClient.ListHostAggregates(ctx), nil
+	if filter.AvailabilityZone != nil {
+		filters = append(filters, func(f *aggregates.Aggregate) bool {
+			return f.AvailabilityZone == *filter.AvailabilityZone
+		})
+	}
+
+	hostaggregates := actuator.osClient.ListHostAggregates(ctx)
+	return osclients.Filter(hostaggregates, filters...), nil
 }
 
 func (actuator hostaggregateActuator) CreateResource(ctx context.Context, obj orcObjectPT) (*osResourceT, progress.ReconcileStatus) {
 	resource := obj.Spec.Resource
 	createOpts := aggregates.CreateOpts{
-		Name: getResourceName(obj),
-		// TODO(scaffolding): Add more fields
+		Name:             getResourceName(obj),
+		AvailabilityZone: resource.AvailabilityZone,
 	}
 
 	osResource, err := actuator.osClient.CreateHostAggregate(ctx, createOpts)
@@ -127,8 +136,6 @@ func (actuator hostaggregateActuator) updateResource(ctx context.Context, obj or
 	updateOpts := aggregates.UpdateOpts{}
 
 	handleNameUpdate(&updateOpts, obj, osResource)
-
-	// TODO(scaffolding): add handler for all fields supporting mutability
 
 	needsUpdate, err := needsUpdate(updateOpts)
 	if err != nil {
@@ -158,7 +165,7 @@ func needsUpdate(updateOpts aggregates.UpdateOpts) (bool, error) {
 		return false, err
 	}
 
-	updateMap, ok := updateOptsMap["aggregates"].(map[string]any)
+	updateMap, ok := updateOptsMap["aggregate"].(map[string]any)
 	if !ok {
 		updateMap = make(map[string]any)
 	}

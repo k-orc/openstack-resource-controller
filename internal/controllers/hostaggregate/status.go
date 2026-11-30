@@ -50,10 +50,25 @@ func (hostaggregateStatusWriter) ResourceAvailableStatus(orcObject *orcv1alpha1.
 
 func (hostaggregateStatusWriter) ApplyResourceStatus(log logr.Logger, osResource *osResourceT, statusApply *statusApplyT) {
 	resourceStatus := orcapplyconfigv1alpha1.HostAggregateResourceStatus().
-		WithName(osResource.Name)
+		WithName(osResource.Name).
+		WithAvailabilityZone(osResource.AvailabilityZone).
+		WithDeleted(osResource.Deleted)
 
-	// TODO(scaffolding): add all of the fields supported in the HostAggregateResourceStatus struct
-	// If a zero-value isn't expected in the response, place it behind a conditional
+	if osResource.UUID != "" {
+		resourceStatus.WithUUID(orcv1alpha1.UUID(osResource.UUID))
+	}
+
+	if !osResource.CreatedAt.IsZero() {
+		resourceStatus.WithCreatedAt(metav1.NewTime(osResource.CreatedAt))
+	}
+
+	if !osResource.UpdatedAt.IsZero() {
+		resourceStatus.WithUpdatedAt(metav1.NewTime(osResource.UpdatedAt))
+	}
+
+	if !osResource.DeletedAt.IsZero() {
+		resourceStatus.WithDeletedAt(metav1.NewTime(osResource.DeletedAt))
+	}
 
 	statusApply.WithResource(resourceStatus)
 }
