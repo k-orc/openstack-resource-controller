@@ -122,8 +122,8 @@ type LeaseReservation struct {
 //
 // A lease is only Available while Blazar reports it as ACTIVE. A lease which
 // starts in the future is created immediately but stays Progressing until its
-// start date. A lease which has ended (TERMINATED) or failed (ERROR) can no
-// longer become Available, and is reported as a terminal error.
+// start date. A lease which has ended (TERMINATED) is no longer Available. A
+// lease which has failed (ERROR) is reported as a terminal error.
 // +kubebuilder:validation:XValidation:rule="self == oldSelf",message="LeaseResourceSpec is immutable"
 // +kubebuilder:validation:XValidation:rule="!has(self.startDate) || timestamp(self.endDate) > timestamp(self.startDate)",message="endDate must be later than startDate"
 type LeaseResourceSpec struct {

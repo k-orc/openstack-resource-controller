@@ -2694,8 +2694,8 @@ LeaseResourceSpec contains the desired state of the resource.
 
 A lease is only Available while Blazar reports it as ACTIVE. A lease which
 starts in the future is created immediately but stays Progressing until its
-start date. A lease which has ended (TERMINATED) or failed (ERROR) can no
-longer become Available, and is reported as a terminal error.
+start date. A lease which has ended (TERMINATED) is no longer Available. A
+lease which has failed (ERROR) is reported as a terminal error.
 
 
 

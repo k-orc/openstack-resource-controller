@@ -60,21 +60,20 @@ func (leaseStatusWriter) ResourceAvailableStatus(orcObject *orcv1alpha1.Lease, o
 
 	switch osResource.Status {
 	case LeaseStatusActive:
-		return metav1.ConditionTrue, nil
+		// Wake up when the lease ends to update its status
+		return metav1.ConditionTrue, progress.NewReconcileStatus().WithRequeue(pollingPeriodUntil(time.Until(osResource.EndDate)))
 	case LeaseStatusTerminated, LeaseStatusError:
-		// checkStatus reports these as terminal
 		return metav1.ConditionFalse, nil
 	case LeaseStatusPending:
-		// A lease may start days after it was created. Wake up when it is
-		// due rather than polling the whole time.
-		return metav1.ConditionFalse, progress.WaitingOnOpenStack(progress.WaitingOnReady, pendingPollingPeriod(time.Until(osResource.StartDate)))
+		// Wake up when the lease is due to start
+		return metav1.ConditionFalse, progress.WaitingOnOpenStack(progress.WaitingOnReady, pollingPeriodUntil(time.Until(osResource.StartDate)))
 	default:
 		return metav1.ConditionFalse, progress.WaitingOnOpenStack(progress.WaitingOnReady, leaseAvailablePollingPeriod)
 	}
 }
 
-func pendingPollingPeriod(untilStart time.Duration) time.Duration {
-	return min(max(untilStart, leaseAvailablePollingPeriod), leasePendingMaxPollingPeriod)
+func pollingPeriodUntil(until time.Duration) time.Duration {
+	return min(max(until, leaseAvailablePollingPeriod), leaseMaxPollingPeriod)
 }
 
 func (leaseStatusWriter) ApplyResourceStatus(log logr.Logger, osResource *osResourceT, statusApply *statusApplyT) {

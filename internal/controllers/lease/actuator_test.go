@@ -123,21 +123,21 @@ func TestReservationOpts(t *testing.T) {
 	}
 }
 
-func TestPendingPollingPeriod(t *testing.T) {
+func TestPollingPeriodUntil(t *testing.T) {
 	testCases := []struct {
-		name       string
-		untilStart time.Duration
-		expected   time.Duration
+		name     string
+		until    time.Duration
+		expected time.Duration
 	}{
-		{name: "Start date passed", untilStart: -time.Minute, expected: leaseAvailablePollingPeriod},
-		{name: "Starting soon", untilStart: time.Second, expected: leaseAvailablePollingPeriod},
-		{name: "Starting within the maximum", untilStart: 5 * time.Minute, expected: 5 * time.Minute},
-		{name: "Starting in days", untilStart: 72 * time.Hour, expected: leasePendingMaxPollingPeriod},
+		{name: "Date passed", until: -time.Minute, expected: leaseAvailablePollingPeriod},
+		{name: "Due soon", until: time.Second, expected: leaseAvailablePollingPeriod},
+		{name: "Due within the maximum", until: 5 * time.Minute, expected: 5 * time.Minute},
+		{name: "Due in days", until: 72 * time.Hour, expected: leaseMaxPollingPeriod},
 	}
 
 	for _, tt := range testCases {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := pendingPollingPeriod(tt.untilStart); got != tt.expected {
+			if got := pollingPeriodUntil(tt.until); got != tt.expected {
 				t.Errorf("expected %v, got %v", tt.expected, got)
 			}
 		})
@@ -151,7 +151,7 @@ func TestCheckStatus(t *testing.T) {
 	}{
 		{status: LeaseStatusPending},
 		{status: LeaseStatusActive},
-		{status: LeaseStatusTerminated, wantTerminal: true},
+		{status: LeaseStatusTerminated},
 		{status: LeaseStatusError, wantTerminal: true},
 	}
 
@@ -160,6 +160,50 @@ func TestCheckStatus(t *testing.T) {
 			reconcileStatus := leaseActuator{}.checkStatus(context.TODO(), nil, &osResourceT{Status: tt.status})
 			if isTerminal(reconcileStatus.GetError()) != tt.wantTerminal {
 				t.Errorf("expected terminal: %v, got: %v", tt.wantTerminal, reconcileStatus.GetError())
+			}
+		})
+	}
+}
+
+func TestResourceAvailableStatus(t *testing.T) {
+	testCases := []struct {
+		name            string
+		osResource      *osResourceT
+		wantAvailable   metav1.ConditionStatus
+		wantProgressing bool
+		wantRequeue     bool
+	}{
+		{
+			name:          "Active waits for end date",
+			osResource:    &osResourceT{Status: LeaseStatusActive, EndDate: time.Now().Add(time.Hour)},
+			wantAvailable: metav1.ConditionTrue,
+			wantRequeue:   true,
+		},
+		{
+			name:          "Terminated",
+			osResource:    &osResourceT{Status: LeaseStatusTerminated},
+			wantAvailable: metav1.ConditionFalse,
+		},
+		{
+			name:            "Pending waits for start date",
+			osResource:      &osResourceT{Status: LeaseStatusPending, StartDate: time.Now().Add(time.Hour)},
+			wantAvailable:   metav1.ConditionFalse,
+			wantProgressing: true,
+			wantRequeue:     true,
+		},
+	}
+
+	for _, tt := range testCases {
+		t.Run(tt.name, func(t *testing.T) {
+			available, reconcileStatus := leaseStatusWriter{}.ResourceAvailableStatus(&orcv1alpha1.Lease{}, tt.osResource)
+			if available != tt.wantAvailable {
+				t.Errorf("expected available %v, got %v", tt.wantAvailable, available)
+			}
+			if progressing, _ := reconcileStatus.NeedsReschedule(); progressing != tt.wantProgressing {
+				t.Errorf("expected progressing %v, got %v", tt.wantProgressing, progressing)
+			}
+			if requeue := reconcileStatus.GetRequeue() > 0; requeue != tt.wantRequeue {
+				t.Errorf("expected requeue %v, got %v", tt.wantRequeue, requeue)
 			}
 		})
 	}

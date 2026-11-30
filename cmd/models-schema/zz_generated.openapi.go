@@ -6391,7 +6391,7 @@ func schema_openstack_resource_controller_v3_api_v1alpha1_LeaseResourceSpec(ref 
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "LeaseResourceSpec contains the desired state of the resource.\n\nA lease is only Available while Blazar reports it as ACTIVE. A lease which starts in the future is created immediately but stays Progressing until its start date. A lease which has ended (TERMINATED) or failed (ERROR) can no longer become Available, and is reported as a terminal error.",
+				Description: "LeaseResourceSpec contains the desired state of the resource.\n\nA lease is only Available while Blazar reports it as ACTIVE. A lease which starts in the future is created immediately but stays Progressing until its start date. A lease which has ended (TERMINATED) is no longer Available. A lease which has failed (ERROR) is reported as a terminal error.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"name": {

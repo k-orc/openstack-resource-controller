@@ -51,8 +51,8 @@ type (
 // The frequency to poll when waiting for the resource to become available
 const leaseAvailablePollingPeriod = 15 * time.Second
 
-// The longest time to wait before checking on a lease which has not started yet
-const leasePendingMaxPollingPeriod = 10 * time.Minute
+// The longest time to wait before checking on a lease again
+const leaseMaxPollingPeriod = 10 * time.Minute
 
 // The frequency to poll when waiting for the resource to be deleted
 const leaseDeletingPollingPeriod = 15 * time.Second
@@ -259,19 +259,13 @@ func (actuator leaseActuator) GetResourceReconcilers(ctx context.Context, orcObj
 	}, nil
 }
 
-// checkStatus stops reconciling a lease once it can no longer become
-// available. Waiting for a lease to start is handled by the status writer.
+// checkStatus stops reconciling a lease which has failed.
 func (leaseActuator) checkStatus(_ context.Context, _ orcObjectPT, osResource *osResourceT) progress.ReconcileStatus {
-	switch osResource.Status {
-	case LeaseStatusError:
+	if osResource.Status == LeaseStatusError {
 		return progress.WrapError(
 			orcerrors.Terminal(orcv1alpha1.ConditionReasonUnrecoverableError, "Lease is in ERROR state"))
-	case LeaseStatusTerminated:
-		return progress.WrapError(
-			orcerrors.Terminal(orcv1alpha1.ConditionReasonUnrecoverableError, "Lease has ended"))
-	default:
-		return nil
 	}
+	return nil
 }
 
 type leaseHelperFactory struct{}
