@@ -75,6 +75,7 @@ kubectl delete -f $ORC_RELEASE
 | flavor                      |         |    ✔    |     ✔    |
 | floating ip                 |         |    ◐    |     ◐    |
 | group                       |         |    ✔    |     ✔    |
+| host aggregate              |         |         |     ◐    |
 | image                       |    ✔    |    ✔    |     ✔    |
 | keypair                     |         |    ◐    |     ◐    |
 | limit                       |         |         |     ✔    |
