@@ -141,6 +141,7 @@ type ServerInterfaceStatus struct {
 // ServerResourceSpec contains the desired state of a server
 // +kubebuilder:validation:XValidation:rule="has(self.imageRef) || has(self.bootVolume)",message="either imageRef or bootVolume must be specified"
 // +kubebuilder:validation:XValidation:rule="!(has(self.imageRef) && has(self.bootVolume))",message="imageRef and bootVolume are mutually exclusive"
+// +kubebuilder:validation:XValidation:rule="!has(self.serverGroupRef) || !has(self.schedulerHints) || !has(self.schedulerHints.serverGroupRef)",message="serverGroupRef and schedulerHints.serverGroupRef are mutually exclusive"
 type ServerResourceSpec struct {
 	// name will be the name of the created resource. If not specified, the
 	// name of the ORC object will be used.
@@ -185,6 +186,17 @@ type ServerResourceSpec struct {
 	// +listType=atomic
 	// +optional
 	Volumes []ServerVolumeSpec `json:"volumes,omitempty"`
+
+	// serverGroupRef is a reference to a ServerGroup object. The server
+	// will be created in the server group. It is mutually exclusive with
+	// schedulerHints.serverGroupRef.
+	//
+	// Deprecated: use schedulerHints.serverGroupRef instead. This field is
+	// retained for compatibility with manifests written for ORC v2.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="serverGroupRef is immutable"
+	// +orc:kustomize:ref=ServerGroup
+	ServerGroupRef *KubernetesNameRef `json:"serverGroupRef,omitempty"`
 
 	// availabilityZone is the availability zone in which to create the server.
 	// +kubebuilder:validation:MaxLength=255
@@ -242,7 +254,8 @@ type ServerMetadata struct {
 // ServerSchedulerHints provides hints to the Nova scheduler for server placement.
 type ServerSchedulerHints struct {
 	// serverGroupRef is a reference to a ServerGroup object. The server will be
-	// scheduled on a host in the specified server group.
+	// scheduled on a host in the specified server group. It is mutually
+	// exclusive with the deprecated spec.resource.serverGroupRef.
 	// +optional
 	// +orc:kustomize:ref=ServerGroup
 	ServerGroupRef *KubernetesNameRef `json:"serverGroupRef,omitempty"`

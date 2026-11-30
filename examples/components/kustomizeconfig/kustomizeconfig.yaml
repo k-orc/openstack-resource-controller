@@ -262,6 +262,8 @@ nameReference:
 - fieldSpecs:
   - kind: Server
     path: spec/resource/schedulerHints/serverGroupRef
+  - kind: Server
+    path: spec/resource/serverGroupRef
   kind: ServerGroup
 - fieldSpecs:
   - kind: ApplicationCredential

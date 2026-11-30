@@ -72,3 +72,51 @@ func TestHandleNameUpdate(t *testing.T) {
 
 	}
 }
+
+func TestEffectiveServerGroupRef(t *testing.T) {
+	ref := ptr.To[orcv1alpha1.KubernetesNameRef]
+	testCases := []struct {
+		name     string
+		resource *orcv1alpha1.ServerResourceSpec
+		expected *orcv1alpha1.KubernetesNameRef
+	}{
+		{name: "Nil resource", resource: nil, expected: nil},
+		{name: "No server group", resource: &orcv1alpha1.ServerResourceSpec{}, expected: nil},
+		{
+			name:     "Scheduler hints without server group",
+			resource: &orcv1alpha1.ServerResourceSpec{SchedulerHints: &orcv1alpha1.ServerSchedulerHints{}},
+			expected: nil,
+		},
+		{
+			name:     "Deprecated top-level reference",
+			resource: &orcv1alpha1.ServerResourceSpec{ServerGroupRef: ref("legacy")},
+			expected: ref("legacy"),
+		},
+		{
+			name: "Scheduler hints reference",
+			resource: &orcv1alpha1.ServerResourceSpec{
+				SchedulerHints: &orcv1alpha1.ServerSchedulerHints{ServerGroupRef: ref("nested")},
+			},
+			expected: ref("nested"),
+		},
+		{
+			name: "Deprecated reference with unrelated scheduler hints",
+			resource: &orcv1alpha1.ServerResourceSpec{
+				ServerGroupRef: ref("legacy"),
+				SchedulerHints: &orcv1alpha1.ServerSchedulerHints{
+					DifferentHostServerRefs: []orcv1alpha1.KubernetesNameRef{"other"},
+				},
+			},
+			expected: ref("legacy"),
+		},
+	}
+
+	for _, tt := range testCases {
+		t.Run(tt.name, func(t *testing.T) {
+			got := effectiveServerGroupRef(tt.resource)
+			if ptr.Deref(got, "") != ptr.Deref(tt.expected, "") || (got == nil) != (tt.expected == nil) {
+				t.Errorf("Expected %v, got %v", ptr.Deref(tt.expected, "<nil>"), ptr.Deref(got, "<nil>"))
+			}
+		})
+	}
+}

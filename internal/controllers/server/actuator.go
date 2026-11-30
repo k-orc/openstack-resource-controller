@@ -151,26 +151,39 @@ func (actuator serverActuator) ListOSResourcesForImport(ctx context.Context, obj
 	return wrapServers(actuator.osClient.ListServers(ctx, listOpts)), nil
 }
 
+// effectiveServerGroupRef returns the server group reference from either
+// schedulerHints.serverGroupRef or the deprecated top-level serverGroupRef.
+// API validation ensures that at most one of them is set.
+func effectiveServerGroupRef(resource *orcv1alpha1.ServerResourceSpec) *orcv1alpha1.KubernetesNameRef {
+	if resource == nil {
+		return nil
+	}
+	if resource.SchedulerHints != nil && resource.SchedulerHints.ServerGroupRef != nil {
+		return resource.SchedulerHints.ServerGroupRef
+	}
+	return resource.ServerGroupRef //nolint:staticcheck // Read the deprecated field for v2 compatibility
+}
+
 func (actuator serverActuator) getSchedulerHints(ctx context.Context, obj *orcv1alpha1.Server, resource *orcv1alpha1.ServerResourceSpec) (servers.SchedulerHintOpts, progress.ReconcileStatus) {
 	hints := servers.SchedulerHintOpts{}
-
-	if resource.SchedulerHints == nil {
-		return hints, progress.NewReconcileStatus()
-	}
-
-	schedHints := resource.SchedulerHints
 	reconcileStatus := progress.NewReconcileStatus()
 
-	// Resolve ServerGroupRef to server group ID
+	// Resolve the server group reference to a server group ID
 	sg, sgReconcileStatus := dependency.FetchDependency[*orcv1alpha1.ServerGroup](
 		ctx, actuator.k8sClient, obj.Namespace,
-		schedHints.ServerGroupRef, "ServerGroup",
+		effectiveServerGroupRef(resource), "ServerGroup",
 		orcv1alpha1.IsAvailable,
 	)
 	reconcileStatus = reconcileStatus.WithReconcileStatus(sgReconcileStatus)
 	if sg.Status.ID != nil {
 		hints.Group = *sg.Status.ID
 	}
+
+	if resource.SchedulerHints == nil {
+		return hints, reconcileStatus
+	}
+
+	schedHints := resource.SchedulerHints
 
 	// Resolve differentHostServerRefs to server IDs
 	if len(schedHints.DifferentHostServerRefs) > 0 {

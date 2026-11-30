@@ -5112,6 +5112,7 @@ _Appears in:_
 | `userData` _[UserDataSpec](#userdataspec)_ | userData specifies data which will be made available to the server at<br />boot time, either via the metadata service or a config drive. It is<br />typically read by a configuration service such as cloud-init or ignition. |  | MaxProperties: 1 <br />MinProperties: 1 <br />Optional: \{\} <br /> |
 | `ports` _[ServerPortSpec](#serverportspec) array_ | ports defines a list of ports which will be attached to the server. |  | MaxItems: 64 <br />MaxProperties: 1 <br />MinProperties: 1 <br />Required: \{\} <br /> |
 | `volumes` _[ServerVolumeSpec](#servervolumespec) array_ | volumes is a list of volumes attached to the server. |  | MaxItems: 64 <br />MinProperties: 1 <br />Optional: \{\} <br /> |
+| `serverGroupRef` _[KubernetesNameRef](#kubernetesnameref)_ | serverGroupRef is a reference to a ServerGroup object. The server<br />will be created in the server group. It is mutually exclusive with<br />schedulerHints.serverGroupRef.<br />Deprecated: use schedulerHints.serverGroupRef instead. This field is<br />retained for compatibility with manifests written for ORC v2. |  | MaxLength: 253 <br />MinLength: 1 <br />Optional: \{\} <br /> |
 | `availabilityZone` _string_ | availabilityZone is the availability zone in which to create the server. |  | MaxLength: 255 <br />Optional: \{\} <br /> |
 | `keypairRef` _[KubernetesNameRef](#kubernetesnameref)_ | keypairRef is a reference to a KeyPair object. The server will be<br />created with this keypair for SSH access. |  | MaxLength: 253 <br />MinLength: 1 <br />Optional: \{\} <br /> |
 | `tags` _[ServerTag](#servertag) array_ | tags is a list of tags which will be applied to the server. |  | MaxItems: 50 <br />MaxLength: 80 <br />MinLength: 1 <br />Optional: \{\} <br /> |
@@ -5159,7 +5160,7 @@ _Appears in:_
 
 | Field | Description | Default | Validation |
 | --- | --- | --- | --- |
-| `serverGroupRef` _[KubernetesNameRef](#kubernetesnameref)_ | serverGroupRef is a reference to a ServerGroup object. The server will be<br />scheduled on a host in the specified server group. |  | MaxLength: 253 <br />MinLength: 1 <br />Optional: \{\} <br /> |
+| `serverGroupRef` _[KubernetesNameRef](#kubernetesnameref)_ | serverGroupRef is a reference to a ServerGroup object. The server will be<br />scheduled on a host in the specified server group. It is mutually<br />exclusive with the deprecated spec.resource.serverGroupRef. |  | MaxLength: 253 <br />MinLength: 1 <br />Optional: \{\} <br /> |
 | `differentHostServerRefs` _[KubernetesNameRef](#kubernetesnameref) array_ | differentHostServerRefs is a list of references to Server objects.<br />The server will be scheduled on a different host than all specified servers. |  | MaxItems: 64 <br />MaxLength: 253 <br />MinLength: 1 <br />Optional: \{\} <br /> |
 | `sameHostServerRefs` _[KubernetesNameRef](#kubernetesnameref) array_ | sameHostServerRefs is a list of references to Server objects.<br />The server will be scheduled on the same host as all specified servers. |  | MaxItems: 64 <br />MaxLength: 253 <br />MinLength: 1 <br />Optional: \{\} <br /> |
 | `query` _string_ | query is a conditional statement that results in compute nodes<br />able to host the server. |  | MaxLength: 1024 <br />Optional: \{\} <br /> |
