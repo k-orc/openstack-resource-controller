@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Bug fixes
+
+- Server: Restored `spec.resource.serverGroupRef`, removed in v3.0-pre1, as a
+  deprecated alias of `spec.resource.schedulerHints.serverGroupRef`. Server manifests
+  written for v2 are accepted again without changes. The two fields are mutually
+  exclusive. If you upgraded from v2 to v3.0-pre1, re-apply your Server manifests: see
+  the [upgrade guide](howto/upgrading.md#server-servergroupref).
+
 ## v3.0-pre1 - October 14, 2026
 
 This is the first pre-release of ORC v3. This release is safe to use in
@@ -58,7 +68,8 @@ For detailed migration instructions, see the [upgrade guide](howto/upgrading.md#
 
 - **Server: `serverGroupRef` moved to `schedulerHints`**: The field
   `spec.resource.serverGroupRef` has been removed. Use
-  `spec.resource.schedulerHints.serverGroupRef` instead.
+  `spec.resource.schedulerHints.serverGroupRef` instead. The next release restores the
+  top-level field as a deprecated alias.
 
 - **Network: `status.resource.provider` replaced by `status.resource.segments`**: The
   single `provider` object in status has been replaced by a `segments` list that can
@@ -66,9 +77,10 @@ For detailed migration instructions, see the [upgrade guide](howto/upgrading.md#
   `status.resource.provider` must switch to `status.resource.segments`.
 
 - **Port: `securityGroupRefs` changed from `[]OpenStackName` to `[]KubernetesNameRef`**:
-  Values were previously raw OpenStack security group names. They are now references to ORC
-  SecurityGroup objects. Existing Port manifests must be updated to reference ORC
-  SecurityGroup object names. (Fixes [#438](https://github.com/k-orc/openstack-resource-controller/issues/438))
+  This is a Go type change. The values were already references to ORC SecurityGroup
+  objects in v2, so existing Port manifests do not need to change. The maximum length of
+  each item is now 253 characters, the maximum length of a Kubernetes object name.
+  (Fixes [#438](https://github.com/k-orc/openstack-resource-controller/issues/438))
 
 - **Status `bool` fields changed to `*bool`**: Five status fields changed from bare `bool`
   to `*bool` so that `false` is distinguishable from unset in JSON. The affected fields are:

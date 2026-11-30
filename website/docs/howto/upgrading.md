@@ -46,21 +46,35 @@ this field must handle the pointer (e.g. using `ptr.Deref`).
 
 ### Server: serverGroupRef
 
-The field `spec.resource.serverGroupRef` has been removed. Use
-`spec.resource.schedulerHints.serverGroupRef` instead.
+The field `spec.resource.serverGroupRef` is deprecated in favor of
+`spec.resource.schedulerHints.serverGroupRef`. Manifests written for v2 keep
+working without changes. The two fields are mutually exclusive; new manifests
+should use `schedulerHints`.
 
 ```yaml
-# Before (v2)
+# Deprecated (v2)
 spec:
   resource:
     serverGroupRef: my-server-group
 
-# After (v3)
+# Preferred (v3)
 spec:
   resource:
     schedulerHints:
       serverGroupRef: my-server-group
 ```
+
+You can move an existing Server to the new field by applying its updated
+manifest, as long as the Server does not already have `schedulerHints`.
+`schedulerHints` is immutable once set, so a Server that has other scheduler
+hints must keep using the deprecated field.
+
+v3.0-pre1 removed the top-level field without deprecating it. If you upgraded
+from v2 to v3.0-pre1, the API server dropped the field from any Server that was
+written while the v3.0-pre1 CRDs were installed, including by the controller
+updating its status. Existing OpenStack servers keep their server group, but
+ORC no longer uses it if it has to re-create the server. After upgrading,
+re-apply your Server manifests using either field.
 
 ### Network: provider to segments
 
@@ -95,7 +109,8 @@ creation time.
 The Go type of `securityGroupRefs` changed from `[]OpenStackName` to
 `[]KubernetesNameRef`. The YAML representation is identical (a list of
 strings), so no manifest changes are needed. The values were always intended to
-be ORC SecurityGroup object names.
+be ORC SecurityGroup object names. The maximum length of each item changed from
+255 to 253 characters, the maximum length of a Kubernetes object name.
 
 Go code that references this field type must be updated accordingly.
 
