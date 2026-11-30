@@ -1,0 +1,17 @@
+# Configuration for crdify, used by hack/verify-crd-compat.sh.
+# See https://github.com/kubernetes-sigs/crdify/blob/main/docs/validations.md
+validations:
+  # Descriptions change with documentation fixes. Semantic changes are
+  # caught in review.
+  - name: description
+    enforcement: None
+  # Removing a pattern or adding an enum value loosens validation, which is
+  # compatible for clients writing the API.
+  - name: pattern
+    enforcement: Error
+    configuration:
+      removalPolicy: Allow
+  - name: enum
+    enforcement: Error
+    configuration:
+      additionPolicy: Allow

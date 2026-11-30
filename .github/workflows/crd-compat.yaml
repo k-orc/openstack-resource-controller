@@ -1,0 +1,52 @@
+name: CRD compatibility
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - labeled
+      - unlabeled
+    paths:
+      - 'config/crd/bases/**'
+      - 'hack/crdify-config.yaml'
+      - 'hack/verify-crd-compat.sh'
+
+permissions:
+  contents: read
+
+jobs:
+  crdify:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # tag=v7.0.1
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Calculate go version
+      id: vars
+      run: echo "go_version=$(make go-version)" >> $GITHUB_OUTPUT
+
+    - name: Set up Go
+      uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # tag=v7.0.0
+      with:
+        go-version: ${{ steps.vars.outputs.go_version }}
+
+    # Compare against the PR base so that only changes introduced by this PR
+    # are reported. Intentional changes, such as a new CEL rule that cannot
+    # invalidate existing objects, can be accepted with the
+    # crd-compat-override label.
+    - name: Check CRD compatibility
+      run: |
+        if ! make verify-crd-compat CRD_COMPAT_BASE="$BASE_SHA"; then
+          if [ "$OVERRIDE" = "true" ]; then
+            echo "::warning::Incompatible CRD changes accepted with the crd-compat-override label"
+          else
+            echo "::error::Incompatible CRD changes. If they are intentional and safe, add the crd-compat-override label and explain why in the PR description."
+            exit 1
+          fi
+        fi
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        OVERRIDE: ${{ contains(github.event.pull_request.labels.*.name, 'crd-compat-override') }}
