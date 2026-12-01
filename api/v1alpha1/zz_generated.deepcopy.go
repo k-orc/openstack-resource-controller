@@ -6935,6 +6935,11 @@ func (in *ServerResourceSpec) DeepCopyInto(out *ServerResourceSpec) {
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
 	}
+	if in.ServerGroupRef != nil {
+		in, out := &in.ServerGroupRef, &out.ServerGroupRef
+		*out = new(KubernetesNameRef)
+		**out = **in
+	}
 	if in.KeypairRef != nil {
 		in, out := &in.KeypairRef, &out.KeypairRef
 		*out = new(KubernetesNameRef)

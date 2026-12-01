@@ -23,6 +23,9 @@
 - color: 'D73A4A'
   description: Do not merge
   name: hold
+- color: 'E99695'
+  description: Accept intentional CRD changes reported by the CRD compatibility check
+  name: crd-compat-override
 - color: 'F9D0C4'
   description: Additional information requested
   name: needinfo

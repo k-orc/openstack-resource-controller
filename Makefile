@@ -104,6 +104,13 @@ verify-generated: generate
 		echo "generated files are out of date, run make generate"; exit 1; \
 	fi
 
+# CRD_COMPAT_BASE is the git ref to compare CRDs against. Defaults to the most
+# recent release tag.
+CRD_COMPAT_BASE ?=
+.PHONY: verify-crd-compat
+verify-crd-compat: crdify ## Errors if CRDs changed incompatibly since CRD_COMPAT_BASE.
+	CRDIFY=$(CRDIFY) hack/verify-crd-compat.sh $(CRD_COMPAT_BASE)
+
 .PHONY: fmt
 fmt: ## Run go fmt against code.
 	go fmt ./...
@@ -331,6 +338,7 @@ MOCKGEN = $(LOCALBIN)/mockgen
 KUTTL = $(LOCALBIN)/kubectl-kuttl
 GOVULNCHECK = $(LOCALBIN)/govulncheck
 OPERATOR_SDK = $(LOCALBIN)/operator-sdk
+CRDIFY = $(LOCALBIN)/crdify
 
 ## Tool Versions
 KUSTOMIZE_VERSION ?= v5.8.1
@@ -341,6 +349,7 @@ MOCKGEN_VERSION ?= v0.6.0
 KUTTL_VERSION ?= v0.28.0
 GOVULNCHECK_VERSION ?= v1.1.4
 OPERATOR_SDK_VERSION ?= v1.42.2
+CRDIFY_VERSION ?= v0.6.0
 
 .PHONY: kustomize
 kustomize: $(KUSTOMIZE) ## Download kustomize locally if necessary.
@@ -400,6 +409,11 @@ $(GOVULNCHECK): $(LOCALBIN)
 operator-sdk: $(OPERATOR_SDK) ## Download operator-sdk locally if necessary.
 $(OPERATOR_SDK): $(LOCALBIN)
 	$(call go-install-tool,$(OPERATOR_SDK),github.com/operator-framework/operator-sdk/cmd/operator-sdk,$(OPERATOR_SDK_VERSION))
+
+.PHONY: crdify
+crdify: $(CRDIFY) ## Download crdify locally if necessary.
+$(CRDIFY): $(LOCALBIN)
+	$(call go-install-tool,$(CRDIFY),sigs.k8s.io/crdify,$(CRDIFY_VERSION))
 
 # go-install-tool will 'go install' any package with custom target and name of binary, if it doesn't exist
 # $1 - target path with name of binary

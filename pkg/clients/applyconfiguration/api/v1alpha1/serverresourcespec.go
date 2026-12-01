@@ -32,6 +32,7 @@ type ServerResourceSpecApplyConfiguration struct {
 	UserData         *UserDataSpecApplyConfiguration         `json:"userData,omitempty"`
 	Ports            []ServerPortSpecApplyConfiguration      `json:"ports,omitempty"`
 	Volumes          []ServerVolumeSpecApplyConfiguration    `json:"volumes,omitempty"`
+	ServerGroupRef   *apiv1alpha1.KubernetesNameRef          `json:"serverGroupRef,omitempty"`
 	AvailabilityZone *string                                 `json:"availabilityZone,omitempty"`
 	KeypairRef       *apiv1alpha1.KubernetesNameRef          `json:"keypairRef,omitempty"`
 	Tags             []apiv1alpha1.ServerTag                 `json:"tags,omitempty"`
@@ -109,6 +110,14 @@ func (b *ServerResourceSpecApplyConfiguration) WithVolumes(values ...*ServerVolu
 		}
 		b.Volumes = append(b.Volumes, *values[i])
 	}
+	return b
+}
+
+// WithServerGroupRef sets the ServerGroupRef field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the ServerGroupRef field is set to the value of the last call.
+func (b *ServerResourceSpecApplyConfiguration) WithServerGroupRef(value apiv1alpha1.KubernetesNameRef) *ServerResourceSpecApplyConfiguration {
+	b.ServerGroupRef = &value
 	return b
 }
 

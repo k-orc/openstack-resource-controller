@@ -3875,6 +3875,9 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: schedulerHints
       type:
         namedType: com.github.k-orc.openstack-resource-controller.v3.api.v1alpha1.ServerSchedulerHints
+    - name: serverGroupRef
+      type:
+        scalar: string
     - name: tags
       type:
         list:

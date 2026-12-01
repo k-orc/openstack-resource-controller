@@ -175,6 +175,70 @@ var _ = Describe("ORC Server API validations", func() {
 		Expect(applyObj(ctx, server, patch)).To(MatchError(ContainSubstring("schedulerHints is immutable")))
 	})
 
+	It("should accept the deprecated top-level serverGroupRef", func(ctx context.Context) {
+		server := serverStub(namespace)
+		patch := baseServerPatch(server)
+		patch.Spec.WithResource(testServerResource().WithServerGroupRef("sg-a"))
+		Expect(applyObj(ctx, server, patch)).To(Succeed())
+		Expect(server.Spec.Resource.ServerGroupRef).To(HaveValue(Equal(orcv1alpha1.KubernetesNameRef("sg-a")))) //nolint:staticcheck // Testing the deprecated field
+	})
+
+	It("should accept the deprecated serverGroupRef with other scheduler hints", func(ctx context.Context) {
+		server := serverStub(namespace)
+		patch := baseServerPatch(server)
+		patch.Spec.WithResource(testServerResource().
+			WithServerGroupRef("sg-a").
+			WithSchedulerHints(applyconfigv1alpha1.ServerSchedulerHints().WithDifferentHostServerRefs("other")))
+		Expect(applyObj(ctx, server, patch)).To(Succeed())
+	})
+
+	It("should reject both serverGroupRef spellings", func(ctx context.Context) {
+		server := serverStub(namespace)
+		patch := baseServerPatch(server)
+		patch.Spec.WithResource(testServerResource().
+			WithServerGroupRef("sg-a").
+			WithSchedulerHints(applyconfigv1alpha1.ServerSchedulerHints().WithServerGroupRef("sg-a")))
+		Expect(applyObj(ctx, server, patch)).To(MatchError(ContainSubstring("serverGroupRef and schedulerHints.serverGroupRef are mutually exclusive")))
+	})
+
+	It("should have immutable deprecated serverGroupRef", func(ctx context.Context) {
+		server := serverStub(namespace)
+		patch := baseServerPatch(server)
+		patch.Spec.WithResource(testServerResource().WithServerGroupRef("sg-a"))
+		Expect(applyObj(ctx, server, patch)).To(Succeed())
+
+		patch.Spec.WithResource(testServerResource().WithServerGroupRef("sg-b"))
+		Expect(applyObj(ctx, server, patch)).To(MatchError(ContainSubstring("serverGroupRef is immutable")))
+	})
+
+	It("should allow moving the deprecated serverGroupRef under schedulerHints", func(ctx context.Context) {
+		server := serverStub(namespace)
+		patch := baseServerPatch(server)
+		patch.Spec.WithResource(testServerResource().WithServerGroupRef("sg-a"))
+		Expect(applyObj(ctx, server, patch)).To(Succeed())
+
+		patch.Spec.WithResource(testServerResource().
+			WithSchedulerHints(applyconfigv1alpha1.ServerSchedulerHints().WithServerGroupRef("sg-a")))
+		Expect(applyObj(ctx, server, patch)).To(Succeed())
+		Expect(server.Spec.Resource.ServerGroupRef).To(BeNil()) //nolint:staticcheck // Testing the deprecated field
+		Expect(server.Spec.Resource.SchedulerHints.ServerGroupRef).To(HaveValue(Equal(orcv1alpha1.KubernetesNameRef("sg-a"))))
+	})
+
+	It("should reject moving the deprecated serverGroupRef into existing schedulerHints", func(ctx context.Context) {
+		server := serverStub(namespace)
+		patch := baseServerPatch(server)
+		patch.Spec.WithResource(testServerResource().
+			WithServerGroupRef("sg-a").
+			WithSchedulerHints(applyconfigv1alpha1.ServerSchedulerHints().WithDifferentHostServerRefs("other")))
+		Expect(applyObj(ctx, server, patch)).To(Succeed())
+
+		patch.Spec.WithResource(testServerResource().
+			WithSchedulerHints(applyconfigv1alpha1.ServerSchedulerHints().
+				WithDifferentHostServerRefs("other").
+				WithServerGroupRef("sg-a")))
+		Expect(applyObj(ctx, server, patch)).To(MatchError(ContainSubstring("schedulerHints is immutable")))
+	})
+
 	It("should have immutable keypairRef", func(ctx context.Context) {
 		server := serverStub(namespace)
 		patch := baseServerPatch(server)

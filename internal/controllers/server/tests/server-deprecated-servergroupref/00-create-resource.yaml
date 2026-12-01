@@ -1,0 +1,31 @@
+---
+apiVersion: openstack.k-orc.cloud/v1alpha1
+kind: Port
+metadata:
+  name: server-deprecated-servergroupref
+spec:
+  cloudCredentialsRef:
+    cloudName: openstack
+    secretName: openstack-clouds
+  managementPolicy: managed
+  resource:
+    networkRef: server-deprecated-servergroupref
+    addresses:
+      - subnetRef: server-deprecated-servergroupref
+---
+# Use the deprecated top-level serverGroupRef, as written for ORC v2
+apiVersion: openstack.k-orc.cloud/v1alpha1
+kind: Server
+metadata:
+  name: server-deprecated-servergroupref
+spec:
+  cloudCredentialsRef:
+    cloudName: openstack
+    secretName: openstack-clouds
+  managementPolicy: managed
+  resource:
+    imageRef: server-deprecated-servergroupref
+    flavorRef: server-deprecated-servergroupref
+    ports:
+      - portRef: server-deprecated-servergroupref
+    serverGroupRef: server-deprecated-servergroupref

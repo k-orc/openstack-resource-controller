@@ -1,0 +1,15 @@
+---
+apiVersion: openstack.k-orc.cloud/v1alpha1
+kind: Server
+metadata:
+  name: server-deprecated-servergroupref
+status:
+  conditions:
+    - type: Available
+      message: Waiting for ServerGroup/server-deprecated-servergroupref to be created
+      status: "False"
+      reason: Progressing
+    - type: Progressing
+      message: Waiting for ServerGroup/server-deprecated-servergroupref to be created
+      status: "True"
+      reason: Progressing

@@ -131,12 +131,12 @@ var (
 	serverGroupDependency = dependency.NewDependency[*orcv1alpha1.ServerList, *orcv1alpha1.ServerGroup](
 		"spec.resource.schedulerHints.serverGroupRef",
 		func(server *orcv1alpha1.Server) []string {
-			resource := server.Spec.Resource
-			if resource == nil || resource.SchedulerHints == nil || resource.SchedulerHints.ServerGroupRef == nil {
+			ref := effectiveServerGroupRef(server.Spec.Resource)
+			if ref == nil {
 				return nil
 			}
 
-			return []string{string(*resource.SchedulerHints.ServerGroupRef)}
+			return []string{string(*ref)}
 		},
 	)
 

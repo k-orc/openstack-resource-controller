@@ -12732,6 +12732,13 @@ func schema_openstack_resource_controller_v3_api_v1alpha1_ServerResourceSpec(ref
 							},
 						},
 					},
+					"serverGroupRef": {
+						SchemaProps: spec.SchemaProps{
+							Description: "serverGroupRef is a reference to a ServerGroup object. The server will be created in the server group. It is mutually exclusive with schedulerHints.serverGroupRef.\n\nDeprecated: use schedulerHints.serverGroupRef instead. This field is retained for compatibility with manifests written for ORC v2.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
 					"availabilityZone": {
 						SchemaProps: spec.SchemaProps{
 							Description: "availabilityZone is the availability zone in which to create the server.",
@@ -12970,7 +12977,7 @@ func schema_openstack_resource_controller_v3_api_v1alpha1_ServerSchedulerHints(r
 				Properties: map[string]spec.Schema{
 					"serverGroupRef": {
 						SchemaProps: spec.SchemaProps{
-							Description: "serverGroupRef is a reference to a ServerGroup object. The server will be scheduled on a host in the specified server group.",
+							Description: "serverGroupRef is a reference to a ServerGroup object. The server will be scheduled on a host in the specified server group. It is mutually exclusive with the deprecated spec.resource.serverGroupRef.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
