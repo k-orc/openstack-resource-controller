@@ -78,6 +78,31 @@ when a change is intentional and safe (for example a status field removal, or
 a CEL rule that cannot reject existing objects), add the `crd-compat-override`
 label and explain why in the pull request description.
 
+## Immutable fields
+
+Use `+orc:immutableOnCreate` to freeze a field when a managed resource is
+created, regardless of whether the field is optional or required:
+
+```go
+// +orc:immutableOnCreate
+AvailabilityZone string `json:"availabilityZone,omitempty"`
+```
+
+`make manifests` emits the same parent-scoped CEL transition rule for all
+fields marked this way. It freezes presence and value as seen by validation:
+
+- An optional field without a default cannot be added, removed, or changed.
+- A required field cannot be changed; the schema already requires its presence.
+- A defaulted field cannot change its effective value. Omission is equivalent
+  to supplying the schema default explicitly.
+
+The marker supports non-nullable fields directly on a resource spec. Removing
+an optional ancestor could otherwise skip the rule. A managed object cannot
+omit `spec.resource` or change its management policy.
+
+Use explicit CEL for exceptions such as one-way transitions or alias migrations.
+Test the allowed and rejected transitions when adding an immutable field.
+
 ## Logging
 
 ORC uses four logging levels defined in `internal/logging/levels.go`:
