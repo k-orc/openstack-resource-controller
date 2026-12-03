@@ -171,9 +171,6 @@ spec:
                     - 6
                     format: int32
                     type: integer
-                    x-kubernetes-validations:
-                    - message: ipVersion is immutable
-                      rule: self == oldSelf
                   name:
                     description: |-
                       name will be the name of the created resource. If not specified, the
@@ -188,22 +185,28 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: projectRef is immutable
-                      rule: self == oldSelf
                   shared:
                     description: |-
                       shared indicates whether this resource is shared across all
-                      projects or not. By default, only admin users can change set
-                      this value. We can't unshared a shared address scope; Neutron
-                      enforces this.
+                      projects or not. By default, only admin users can set this value.
+                      Once true, it cannot be set to false or removed.
                     type: boolean
-                    x-kubernetes-validations:
-                    - message: shared address scope can't be unshared
-                      rule: '!(oldSelf && !self)'
                 required:
                 - ipVersion
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .ipVersion
+                  message: ipVersion is immutable
+                  rule: has(self.ipVersion) == has(oldSelf.ipVersion) && (!has(self.ipVersion)
+                    || self.ipVersion == oldSelf.ipVersion)
+                - fieldPath: .projectRef
+                  message: projectRef is immutable
+                  rule: has(self.projectRef) == has(oldSelf.projectRef) && (!has(self.projectRef)
+                    || self.projectRef == oldSelf.projectRef)
+                - fieldPath: .shared
+                  message: shared address scope can't be unshared
+                  rule: '!has(oldSelf.shared) || !oldSelf.shared || (has(self.shared)
+                    && self.shared)'
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile

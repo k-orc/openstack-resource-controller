@@ -157,9 +157,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: defaultProjectRef is immutable
-                      rule: self == oldSelf
                   description:
                     description: description is a human-readable description for the
                       resource.
@@ -172,9 +169,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: domainRef is immutable
-                      rule: self == oldSelf
                   enabled:
                     description: enabled defines whether a user is enabled or disabled
                     type: boolean
@@ -198,6 +192,15 @@ spec:
                 x-kubernetes-validations:
                 - message: passwordRef may not be removed once set
                   rule: '!has(oldSelf.passwordRef) || has(self.passwordRef)'
+                - fieldPath: .defaultProjectRef
+                  message: defaultProjectRef is immutable
+                  rule: has(self.defaultProjectRef) == has(oldSelf.defaultProjectRef)
+                    && (!has(self.defaultProjectRef) || self.defaultProjectRef ==
+                    oldSelf.defaultProjectRef)
+                - fieldPath: .domainRef
+                  message: domainRef is immutable
+                  rule: has(self.domainRef) == has(oldSelf.domainRef) && (!has(self.domainRef)
+                    || self.domainRef == oldSelf.domainRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile

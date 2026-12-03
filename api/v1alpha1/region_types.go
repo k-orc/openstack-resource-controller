@@ -23,7 +23,7 @@ type RegionResourceSpec struct {
 	// matches the upstream validator.
 	// If not specified, the name of the ORC object will be used.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="name is immutable"
+	// +orc:immutableOnCreate
 	Name *OpenStackName `json:"name,omitempty"`
 
 	// description is a human-readable description for the resource.

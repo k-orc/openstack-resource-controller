@@ -46,7 +46,8 @@ Verify types follow the structure described in AGENTS.md § "API Types Structure
 ### Immutability
 
 - [ ] Fully immutable resources (rare, e.g., ServerGroup) apply `+kubebuilder:validation:XValidation:rule="self == oldSelf"` at the struct level.
-- [ ] Partially mutable resources apply `rule="self == oldSelf"` on individual immutable fields, leaving mutable fields unmarked.
+- [ ] Partially mutable resources use `+orc:immutableOnCreate` on direct immutable resource spec fields, leaving mutable fields unmarked.
+- [ ] Custom transitions use explicit CEL. Rules that restrict presence must run on a parent that cannot be omitted during the update.
 - [ ] Immutability validation messages are descriptive (e.g., `"imageRef is immutable"`).
 
 ### Field Conventions

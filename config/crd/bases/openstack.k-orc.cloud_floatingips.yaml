@@ -245,9 +245,6 @@ spec:
                     maxLength: 45
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: fixedIP is immutable
-                      rule: self == oldSelf
                   floatingIP:
                     description: |-
                       floatingIP is the IP that will be assigned to the floatingip. If not set, it will
@@ -255,36 +252,24 @@ spec:
                     maxLength: 45
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: floatingIP is immutable
-                      rule: self == oldSelf
                   floatingNetworkRef:
                     description: floatingNetworkRef references the network to which
                       the floatingip is associated.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: floatingNetworkRef is immutable
-                      rule: self == oldSelf
                   floatingSubnetRef:
                     description: floatingSubnetRef references the subnet to which
                       the floatingip is associated.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: floatingSubnetRef is immutable
-                      rule: self == oldSelf
                   portRef:
                     description: portRef is a reference to the ORC Port which this
                       resource is associated with.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: portRef is immutable
-                      rule: self == oldSelf
                   projectRef:
                     description: |-
                       projectRef is a reference to the ORC Project this resource is associated with.
@@ -292,9 +277,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: projectRef is immutable
-                      rule: self == oldSelf
                   tags:
                     description: tags is a list of tags which will be applied to the
                       floatingip.
@@ -313,6 +295,32 @@ spec:
                 - message: Exactly one of 'floatingNetworkRef' or 'floatingSubnetRef'
                     must be set
                   rule: has(self.floatingNetworkRef) != has(self.floatingSubnetRef)
+                - fieldPath: .fixedIP
+                  message: fixedIP is immutable
+                  rule: has(self.fixedIP) == has(oldSelf.fixedIP) && (!has(self.fixedIP)
+                    || self.fixedIP == oldSelf.fixedIP)
+                - fieldPath: .floatingIP
+                  message: floatingIP is immutable
+                  rule: has(self.floatingIP) == has(oldSelf.floatingIP) && (!has(self.floatingIP)
+                    || self.floatingIP == oldSelf.floatingIP)
+                - fieldPath: .floatingNetworkRef
+                  message: floatingNetworkRef is immutable
+                  rule: has(self.floatingNetworkRef) == has(oldSelf.floatingNetworkRef)
+                    && (!has(self.floatingNetworkRef) || self.floatingNetworkRef ==
+                    oldSelf.floatingNetworkRef)
+                - fieldPath: .floatingSubnetRef
+                  message: floatingSubnetRef is immutable
+                  rule: has(self.floatingSubnetRef) == has(oldSelf.floatingSubnetRef)
+                    && (!has(self.floatingSubnetRef) || self.floatingSubnetRef ==
+                    oldSelf.floatingSubnetRef)
+                - fieldPath: .portRef
+                  message: portRef is immutable
+                  rule: has(self.portRef) == has(oldSelf.portRef) && (!has(self.portRef)
+                    || self.portRef == oldSelf.portRef)
+                - fieldPath: .projectRef
+                  message: projectRef is immutable
+                  rule: has(self.projectRef) == has(oldSelf.projectRef) && (!has(self.projectRef)
+                    || self.projectRef == oldSelf.projectRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile

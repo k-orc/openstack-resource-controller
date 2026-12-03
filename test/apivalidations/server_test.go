@@ -224,6 +224,23 @@ var _ = Describe("ORC Server API validations", func() {
 		Expect(server.Spec.Resource.SchedulerHints.ServerGroupRef).To(HaveValue(Equal(orcv1alpha1.KubernetesNameRef("sg-a"))))
 	})
 
+	It("should not permit removing the deprecated serverGroupRef or changing its value during migration", func(ctx context.Context) {
+		server := serverStub(namespace)
+		patch := baseServerPatch(server)
+		patch.Spec.WithResource(testServerResource().WithServerGroupRef("sg-a"))
+		Expect(applyObj(ctx, server, patch)).To(Succeed())
+
+		patch.Spec.WithResource(testServerResource())
+		Expect(applyObj(ctx, server, patch)).To(MatchError(ContainSubstring("serverGroupRef is immutable")))
+
+		patch.Spec.Resource.WithSchedulerHints(applyconfigv1alpha1.ServerSchedulerHints().WithServerGroupRef("sg-b"))
+		Expect(applyObj(ctx, server, patch)).To(MatchError(ContainSubstring("serverGroupRef is immutable")))
+
+		patch.Spec.Resource.WithSchedulerHints(applyconfigv1alpha1.ServerSchedulerHints().
+			WithServerGroupRef("sg-a").WithDifferentHostServerRefs("other"))
+		Expect(applyObj(ctx, server, patch)).To(MatchError(ContainSubstring("schedulerHints is immutable")))
+	})
+
 	It("should reject moving the deprecated serverGroupRef into existing schedulerHints", func(ctx context.Context) {
 		server := serverStub(namespace)
 		patch := baseServerPatch(server)

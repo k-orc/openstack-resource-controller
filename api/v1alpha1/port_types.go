@@ -151,7 +151,7 @@ type PortResourceSpec struct {
 
 	// networkRef is a reference to the ORC Network which this port is associated with.
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="networkRef is immutable"
+	// +orc:immutableOnCreate
 	// +orc:kustomize:ref=Network
 	NetworkRef KubernetesNameRef `json:"networkRef,omitempty"`
 
@@ -171,7 +171,7 @@ type PortResourceSpec struct {
 	// +kubebuilder:validation:MaxItems:=128
 	// +listType=atomic
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="addresses is immutable"
+	// +orc:immutableOnCreate
 	Addresses []Address `json:"addresses,omitempty"`
 
 	// adminStateUp is the administrative state of the port,
@@ -212,8 +212,8 @@ type PortResourceSpec struct {
 	// projectRef is a reference to the ORC Project this resource is associated with.
 	// Typically, only used by admin.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="projectRef is immutable"
 	// +orc:kustomize:ref=Project
+	// +orc:immutableOnCreate
 	ProjectRef *KubernetesNameRef `json:"projectRef,omitempty"`
 
 	// macAddress is the MAC address of the port.
@@ -228,7 +228,7 @@ type PortResourceSpec struct {
 	// is used. In this case the port's status will reflect the actual
 	// binding host, not the value specified here.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="hostID is immutable"
+	// +orc:immutableOnCreate
 	HostID *HostID `json:"hostID,omitempty"` //nolint:kubeapilinter // HostID provides both raw ID and ServerRef options
 
 	// trustedVIF indicates whether the VF for the port will become
@@ -249,7 +249,7 @@ type PortResourceSpec struct {
 	// +listType=map
 	// +listMapKey=key
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="valueSpecs is immutable"
+	// +orc:immutableOnCreate
 	ValueSpecs []PortValueSpec `json:"valueSpecs,omitempty"`
 
 	// propagateUplinkStatus represents the uplink status propagation of
@@ -258,7 +258,7 @@ type PortResourceSpec struct {
 	// Dalmatian (2024.2) release, we should address this later.
 	// https://github.com/k-orc/openstack-resource-controller/pull/641#discussion_r2694783787
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="propagateUplinkStatus is immutable"
+	// +orc:immutableOnCreate
 	PropagateUplinkStatus *bool `json:"propagateUplinkStatus,omitempty"`
 }
 

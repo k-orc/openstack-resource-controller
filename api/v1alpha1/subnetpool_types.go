@@ -32,14 +32,14 @@ type SubnetPoolResourceSpec struct {
 
 	// projectRef is a reference to the ORC Project which this resource is associated with.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="projectRef is immutable"
 	// +orc:kustomize:ref=Project
+	// +orc:immutableOnCreate
 	ProjectRef *KubernetesNameRef `json:"projectRef,omitempty"`
 
 	// addressScopeRef is a reference to the ORC AddressScope which this resource is associated with.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="addressScopeRef is immutable"
 	// +orc:kustomize:ref=AddressScope
+	// +orc:immutableOnCreate
 	AddressScopeRef *KubernetesNameRef `json:"addressScopeRef,omitempty"`
 
 	// prefixes is the list of subnet prefixes to assign to the subnet
@@ -50,7 +50,7 @@ type SubnetPoolResourceSpec struct {
 	// +kubebuilder:validation:MaxItems:=64
 	// +listType=set
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="prefixes is immutable"
+	// +orc:immutableOnCreate
 	Prefixes []CIDR `json:"prefixes,omitempty"`
 
 	// minPrefixLength is the smallest prefix that can be allocated
@@ -59,7 +59,7 @@ type SubnetPoolResourceSpec struct {
 	// maxPrefixLength.
 	// +kubebuilder:validation:Minimum=1
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="minPrefixLength is immutable"
+	// +orc:immutableOnCreate
 	MinPrefixLength int32 `json:"minPrefixLength,omitempty"`
 
 	// maxPrefixLength is the maximum prefix size that can be
@@ -69,14 +69,14 @@ type SubnetPoolResourceSpec struct {
 	// +kubebuilder:validation:Minimum=1
 	// +kubebuilder:validation:Maximum=128
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="maxPrefixLength is immutable"
+	// +orc:immutableOnCreate
 	MaxPrefixLength int32 `json:"maxPrefixLength,omitempty"`
 
 	// shared indicates whether this resource is shared across all projects.
 	// By default, it is false, and only administrative users can
 	// change this value.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="shared is immutable"
+	// +orc:immutableOnCreate
 	Shared *bool `json:"shared,omitempty"`
 
 	// defaultPrefixLength is the size of the prefix to allocate when
@@ -84,13 +84,13 @@ type SubnetPoolResourceSpec struct {
 	// the subnet. Default is minPrefixLength. Must be between
 	// minPrefixLength and maxPrefixLength, inclusive.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="defaultPrefixLength is immutable"
+	// +orc:immutableOnCreate
 	DefaultPrefixLength int32 `json:"defaultPrefixLength,omitempty"`
 
 	// isDefault defines whether the subnet pool is the default pool
 	// or not.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="isDefault is immutable"
+	// +orc:immutableOnCreate
 	IsDefault *bool `json:"isDefault,omitempty"`
 
 	// tags is a list of tags which will be applied to the subnet pool.

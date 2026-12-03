@@ -4,6 +4,8 @@
 
 ### Bug fixes
 
+- API: Updates can no longer add or remove optional immutable fields. Keep
+  their presence and values unchanged when updating a managed resource.
 - Server: Restored `spec.resource.serverGroupRef`, removed in v3.0-pre1, as a
   deprecated alias of `spec.resource.schedulerHints.serverGroupRef`. Server manifests
   written for v2 are accepted again without changes. The two fields are mutually

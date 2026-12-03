@@ -30,7 +30,7 @@ type LimitResourceSpec struct {
 
 	// serviceRef is a reference to the ORC Service which this resource is associated with.
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="serviceRef is immutable"
+	// +orc:immutableOnCreate
 	// +orc:kustomize:ref=Service
 	ServiceRef KubernetesNameRef `json:"serviceRef,omitempty"`
 
@@ -38,16 +38,16 @@ type LimitResourceSpec struct {
 	// Either Domain ID or Project ID must be provided.
 	// https://opendev.org/openstack/keystone/src/commit/30ef2ffa65a3486ef882f00538e20f2253c57d4c/keystone/limit/schema.py#L323-L340
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="projectRef is immutable"
 	// +orc:kustomize:ref=Project
+	// +orc:immutableOnCreate
 	ProjectRef *KubernetesNameRef `json:"projectRef,omitempty"`
 
 	// domainRef is a reference to the ORC Domain which this resource is associated with.
 	// Either Domain ID or Project ID must be provided.
 	// https://opendev.org/openstack/keystone/src/commit/30ef2ffa65a3486ef882f00538e20f2253c57d4c/keystone/limit/schema.py#L323-L340
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="domainRef is immutable"
 	// +orc:kustomize:ref=Domain
+	// +orc:immutableOnCreate
 	DomainRef *KubernetesNameRef `json:"domainRef,omitempty"`
 
 	// resourceName is the name of the resource this limit is associated with.
@@ -55,7 +55,7 @@ type LimitResourceSpec struct {
 	// +kubebuilder:validation:MaxLength:=255
 	// +kubebuilder:validation:Pattern=`^[\S]+$`
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="resourceName is immutable"
+	// +orc:immutableOnCreate
 	ResourceName string `json:"resourceName,omitempty"`
 
 	// resourceLimit is the override value of the limit.
@@ -67,8 +67,8 @@ type LimitResourceSpec struct {
 
 	// regionRef is a reference to the ORC Region which this resource is associated with.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="regionRef is immutable"
 	// +orc:kustomize:ref=Region
+	// +orc:immutableOnCreate
 	RegionRef *KubernetesNameRef `json:"regionRef,omitempty"`
 }
 

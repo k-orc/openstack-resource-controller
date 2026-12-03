@@ -259,9 +259,6 @@ spec:
                     - diskFormat
                     - download
                     type: object
-                    x-kubernetes-validations:
-                    - message: content is immutable
-                      rule: self == oldSelf
                   name:
                     description: |-
                       name will be the name of the created Glance image. If not specified, the
@@ -522,9 +519,6 @@ spec:
                             type: string
                         type: object
                     type: object
-                    x-kubernetes-validations:
-                    - message: properties is immutable
-                      rule: self == oldSelf
                   protected:
                     description: |-
                       protected specifies that the image is protected from deletion.
@@ -549,6 +543,15 @@ spec:
                     - community
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .content
+                  message: content is immutable
+                  rule: has(self.content) == has(oldSelf.content) && (!has(self.content)
+                    || self.content == oldSelf.content)
+                - fieldPath: .properties
+                  message: properties is immutable
+                  rule: has(self.properties) == has(oldSelf.properties) && (!has(self.properties)
+                    || self.properties == oldSelf.properties)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile

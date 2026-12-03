@@ -183,32 +183,36 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: regionRef is immutable
-                      rule: self == oldSelf
                   resourceName:
                     description: resourceName is name of the resource to be limited.
                     maxLength: 255
                     minLength: 1
                     pattern: ^[\S]+$
                     type: string
-                    x-kubernetes-validations:
-                    - message: resourceName is immutable
-                      rule: self == oldSelf
                   serviceRef:
                     description: serviceRef is a reference to the ORC Service which
                       this resource is associated with.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: serviceRef is immutable
-                      rule: self == oldSelf
                 required:
                 - defaultLimit
                 - resourceName
                 - serviceRef
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .regionRef
+                  message: regionRef is immutable
+                  rule: has(self.regionRef) == has(oldSelf.regionRef) && (!has(self.regionRef)
+                    || self.regionRef == oldSelf.regionRef)
+                - fieldPath: .resourceName
+                  message: resourceName is immutable
+                  rule: has(self.resourceName) == has(oldSelf.resourceName) && (!has(self.resourceName)
+                    || self.resourceName == oldSelf.resourceName)
+                - fieldPath: .serviceRef
+                  message: serviceRef is immutable
+                  rule: has(self.serviceRef) == has(oldSelf.serviceRef) && (!has(self.serviceRef)
+                    || self.serviceRef == oldSelf.serviceRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile

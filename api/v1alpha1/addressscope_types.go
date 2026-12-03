@@ -17,6 +17,7 @@ limitations under the License.
 package v1alpha1
 
 // AddressScopeResourceSpec contains the desired state of the resource.
+// +kubebuilder:validation:XValidation:rule="!has(oldSelf.shared) || !oldSelf.shared || (has(self.shared) && self.shared)",message="shared address scope can't be unshared",fieldPath=".shared"
 type AddressScopeResourceSpec struct {
 	// name will be the name of the created resource. If not specified, the
 	// name of the ORC object will be used.
@@ -25,21 +26,19 @@ type AddressScopeResourceSpec struct {
 
 	// projectRef is a reference to the ORC Project which this resource is associated with.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="projectRef is immutable"
 	// +orc:kustomize:ref=Project
+	// +orc:immutableOnCreate
 	ProjectRef *KubernetesNameRef `json:"projectRef,omitempty"`
 
 	// ipVersion is the IP protocol version.
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="ipVersion is immutable"
+	// +orc:immutableOnCreate
 	IPVersion IPVersion `json:"ipVersion"`
 
 	// shared indicates whether this resource is shared across all
-	// projects or not. By default, only admin users can change set
-	// this value. We can't unshared a shared address scope; Neutron
-	// enforces this.
+	// projects or not. By default, only admin users can set this value.
+	// Once true, it cannot be set to false or removed.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="!(oldSelf && !self)",message="shared address scope can't be unshared"
 	Shared *bool `json:"shared,omitempty"`
 }
 

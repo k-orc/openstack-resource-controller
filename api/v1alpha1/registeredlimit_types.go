@@ -26,7 +26,7 @@ type RegisteredLimitResourceSpec struct {
 
 	// serviceRef is a reference to the ORC Service which this resource is associated with.
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="serviceRef is immutable"
+	// +orc:immutableOnCreate
 	// +orc:kustomize:ref=Service
 	ServiceRef KubernetesNameRef `json:"serviceRef,omitempty"`
 
@@ -34,7 +34,7 @@ type RegisteredLimitResourceSpec struct {
 	// +kubebuilder:validation:MinLength:=1
 	// +kubebuilder:validation:MaxLength:=255
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="resourceName is immutable"
+	// +orc:immutableOnCreate
 	// +kubebuilder:validation:Pattern:=`^[\S]+$`
 	ResourceName string `json:"resourceName,omitempty"`
 
@@ -49,8 +49,8 @@ type RegisteredLimitResourceSpec struct {
 
 	// regionRef is a reference to the ORC Region which this resource is associated with.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="regionRef is immutable"
 	// +orc:kustomize:ref=Region
+	// +orc:immutableOnCreate
 	RegionRef *KubernetesNameRef `json:"regionRef,omitempty"`
 }
 

@@ -22,7 +22,7 @@ type EndpointResourceSpec struct {
 	// +kubebuilder:validation:MinLength:=1
 	// +kubebuilder:validation:MaxLength:=255
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="description is immutable"
+	// +orc:immutableOnCreate
 	Description *string `json:"description,omitempty"`
 
 	// enabled indicates whether the endpoint is enabled or not.
@@ -41,14 +41,14 @@ type EndpointResourceSpec struct {
 
 	// serviceRef is a reference to the ORC Service which this resource is associated with.
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="serviceRef is immutable"
+	// +orc:immutableOnCreate
 	// +orc:kustomize:ref=Service
 	ServiceRef KubernetesNameRef `json:"serviceRef,omitempty"`
 
 	// regionRef is a reference to the ORC Region which this resource is associated with.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="regionRef is immutable"
 	// +orc:kustomize:ref=Region
+	// +orc:immutableOnCreate
 	RegionRef *KubernetesNameRef `json:"regionRef,omitempty"`
 }
 

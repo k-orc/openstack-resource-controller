@@ -170,22 +170,24 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: networkRef is immutable
-                      rule: self == oldSelf
                   subnetRef:
                     description: subnetRef is a reference to the ORC Subnet which
                       this resource is associated with.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: subnetRef is immutable
-                      rule: self == oldSelf
                 type: object
                 x-kubernetes-validations:
                 - message: networkRef and subnetRef must be specified together
                   rule: has(self.networkRef) == has(self.subnetRef)
+                - fieldPath: .networkRef
+                  message: networkRef is immutable
+                  rule: has(self.networkRef) == has(oldSelf.networkRef) && (!has(self.networkRef)
+                    || self.networkRef == oldSelf.networkRef)
+                - fieldPath: .subnetRef
+                  message: subnetRef is immutable
+                  rule: has(self.subnetRef) == has(oldSelf.subnetRef) && (!has(self.subnetRef)
+                    || self.subnetRef == oldSelf.subnetRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile

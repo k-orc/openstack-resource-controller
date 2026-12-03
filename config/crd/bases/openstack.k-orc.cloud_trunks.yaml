@@ -248,18 +248,12 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: portRef is immutable
-                      rule: self == oldSelf
                   projectRef:
                     description: projectRef is a reference to the ORC Project which
                       this resource is associated with.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: projectRef is immutable
-                      rule: self == oldSelf
                   subports:
                     description: subports is the list of ports to attach to the trunk.
                     items:
@@ -312,6 +306,15 @@ spec:
                 required:
                 - portRef
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .portRef
+                  message: portRef is immutable
+                  rule: has(self.portRef) == has(oldSelf.portRef) && (!has(self.portRef)
+                    || self.portRef == oldSelf.portRef)
+                - fieldPath: .projectRef
+                  message: projectRef is immutable
+                  rule: has(self.projectRef) == has(oldSelf.projectRef) && (!has(self.projectRef)
+                    || self.projectRef == oldSelf.projectRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile

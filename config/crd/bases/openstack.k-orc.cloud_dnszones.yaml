@@ -196,8 +196,6 @@ spec:
                     minLength: 1
                     type: string
                     x-kubernetes-validations:
-                    - message: name is immutable
-                      rule: self == oldSelf
                     - message: must end with a period
                       rule: self.endsWith('.')
                   ttl:
@@ -216,9 +214,6 @@ spec:
                     - PRIMARY
                     - SECONDARY
                     type: string
-                    x-kubernetes-validations:
-                    - message: type is immutable
-                      rule: self == oldSelf
                 required:
                 - name
                 type: object
@@ -234,6 +229,14 @@ spec:
                   rule: 'self.type == ''SECONDARY'' ? !has(self.email) : true'
                 - message: ttl must not be set for SECONDARY zones
                   rule: 'self.type == ''SECONDARY'' ? !has(self.ttl) : true'
+                - fieldPath: .name
+                  message: name is immutable
+                  rule: has(self.name) == has(oldSelf.name) && (!has(self.name) ||
+                    self.name == oldSelf.name)
+                - fieldPath: .type
+                  message: type is immutable
+                  rule: has(self.type) == has(oldSelf.type) && (!has(self.type) ||
+                    self.type == oldSelf.type)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile

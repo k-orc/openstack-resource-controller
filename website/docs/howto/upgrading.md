@@ -74,7 +74,9 @@ from v2 to v3.0-pre1, the API server dropped the field from any Server that was
 written while the v3.0-pre1 CRDs were installed, including by the controller
 updating its status. Existing OpenStack servers keep their server group, but
 ORC no longer uses it if it has to re-create the server. After upgrading,
-re-apply your Server manifests using either field.
+re-apply your Server manifests with the deprecated `spec.resource.serverGroupRef`
+to restore the missing reference. You can then move the reference to
+`schedulerHints.serverGroupRef` if the Server has no existing `schedulerHints`.
 
 ### Network: provider to segments
 

@@ -302,8 +302,8 @@ type ServerResourceSpec struct {
     Name *OpenStackName `json:"name,omitempty"`
 
     // +required
-    // +kubebuilder:validation:XValidation:rule="self == oldSelf",message="imageRef is immutable"
-    ImageRef KubernetesNameRef `json:"imageRef,omitempty"`
+    // +orc:immutableOnCreate
+    FlavorRef KubernetesNameRef `json:"flavorRef,omitempty"`
 
     // tags is mutable (no immutability validation)
     // +optional
