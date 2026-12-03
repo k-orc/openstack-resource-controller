@@ -329,6 +329,8 @@ type FlavorFilter struct {
 
 ### ResourceStatus (observed state)
 
+When the framework provides `status.id`, do not repeat that identifier in `status.resource`, even in a different type or encoding. Distinct identifiers and IDs of related or nested resources are not duplicates.
+
 ```go
 type FlavorResourceStatus struct {
     Name string `json:"name,omitempty"`
