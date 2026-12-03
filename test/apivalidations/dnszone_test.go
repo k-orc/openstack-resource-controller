@@ -155,18 +155,6 @@ var _ = Describe("ORC DNSZone API validations", func() {
 		Expect(applyObj(ctx, obj, patch)).To(Succeed())
 	})
 
-	It("should have immutable name", func(ctx context.Context) {
-		obj := dnszoneStub(namespace)
-		patch := baseDNSZonePatch(obj)
-		patch.Spec.WithResource(testDNSZoneResource().
-			WithName("zone-a.example.com."))
-		Expect(applyObj(ctx, obj, patch)).To(Succeed())
-
-		patch.Spec.WithResource(testDNSZoneResource().
-			WithName("zone-b.example.com."))
-		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("name is immutable")))
-	})
-
 	It("should have immutable type while treating omission as the default", func(ctx context.Context) {
 		obj := dnszoneStub(namespace)
 		patch := baseDNSZonePatch(obj)

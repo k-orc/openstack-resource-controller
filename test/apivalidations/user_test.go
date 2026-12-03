@@ -91,30 +91,6 @@ var _ = Describe("ORC User API validations", func() {
 		},
 	})
 
-	It("should have immutable domainRef", func(ctx context.Context) {
-		user := userStub(namespace)
-		patch := baseUserPatch(user)
-		patch.Spec.WithResource(applyconfigv1alpha1.UserResourceSpec().
-			WithDomainRef("domain-a"))
-		Expect(applyObj(ctx, user, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.UserResourceSpec().
-			WithDomainRef("domain-b"))
-		Expect(applyObj(ctx, user, patch)).To(MatchError(ContainSubstring("domainRef is immutable")))
-	})
-
-	It("should have immutable defaultProjectRef", func(ctx context.Context) {
-		user := userStub(namespace)
-		patch := baseUserPatch(user)
-		patch.Spec.WithResource(applyconfigv1alpha1.UserResourceSpec().
-			WithDefaultProjectRef("project-a"))
-		Expect(applyObj(ctx, user, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.UserResourceSpec().
-			WithDefaultProjectRef("project-b"))
-		Expect(applyObj(ctx, user, patch)).To(MatchError(ContainSubstring("defaultProjectRef is immutable")))
-	})
-
 	It("should allow omitting passwordRef", func(ctx context.Context) {
 		user := userStub(namespace)
 		patch := baseUserPatch(user)

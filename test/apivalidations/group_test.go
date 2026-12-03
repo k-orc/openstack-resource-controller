@@ -17,10 +17,7 @@ limitations under the License.
 package apivalidations
 
 import (
-	"context"
-
 	. "github.com/onsi/ginkgo/v2"
-	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -97,15 +94,4 @@ var _ = Describe("ORC Group API validations", func() {
 		},
 	)
 
-	It("should have immutable domainRef", func(ctx context.Context) {
-		group := groupStub(namespace)
-		patch := baseGroupPatch(group)
-		patch.Spec.WithResource(applyconfigv1alpha1.GroupResourceSpec().
-			WithDomainRef("domain-a"))
-		Expect(applyObj(ctx, group, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.GroupResourceSpec().
-			WithDomainRef("domain-b"))
-		Expect(applyObj(ctx, group, patch)).To(MatchError(ContainSubstring("domainRef is immutable")))
-	})
 })

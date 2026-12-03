@@ -22,6 +22,7 @@ import (
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 
 	orcv1alpha1 "github.com/k-orc/openstack-resource-controller/v3/api/v1alpha1"
@@ -41,15 +42,15 @@ func createManagedResource(ctx context.Context, kind, namespace, name string, re
 	return obj
 }
 
-var _ = Describe("Optional immutable resource fields", func() {
-	var namespace string
+var _ = Describe("Resource immutability", func() {
+	var namespace *corev1.Namespace
 	BeforeEach(func() {
-		namespace = createNamespace().Name
+		namespace = createNamespace()
 	})
 
-	DescribeTable("reject adding, removing, or changing a field",
+	DescribeTable("reject adding, removing, or changing an optional field",
 		func(ctx context.Context, kind string, resource map[string]any, field string, initial, changed any) {
-			obj := createManagedResource(ctx, kind, namespace, "unset", resource)
+			obj := createManagedResource(ctx, kind, namespace.Name, "unset", resource)
 			message := field + " is immutable"
 
 			By("adding the field")
@@ -59,7 +60,7 @@ var _ = Describe("Optional immutable resource fields", func() {
 
 			withField := maps.Clone(resource)
 			withField[field] = initial
-			obj = createManagedResource(ctx, kind, namespace, "set", withField)
+			obj = createManagedResource(ctx, kind, namespace.Name, "set", withField)
 
 			By("removing the field")
 			removal := obj.DeepCopy()
@@ -73,19 +74,40 @@ var _ = Describe("Optional immutable resource fields", func() {
 		Entry("a string", "HostAggregate", map[string]any{}, "availabilityZone", "zone-a", "zone-b"),
 		Entry("a boolean", "SecurityGroup", map[string]any{}, "stateful", true, false),
 		Entry("an integer", "Flavor", map[string]any{"ram": int64(1024), "vcpus": int64(1), "disk": int64(1)}, "swap", int64(1), int64(2)),
-		Entry("a list", "Network", map[string]any{}, "availabilityZoneHints", []any{"zone-a"}, []any{"zone-b"}),
+		Entry("a set list", "Network", map[string]any{}, "availabilityZoneHints", []any{"zone-a"}, []any{"zone-b"}),
+		Entry("an atomic list", "Network", map[string]any{}, "segments",
+			[]any{map[string]any{"networkType": "flat", "physicalNetwork": "public"}},
+			[]any{map[string]any{"networkType": "flat", "physicalNetwork": "private"}}),
+		Entry("a map list", "Port", map[string]any{"networkRef": "net-a"}, "valueSpecs",
+			[]any{map[string]any{"key": "spec", "value": "a"}},
+			[]any{map[string]any{"key": "spec", "value": "b"}}),
 		Entry("Server scheduler hints", "Server", map[string]any{
 			"imageRef": "image-a", "flavorRef": "flavor-a", "ports": []any{},
 		}, "schedulerHints", map[string]any{"serverGroupRef": "group-a"}, map[string]any{"serverGroupRef": "group-b"}),
 		Entry("an object", "Image", map[string]any{"content": map[string]any{
 			"diskFormat": "qcow2",
 			"download":   map[string]any{"url": "https://example.com/image.qcow2"},
-		}}, "properties", map[string]any{"minDiskGB": int64(1)}, map[string]any{"minDiskGB": int64(2)}),
+		}}, "properties",
+			map[string]any{"hardware": map[string]any{"cpuCores": int64(1)}},
+			map[string]any{"hardware": map[string]any{"cpuCores": int64(2)}}),
 	)
+
+	It("rejects changing a required field or removing an optional field via server-side apply", func(ctx context.Context) {
+		volume := volumeStub(namespace)
+		patch := baseVolumePatch(volume)
+		patch.Spec.WithResource(testVolumeResource().WithAvailabilityZone("zone-a"))
+		Expect(applyObj(ctx, volume, patch)).To(Succeed())
+
+		patch.Spec.Resource.WithSize(2)
+		Expect(applyObj(ctx, volume, patch)).To(MatchError(ContainSubstring("size is immutable")))
+
+		patch.Spec.WithResource(testVolumeResource())
+		Expect(applyObj(ctx, volume, patch)).To(MatchError(ContainSubstring("availabilityZone is immutable")))
+	})
 
 	DescribeTable("reject switching mutually exclusive fields",
 		func(ctx context.Context, kind string, resource map[string]any, from, to string, value any) {
-			obj := createManagedResource(ctx, kind, namespace, "switch", resource)
+			obj := createManagedResource(ctx, kind, namespace.Name, "switch", resource)
 			unstructured.RemoveNestedField(obj.Object, "spec", "resource", from)
 			Expect(unstructured.SetNestedField(obj.Object, value, "spec", "resource", to)).To(Succeed())
 			Expect(k8sClient.Update(ctx, obj)).To(MatchError(And(
@@ -104,7 +126,7 @@ var _ = Describe("Optional immutable resource fields", func() {
 	)
 
 	It("rejects removing the entire resource from an existing managed object", func(ctx context.Context) {
-		obj := createManagedResource(ctx, "Network", namespace, "managed", map[string]any{"projectRef": "project-a"})
+		obj := createManagedResource(ctx, "Network", namespace.Name, "managed", map[string]any{"projectRef": "project-a"})
 		unstructured.RemoveNestedField(obj.Object, "spec", "resource")
 		Expect(k8sClient.Update(ctx, obj)).To(MatchError(ContainSubstring("resource must be specified when policy is managed")))
 	})

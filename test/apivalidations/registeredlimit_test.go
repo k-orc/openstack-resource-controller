@@ -107,30 +107,6 @@ var _ = Describe("ORC RegisteredLimit API validations", func() {
 		Expect(applyObj(ctx, obj, patch)).NotTo(Succeed())
 	})
 
-	It("should have immutable serviceRef", func(ctx context.Context) {
-		obj := registeredlimitStub(namespace)
-		patch := baseRegisteredLimitPatch(obj)
-		patch.Spec.WithResource(testRegisteredLimitResource().
-			WithServiceRef("service-a"))
-		Expect(applyObj(ctx, obj, patch)).To(Succeed())
-
-		patch.Spec.WithResource(testRegisteredLimitResource().
-			WithServiceRef("service-b"))
-		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("serviceRef is immutable")))
-	})
-
-	It("should have immutable resourceName", func(ctx context.Context) {
-		obj := registeredlimitStub(namespace)
-		patch := baseRegisteredLimitPatch(obj)
-		patch.Spec.WithResource(testRegisteredLimitResource().
-			WithResourceName("resource-a"))
-		Expect(applyObj(ctx, obj, patch)).To(Succeed())
-
-		patch.Spec.WithResource(testRegisteredLimitResource().
-			WithResourceName("resource-b"))
-		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("resourceName is immutable")))
-	})
-
 	It("should reject resource names which contain whitespace", func(ctx context.Context) {
 		obj := registeredlimitStub(namespace)
 		patch := baseRegisteredLimitPatch(obj)

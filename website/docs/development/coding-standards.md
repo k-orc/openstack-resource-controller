@@ -101,7 +101,9 @@ an optional ancestor could otherwise skip the rule. A managed object cannot
 omit `spec.resource` or change its management policy.
 
 Use explicit CEL for exceptions such as one-way transitions or alias migrations.
-Test the allowed and rejected transitions when adding an immutable field.
+The shared suite in `test/apivalidations/immutability_test.go` covers the
+standard marker behavior. Add resource-specific tests for interactions such
+as defaulting, mutually exclusive fields, or custom transitions.
 
 ## Logging
 

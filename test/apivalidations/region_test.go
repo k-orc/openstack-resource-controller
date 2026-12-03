@@ -17,10 +17,7 @@ limitations under the License.
 package apivalidations
 
 import (
-	"context"
-
 	. "github.com/onsi/ginkgo/v2"
-	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -97,15 +94,4 @@ var _ = Describe("ORC Region API validations", func() {
 		},
 	})
 
-	It("should have immutable name", func(ctx context.Context) {
-		region := regionStub(namespace)
-		patch := baseRegionPatch(region)
-		patch.Spec.WithResource(applyconfigv1alpha1.RegionResourceSpec().
-			WithName("region-a"))
-		Expect(applyObj(ctx, region, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.RegionResourceSpec().
-			WithName("region-b"))
-		Expect(applyObj(ctx, region, patch)).To(MatchError(ContainSubstring("name is immutable")))
-	})
 })

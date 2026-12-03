@@ -160,34 +160,6 @@ var _ = Describe("ORC Port API validations", func() {
 		Expect(applyObj(ctx, port, patch)).To(MatchError(ContainSubstring("spec.resource.vnicType: Too long: may not be longer than 64")))
 	})
 
-	It("should not allow hostID to be modified", func(ctx context.Context) {
-		port := portStub(namespace)
-		patch := basePortPatch(port)
-		patch.Spec.WithResource(applyconfigv1alpha1.PortResourceSpec().
-			WithNetworkRef(networkName).
-			WithHostID(applyconfigv1alpha1.HostID().WithID("host-a")))
-		Expect(applyObj(ctx, port, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.PortResourceSpec().
-			WithNetworkRef(networkName).
-			WithHostID(applyconfigv1alpha1.HostID().WithID("host-b")))
-		Expect(applyObj(ctx, port, patch)).To(MatchError(ContainSubstring("hostID is immutable")))
-	})
-
-	It("should not allow valueSpecs to be modified", func(ctx context.Context) {
-		port := portStub(namespace)
-		patch := basePortPatch(port)
-		patch.Spec.WithResource(applyconfigv1alpha1.PortResourceSpec().
-			WithNetworkRef(networkName).
-			WithValueSpecs(applyconfigv1alpha1.PortValueSpec().WithKey("test-key").WithValue("test-value")))
-		Expect(applyObj(ctx, port, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.PortResourceSpec().
-			WithNetworkRef(networkName).
-			WithValueSpecs(applyconfigv1alpha1.PortValueSpec().WithKey("test-key").WithValue("test-value-updated")))
-		Expect(applyObj(ctx, port, patch)).To(MatchError(ContainSubstring("valueSpecs is immutable")))
-	})
-
 	It("should not allow valueSpecs to have duplicate keys", func(ctx context.Context) {
 		port := portStub(namespace)
 		patch := basePortPatch(port)

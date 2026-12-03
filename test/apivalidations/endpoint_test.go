@@ -138,37 +138,4 @@ var _ = Describe("ORC Endpoint API validations", func() {
 		Entry("public", "public"),
 	)
 
-	It("should have immutable serviceRef", func(ctx context.Context) {
-		endpoint := endpointStub(namespace)
-		patch := baseEndpointPatch(endpoint)
-		patch.Spec.WithResource(applyconfigv1alpha1.EndpointResourceSpec().
-			WithInterface("public").
-			WithURL("https://example.com").
-			WithServiceRef("service-a"))
-		Expect(applyObj(ctx, endpoint, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.EndpointResourceSpec().
-			WithInterface("public").
-			WithURL("https://example.com").
-			WithServiceRef("service-b"))
-		Expect(applyObj(ctx, endpoint, patch)).To(MatchError(ContainSubstring("serviceRef is immutable")))
-	})
-
-	It("should have immutable description", func(ctx context.Context) {
-		endpoint := endpointStub(namespace)
-		patch := baseEndpointPatch(endpoint)
-		patch.Spec.WithResource(applyconfigv1alpha1.EndpointResourceSpec().
-			WithInterface("public").
-			WithURL("https://example.com").
-			WithServiceRef("my-service").
-			WithDescription("desc-a"))
-		Expect(applyObj(ctx, endpoint, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.EndpointResourceSpec().
-			WithInterface("public").
-			WithURL("https://example.com").
-			WithServiceRef("my-service").
-			WithDescription("desc-b"))
-		Expect(applyObj(ctx, endpoint, patch)).To(MatchError(ContainSubstring("description is immutable")))
-	})
 })
