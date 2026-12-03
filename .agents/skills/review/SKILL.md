@@ -21,6 +21,7 @@ Determine what changed and which checklists apply:
    - Any `.go` file -> Code Style checklist
 3. Always apply the Kubernetes Best Practices checklist.
 4. Read every changed file in full before reviewing. Also read surrounding context (e.g., the full `*_types.go` for the resource, even if only part changed).
+5. Apply the [`ApplyResourceStatus` checklist](#applyresourcestatus) to new controllers and changes to the status schema or writer, even if `status.go` did not change.
 
 ## Step 2: API Types (`*_types.go`)
 
@@ -182,7 +183,8 @@ Verify error classification follows AGENTS.md § "Error Classification":
 
 ### ApplyResourceStatus
 
-- [ ] Maps **all** OpenStack resource fields to ORC status fields.
+- [ ] Maps all fields in the declared ORC resource status from the OpenStack response.
+- [ ] For new controllers and status changes, compare the generated CRD status schema, `GetResourceID`, and `ApplyResourceStatus`. When the framework provides `status.id`, flag any field in `status.resource` that repeats the primary identifier, even with a different type or encoding. Distinct identifiers and IDs of related or nested resources are not duplicates.
 - [ ] Zero/empty values handled correctly: only include swap, ephemeral, description, etc., when non-zero/non-empty.
 - [ ] Status field guards follow the convention in AGENTS.md § "Status Field Guards in ApplyResourceStatus": always-populated fields are unconditional, guards only for truly optional fields.
 - [ ] Does NOT attempt to preserve previous status when the OpenStack resource can't be fetched (status.resource is cleared intentionally).
