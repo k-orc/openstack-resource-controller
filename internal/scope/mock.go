@@ -42,6 +42,7 @@ type MockScopeFactory struct {
 	RecordSetClient             *mock.MockRecordSetClient
 	EndpointClient              *mock.MockEndpointClient
 	GroupClient                 *mock.MockGroupClient
+	HostAggregateClient         *mock.MockHostAggregateClient
 	IdentityClient              *mock.MockIdentityClient
 	ImageClient                 *mock.MockImageClient
 	KeyPairClient               *mock.MockKeyPairClient
@@ -70,6 +71,7 @@ func NewMockScopeFactory(mockCtrl *gomock.Controller) *MockScopeFactory {
 	groupClient := mock.NewMockGroupClient(mockCtrl)
 	dnsZoneClient := mock.NewMockDNSZoneClient(mockCtrl)
 	recordSetClient := mock.NewMockRecordSetClient(mockCtrl)
+	hostaggregateClient := mock.NewMockHostAggregateClient(mockCtrl)
 	identityClient := mock.NewMockIdentityClient(mockCtrl)
 	imageClient := mock.NewMockImageClient(mockCtrl)
 	keypairClient := mock.NewMockKeyPairClient(mockCtrl)
@@ -94,6 +96,7 @@ func NewMockScopeFactory(mockCtrl *gomock.Controller) *MockScopeFactory {
 		EndpointClient:              endpointClient,
 		GroupClient:                 groupClient,
 		DNSZoneClient:               dnsZoneClient,
+		HostAggregateClient:         hostaggregateClient,
 		RecordSetClient:             recordSetClient,
 		IdentityClient:              identityClient,
 		ImageClient:                 imageClient,
@@ -210,6 +213,10 @@ func (f *MockScopeFactory) NewEndpointClient() (osclients.EndpointClient, error)
 
 func (f *MockScopeFactory) NewApplicationCredentialClient() (osclients.ApplicationCredentialClient, error) {
 	return f.ApplicationCredentialClient, nil
+}
+
+func (f *MockScopeFactory) NewHostAggregateClient() (osclients.HostAggregateClient, error) {
+	return f.HostAggregateClient, nil
 }
 
 func (f *MockScopeFactory) ExtractToken() (*tokens.Token, error) {

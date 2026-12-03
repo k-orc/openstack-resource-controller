@@ -36,6 +36,7 @@ type OpenstackV1alpha1Interface interface {
 	FlavorsGetter
 	FloatingIPsGetter
 	GroupsGetter
+	HostAggregatesGetter
 	ImagesGetter
 	KeyPairsGetter
 	LimitsGetter
@@ -97,6 +98,10 @@ func (c *OpenstackV1alpha1Client) FloatingIPs(namespace string) FloatingIPInterf
 
 func (c *OpenstackV1alpha1Client) Groups(namespace string) GroupInterface {
 	return newGroups(c, namespace)
+}
+
+func (c *OpenstackV1alpha1Client) HostAggregates(namespace string) HostAggregateInterface {
+	return newHostAggregates(c, namespace)
 }
 
 func (c *OpenstackV1alpha1Client) Images(namespace string) ImageInterface {

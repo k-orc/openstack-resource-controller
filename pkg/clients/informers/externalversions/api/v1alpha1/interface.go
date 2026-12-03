@@ -40,6 +40,8 @@ type Interface interface {
 	FloatingIPs() FloatingIPInformer
 	// Groups returns a GroupInformer.
 	Groups() GroupInformer
+	// HostAggregates returns a HostAggregateInformer.
+	HostAggregates() HostAggregateInformer
 	// Images returns a ImageInformer.
 	Images() ImageInformer
 	// KeyPairs returns a KeyPairInformer.
@@ -139,6 +141,11 @@ func (v *version) FloatingIPs() FloatingIPInformer {
 // Groups returns a GroupInformer.
 func (v *version) Groups() GroupInformer {
 	return &groupInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
+}
+
+// HostAggregates returns a HostAggregateInformer.
+func (v *version) HostAggregates() HostAggregateInformer {
+	return &hostAggregateInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
 // Images returns a ImageInformer.

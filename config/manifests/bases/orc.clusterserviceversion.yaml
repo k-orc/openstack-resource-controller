@@ -64,6 +64,11 @@ spec:
       kind: Group
       name: groups.openstack.k-orc.cloud
       version: v1alpha1
+    - description: HostAggregate is the Schema for an ORC resource.
+      displayName: Host Aggregate
+      kind: HostAggregate
+      name: hostaggregates.openstack.k-orc.cloud
+      version: v1alpha1
     - description: Image is the Schema for an ORC resource.
       displayName: Image
       kind: Image

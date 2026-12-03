@@ -22,6 +22,7 @@ rules:
   - flavors
   - floatingips
   - groups
+  - hostaggregates
   - images
   - keypairs
   - limits

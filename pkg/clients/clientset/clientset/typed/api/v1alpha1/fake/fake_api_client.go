@@ -60,6 +60,10 @@ func (c *FakeOpenstackV1alpha1) Groups(namespace string) v1alpha1.GroupInterface
 	return newFakeGroups(c, namespace)
 }
 
+func (c *FakeOpenstackV1alpha1) HostAggregates(namespace string) v1alpha1.HostAggregateInterface {
+	return newFakeHostAggregates(c, namespace)
+}
+
 func (c *FakeOpenstackV1alpha1) Images(namespace string) v1alpha1.ImageInterface {
 	return newFakeImages(c, namespace)
 }

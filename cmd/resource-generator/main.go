@@ -269,6 +269,13 @@ var resources []templateFields = []templateFields{
 			},
 		},
 	},
+	{
+		Name: "HostAggregate",
+		ResourceIDValidations: []string{
+			"MaxLength=10",
+			`XValidation:rule="self.matches('^[1-9][0-9]{0,9}$') && int(self) <= 2147483647"`,
+		},
+	},
 }
 
 // These resources won't be generated
