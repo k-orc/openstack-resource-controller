@@ -48,6 +48,7 @@ type SwiftContainerImport struct {
 // +kubebuilder:validation:XValidation:rule="self.managementPolicy == 'unmanaged' ? !has(self.resource) : true",message="resource may not be specified when policy is unmanaged"
 // +kubebuilder:validation:XValidation:rule="self.managementPolicy == 'unmanaged' ? has(self.__import__) : true",message="import must be specified when policy is unmanaged"
 // +kubebuilder:validation:XValidation:rule="has(self.managedOptions) ? self.managementPolicy == 'managed' : true",message="managedOptions may only be provided when policy is managed"
+// +kubebuilder:validation:XValidation:rule="!has(self.__import__) || !has(self.__import__.id) || (size(self.__import__.id) > 0 && !self.__import__.id.contains('/'))",message="spec.import.id must be a non-empty Swift container name without '/'"
 type SwiftContainerSpec struct {
 	// import refers to an existing OpenStack resource which will be imported instead of
 	// creating a new one.

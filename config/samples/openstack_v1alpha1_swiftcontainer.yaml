@@ -5,7 +5,7 @@ metadata:
   name: swiftcontainer-sample
 spec:
   cloudCredentialsRef:
-    cloudName: openstack-admin
+    cloudName: openstack
     secretName: openstack-clouds
   managementPolicy: managed
   resource:

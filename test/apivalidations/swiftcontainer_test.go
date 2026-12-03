@@ -114,6 +114,19 @@ var _ = Describe("ORC SwiftContainer API validations", func() {
 		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("Swift container names cannot contain '/'")))
 	})
 
+	It("should reject invalid import IDs", func(ctx context.Context) {
+		obj := swiftcontainerStub(namespace)
+		patch := baseSwiftContainerPatch(obj)
+		patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
+			WithImport(applyconfigv1alpha1.SwiftContainerImport().WithID("invalid/name"))
+		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("spec.import.id must be a non-empty Swift container name without '/'")))
+
+		patch = baseSwiftContainerPatch(obj)
+		patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
+			WithImport(applyconfigv1alpha1.SwiftContainerImport().WithID(""))
+		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("spec.import.id must be a non-empty Swift container name without '/'")))
+	})
+
 	It("should reject duplicate metadata names", func(ctx context.Context) {
 		obj := swiftcontainerStub(namespace)
 		patch := baseSwiftContainerPatch(obj)
@@ -122,6 +135,26 @@ var _ = Describe("ORC SwiftContainer API validations", func() {
 			applyconfigv1alpha1.SwiftContainerMetadata().WithName("owner").WithValue("second"),
 		))
 		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("duplicate entries")))
+	})
+
+	It("should reject metadata names differing only by case", func(ctx context.Context) {
+		obj := swiftcontainerStub(namespace)
+		patch := baseSwiftContainerPatch(obj)
+		patch.Spec.WithResource(testSwiftContainerResource().WithMetadata(
+			applyconfigv1alpha1.SwiftContainerMetadata().WithName("owner").WithValue("first"),
+			applyconfigv1alpha1.SwiftContainerMetadata().WithName("Owner").WithValue("second"),
+		))
+		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("metadata names must be unique ignoring ASCII case")))
+	})
+
+	It("should permit distinct metadata names", func(ctx context.Context) {
+		obj := swiftcontainerStub(namespace)
+		patch := baseSwiftContainerPatch(obj)
+		patch.Spec.WithResource(testSwiftContainerResource().WithMetadata(
+			applyconfigv1alpha1.SwiftContainerMetadata().WithName("owner").WithValue("first"),
+			applyconfigv1alpha1.SwiftContainerMetadata().WithName("Team").WithValue("second"),
+		))
+		Expect(applyObj(ctx, obj, patch)).To(Succeed())
 	})
 
 	It("should have immutable managementPolicy", func(ctx context.Context) {

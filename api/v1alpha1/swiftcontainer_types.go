@@ -26,6 +26,7 @@ type SwiftContainerResourceSpec struct {
 	Name *OpenStackName `json:"name,omitempty"`
 
 	// metadata contains the X-Container-Meta-* properties of the container.
+	// +kubebuilder:validation:XValidation:rule="self.all(m, self.exists_one(n, n.name.lowerAscii() == m.name.lowerAscii()))",message="metadata names must be unique ignoring ASCII case"
 	// +kubebuilder:validation:MaxItems=90
 	// +listType=map
 	// +listMapKey=name

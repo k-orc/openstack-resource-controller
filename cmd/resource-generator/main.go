@@ -279,6 +279,13 @@ var resources []templateFields = []templateFields{
 	{
 		Name:         "SwiftContainer",
 		UsesNameAsID: true,
+		SpecExtraValidations: []specExtraValidation{
+			{
+				Rule: "!has(self.__import__) || !has(self.__import__.id) || " +
+					"(size(self.__import__.id) > 0 && !self.__import__.id.contains('/'))",
+				Message: "spec.import.id must be a non-empty Swift container name without '/'",
+			},
+		},
 	},
 }
 

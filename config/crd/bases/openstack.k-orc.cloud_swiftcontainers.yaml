@@ -176,6 +176,10 @@ spec:
                     x-kubernetes-list-map-keys:
                     - name
                     x-kubernetes-list-type: map
+                    x-kubernetes-validations:
+                    - message: metadata names must be unique ignoring ASCII case
+                      rule: self.all(m, self.exists_one(n, n.name.lowerAscii() ==
+                        m.name.lowerAscii()))
                   name:
                     description: |-
                       name will be the name of the created resource. If not specified, the
@@ -234,6 +238,10 @@ spec:
             - message: managedOptions may only be provided when policy is managed
               rule: 'has(self.managedOptions) ? self.managementPolicy == ''managed''
                 : true'
+            - message: spec.import.id must be a non-empty Swift container name without
+                '/'
+              rule: '!has(self.__import__) || !has(self.__import__.id) || (size(self.__import__.id)
+                > 0 && !self.__import__.id.contains(''/''))'
           status:
             description: status defines the observed state of the resource.
             properties:
