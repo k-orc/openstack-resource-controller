@@ -17,7 +17,10 @@ limitations under the License.
 package apivalidations
 
 import (
+	"context"
+
 	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -26,8 +29,9 @@ import (
 )
 
 const (
-	groupName = "group"
-	groupID   = "265c9e4f-0f5a-46e4-9f3f-fb8de25ae122"
+	groupName     = "group"
+	groupID       = "265c9e4f-0f5a-46e4-9f3f-fb8de25ae122"
+	groupMappedID = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 )
 
 func groupStub(namespace *corev1.Namespace) *orcv1alpha1.Group {
@@ -94,4 +98,33 @@ var _ = Describe("ORC Group API validations", func() {
 		},
 	)
 
+	It("should permit importing a Group by UUID or Keystone mapped public ID", func(ctx context.Context) {
+		group := groupStub(namespace)
+		patch := baseGroupPatch(group)
+		patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
+			WithImport(applyconfigv1alpha1.GroupImport().WithID(groupID))
+		Expect(applyObj(ctx, group, patch)).To(Succeed())
+
+		group = groupStub(namespace)
+		group.Name = groupName + "-mapped"
+		patch = baseGroupPatch(group)
+		patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
+			WithImport(applyconfigv1alpha1.GroupImport().WithID(groupMappedID))
+		Expect(applyObj(ctx, group, patch)).To(Succeed())
+	})
+
+	It("should reject Group import IDs that are not a UUID or 64-character hex ID", func(ctx context.Context) {
+		group := groupStub(namespace)
+		patch := baseGroupPatch(group)
+		patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
+			WithImport(applyconfigv1alpha1.GroupImport().WithID("not-a-keystone-id"))
+		Expect(applyObj(ctx, group, patch)).To(MatchError(ContainSubstring("spec.import.id: Invalid value")))
+
+		patch.Spec.WithImport(applyconfigv1alpha1.GroupImport().WithID("265c9e4f0f5a46e49f3ffb8de25ae122"))
+		Expect(applyObj(ctx, group, patch)).To(MatchError(ContainSubstring("spec.import.id in body should be at least 36 chars long")))
+
+		tooLong := groupMappedID + "a"
+		patch.Spec.WithImport(applyconfigv1alpha1.GroupImport().WithID(tooLong))
+		Expect(applyObj(ctx, group, patch)).To(MatchError(ContainSubstring("spec.import.id: Too long")))
+	})
 })
