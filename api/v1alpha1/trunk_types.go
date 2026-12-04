@@ -69,14 +69,14 @@ type TrunkResourceSpec struct {
 
 	// portRef is a reference to the ORC Port which this resource is associated with.
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="portRef is immutable"
+	// +orc:immutableOnCreate
 	// +orc:kustomize:ref=Port
 	PortRef KubernetesNameRef `json:"portRef,omitempty"`
 
 	// projectRef is a reference to the ORC Project which this resource is associated with.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="projectRef is immutable"
 	// +orc:kustomize:ref=Project
+	// +orc:immutableOnCreate
 	ProjectRef *KubernetesNameRef `json:"projectRef,omitempty"`
 
 	// adminStateUp is the administrative state of the trunk. If false (down),

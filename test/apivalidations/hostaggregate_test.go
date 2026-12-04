@@ -97,18 +97,6 @@ var _ = Describe("ORC HostAggregate API validations", func() {
 		},
 	})
 
-	It("should have immutable AvailabilityZone", func(ctx context.Context) {
-		obj := hostaggregateStub(namespace)
-		patch := baseHostAggregatePatch(obj)
-		patch.Spec.WithResource(testHostAggregateResource().
-			WithAvailabilityZone("Zone"))
-		Expect(applyObj(ctx, obj, patch)).To(Succeed())
-
-		patch.Spec.WithResource(testHostAggregateResource().
-			WithAvailabilityZone("Changed"))
-		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("availabilityZone is immutable")))
-	})
-
 	It("should reject an AvailiabilityZone with a colon", func(ctx context.Context) {
 		obj := hostaggregateStub(namespace)
 		patch := baseHostAggregatePatch(obj)

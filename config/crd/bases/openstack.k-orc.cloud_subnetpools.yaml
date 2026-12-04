@@ -264,9 +264,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: addressScopeRef is immutable
-                      rule: self == oldSelf
                   defaultPrefixLength:
                     description: |-
                       defaultPrefixLength is the size of the prefix to allocate when
@@ -275,9 +272,6 @@ spec:
                       minPrefixLength and maxPrefixLength, inclusive.
                     format: int32
                     type: integer
-                    x-kubernetes-validations:
-                    - message: defaultPrefixLength is immutable
-                      rule: self == oldSelf
                   description:
                     description: description is a human-readable description for the
                       resource.
@@ -289,9 +283,6 @@ spec:
                       isDefault defines whether the subnet pool is the default pool
                       or not.
                     type: boolean
-                    x-kubernetes-validations:
-                    - message: isDefault is immutable
-                      rule: self == oldSelf
                   maxPrefixLength:
                     description: |-
                       maxPrefixLength is the maximum prefix size that can be
@@ -302,9 +293,6 @@ spec:
                     maximum: 128
                     minimum: 1
                     type: integer
-                    x-kubernetes-validations:
-                    - message: maxPrefixLength is immutable
-                      rule: self == oldSelf
                   minPrefixLength:
                     description: |-
                       minPrefixLength is the smallest prefix that can be allocated
@@ -314,9 +302,6 @@ spec:
                     format: int32
                     minimum: 1
                     type: integer
-                    x-kubernetes-validations:
-                    - message: minPrefixLength is immutable
-                      rule: self == oldSelf
                   name:
                     description: |-
                       name will be the name of the created resource. If not specified, the
@@ -340,27 +325,18 @@ spec:
                     minItems: 1
                     type: array
                     x-kubernetes-list-type: set
-                    x-kubernetes-validations:
-                    - message: prefixes is immutable
-                      rule: self == oldSelf
                   projectRef:
                     description: projectRef is a reference to the ORC Project which
                       this resource is associated with.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: projectRef is immutable
-                      rule: self == oldSelf
                   shared:
                     description: |-
                       shared indicates whether this resource is shared across all projects.
                       By default, it is false, and only administrative users can
                       change this value.
                     type: boolean
-                    x-kubernetes-validations:
-                    - message: shared is immutable
-                      rule: self == oldSelf
                   tags:
                     description: tags is a list of tags which will be applied to the
                       subnet pool.
@@ -386,6 +362,39 @@ spec:
                     maxPrefixLength
                   rule: '!has(self.defaultPrefixLength) || (self.defaultPrefixLength
                     >= self.minPrefixLength && self.defaultPrefixLength <= self.maxPrefixLength)'
+                - fieldPath: .addressScopeRef
+                  message: addressScopeRef is immutable
+                  rule: has(self.addressScopeRef) == has(oldSelf.addressScopeRef)
+                    && (!has(self.addressScopeRef) || self.addressScopeRef == oldSelf.addressScopeRef)
+                - fieldPath: .defaultPrefixLength
+                  message: defaultPrefixLength is immutable
+                  rule: has(self.defaultPrefixLength) == has(oldSelf.defaultPrefixLength)
+                    && (!has(self.defaultPrefixLength) || self.defaultPrefixLength
+                    == oldSelf.defaultPrefixLength)
+                - fieldPath: .isDefault
+                  message: isDefault is immutable
+                  rule: has(self.isDefault) == has(oldSelf.isDefault) && (!has(self.isDefault)
+                    || self.isDefault == oldSelf.isDefault)
+                - fieldPath: .maxPrefixLength
+                  message: maxPrefixLength is immutable
+                  rule: has(self.maxPrefixLength) == has(oldSelf.maxPrefixLength)
+                    && (!has(self.maxPrefixLength) || self.maxPrefixLength == oldSelf.maxPrefixLength)
+                - fieldPath: .minPrefixLength
+                  message: minPrefixLength is immutable
+                  rule: has(self.minPrefixLength) == has(oldSelf.minPrefixLength)
+                    && (!has(self.minPrefixLength) || self.minPrefixLength == oldSelf.minPrefixLength)
+                - fieldPath: .prefixes
+                  message: prefixes is immutable
+                  rule: has(self.prefixes) == has(oldSelf.prefixes) && (!has(self.prefixes)
+                    || self.prefixes == oldSelf.prefixes)
+                - fieldPath: .projectRef
+                  message: projectRef is immutable
+                  rule: has(self.projectRef) == has(oldSelf.projectRef) && (!has(self.projectRef)
+                    || self.projectRef == oldSelf.projectRef)
+                - fieldPath: .shared
+                  message: shared is immutable
+                  rule: has(self.shared) == has(oldSelf.shared) && (!has(self.shared)
+                    || self.shared == oldSelf.shared)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile

@@ -229,9 +229,6 @@ spec:
                     maxItems: 64
                     type: array
                     x-kubernetes-list-type: set
-                    x-kubernetes-validations:
-                    - message: availabilityZoneHints is immutable
-                      rule: self == oldSelf
                   description:
                     description: description is a human-readable description for the
                       resource.
@@ -243,9 +240,6 @@ spec:
                       distributed indicates whether the router is distributed or not. It
                       is available when dvr extension is enabled.
                     type: boolean
-                    x-kubernetes-validations:
-                    - message: distributed is immutable
-                      rule: self == oldSelf
                   externalGateways:
                     description: |-
                       externalGateways is a list of external gateways for the router.
@@ -265,9 +259,6 @@ spec:
                     maxItems: 1
                     type: array
                     x-kubernetes-list-type: atomic
-                    x-kubernetes-validations:
-                    - message: externalGateways is immutable
-                      rule: self == oldSelf
                   name:
                     description: |-
                       name is a human-readable name of the router. If not set, the
@@ -283,9 +274,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: projectRef is immutable
-                      rule: self == oldSelf
                   routes:
                     description: routes is a list of static routes hosted by this
                       router.
@@ -328,6 +316,24 @@ spec:
                     type: array
                     x-kubernetes-list-type: set
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .availabilityZoneHints
+                  message: availabilityZoneHints is immutable
+                  rule: has(self.availabilityZoneHints) == has(oldSelf.availabilityZoneHints)
+                    && (!has(self.availabilityZoneHints) || self.availabilityZoneHints
+                    == oldSelf.availabilityZoneHints)
+                - fieldPath: .distributed
+                  message: distributed is immutable
+                  rule: has(self.distributed) == has(oldSelf.distributed) && (!has(self.distributed)
+                    || self.distributed == oldSelf.distributed)
+                - fieldPath: .externalGateways
+                  message: externalGateways is immutable
+                  rule: has(self.externalGateways) == has(oldSelf.externalGateways)
+                    && (!has(self.externalGateways) || self.externalGateways == oldSelf.externalGateways)
+                - fieldPath: .projectRef
+                  message: projectRef is immutable
+                  rule: has(self.projectRef) == has(oldSelf.projectRef) && (!has(self.projectRef)
+                    || self.projectRef == oldSelf.projectRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile

@@ -77,7 +77,7 @@ The scaffolding tool generates the following files:
 
 ### Tests
 
-- `test/apivalidations/<kind>_test.go` - API validation tests (management policy, immutability)
+- `test/apivalidations/<kind>_test.go` - API validation tests
 - `internal/controllers/<kind>/tests/<kind>-create-minimal/` - Minimal creation test
 - `internal/controllers/<kind>/tests/<kind>-create-full/` - Full creation test
 - `internal/controllers/<kind>/tests/<kind>-import/` - Import test

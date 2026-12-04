@@ -32,14 +32,14 @@ type UserResourceSpec struct {
 
 	// domainRef is a reference to the ORC Domain which this resource is associated with.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="domainRef is immutable"
 	// +orc:kustomize:ref=Domain
+	// +orc:immutableOnCreate
 	DomainRef *KubernetesNameRef `json:"domainRef,omitempty"`
 
 	// defaultProjectRef is a reference to the Default Project which this resource is associated with.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="defaultProjectRef is immutable"
 	// +orc:kustomize:ref=Project
+	// +orc:immutableOnCreate
 	DefaultProjectRef *KubernetesNameRef `json:"defaultProjectRef,omitempty"`
 
 	// enabled defines whether a user is enabled or disabled

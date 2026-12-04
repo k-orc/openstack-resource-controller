@@ -52,6 +52,25 @@ var _ = Describe("ORC AddressScope API validations", func() {
 	})
 
 	When("updating the shared field", func() {
+		It("should permit sharing when shared was omitted", func(ctx context.Context) {
+			addressScope := addressScopeStub(namespace)
+			patch := baseAddressScopePatch(addressScope)
+			patch.Spec.WithResource(applyconfigv1alpha1.AddressScopeResourceSpec().WithIPVersion(4))
+			Expect(applyObj(ctx, addressScope, patch)).To(Succeed())
+
+			patch.Spec.Resource.WithShared(true)
+			Expect(applyObj(ctx, addressScope, patch)).To(Succeed())
+		})
+
+		It("should not permit removing shared when it is true", func(ctx context.Context) {
+			addressScope := addressScopeStub(namespace)
+			patch := baseAddressScopePatch(addressScope)
+			patch.Spec.WithResource(applyconfigv1alpha1.AddressScopeResourceSpec().WithIPVersion(4).WithShared(true))
+			Expect(applyObj(ctx, addressScope, patch)).To(Succeed())
+
+			patch.Spec.WithResource(applyconfigv1alpha1.AddressScopeResourceSpec().WithIPVersion(4))
+			Expect(applyObj(ctx, addressScope, patch)).To(MatchError(ContainSubstring("shared address scope can't be unshared")))
+		})
 		It("should permit share a unshared address scope", func(ctx context.Context) {
 			addressScope := addressScopeStub(namespace)
 			patch := baseAddressScopePatch(addressScope)

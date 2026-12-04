@@ -1,14 +1,9 @@
+# Wait until the disabling operation completes successfully to avoid race condition
 ---
 apiVersion: openstack.k-orc.cloud/v1alpha1
-kind: Limit
+kind: Domain
 metadata:
-  name: limit-update
+  name: domain-limit-update
 status:
-  conditions:
-    - type: Available
-      status: "True"
-      reason: Success
-    - type: Progressing
-      status: "False"
-      reason: InvalidConfiguration
-      message: "invalid configuration updating resource: limit cannot be updated with domainRef when projectRef has been used"
+  resource:
+    enabled: false

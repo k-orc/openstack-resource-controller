@@ -155,29 +155,37 @@ var _ = Describe("ORC DNSZone API validations", func() {
 		Expect(applyObj(ctx, obj, patch)).To(Succeed())
 	})
 
-	It("should have immutable name", func(ctx context.Context) {
+	It("should have immutable type while treating omission as the default", func(ctx context.Context) {
 		obj := dnszoneStub(namespace)
 		patch := baseDNSZonePatch(obj)
-		patch.Spec.WithResource(testDNSZoneResource().
-			WithName("zone-a.example.com."))
+		patch.Spec.WithResource(testDNSZoneResource())
 		Expect(applyObj(ctx, obj, patch)).To(Succeed())
+		Expect(obj.Spec.Resource.Type).To(Equal(orcv1alpha1.DNSZoneTypePrimary))
 
-		patch.Spec.WithResource(testDNSZoneResource().
-			WithName("zone-b.example.com."))
-		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("name is immutable")))
-	})
-
-	It("should have immutable type", func(ctx context.Context) {
-		obj := dnszoneStub(namespace)
-		patch := baseDNSZonePatch(obj)
-		patch.Spec.WithResource(testDNSZoneResource().
-			WithType(orcv1alpha1.DNSZoneTypePrimary))
+		patch.Spec.Resource.WithType(orcv1alpha1.DNSZoneTypePrimary)
 		Expect(applyObj(ctx, obj, patch)).To(Succeed())
+		patch.Spec.WithResource(testDNSZoneResource())
+		Expect(applyObj(ctx, obj, patch)).To(Succeed())
+		Expect(obj.Spec.Resource.Type).To(Equal(orcv1alpha1.DNSZoneTypePrimary))
 
 		patch.Spec.WithResource(applyconfigv1alpha1.DNSZoneResourceSpec().
 			WithName("example.com.").
 			WithType(orcv1alpha1.DNSZoneTypeSecondary).
 			WithMasters("192.0.2.1"))
+		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("type is immutable")))
+	})
+
+	It("should reject removing a non-default type", func(ctx context.Context) {
+		obj := dnszoneStub(namespace)
+		patch := baseDNSZonePatch(obj)
+		patch.Spec.WithResource(applyconfigv1alpha1.DNSZoneResourceSpec().
+			WithName("example.com.").
+			WithType(orcv1alpha1.DNSZoneTypeSecondary).
+			WithMasters("192.0.2.1"))
+		Expect(applyObj(ctx, obj, patch)).To(Succeed())
+
+		// Omission would make this a valid PRIMARY zone if type were mutable.
+		patch.Spec.WithResource(testDNSZoneResource())
 		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("type is immutable")))
 	})
 

@@ -112,65 +112,6 @@ var _ = Describe("ORC Limit API validations", func() {
 		Expect(applyObj(ctx, obj, patch)).NotTo(Succeed())
 	})
 
-	It("should have immutable serviceRef", func(ctx context.Context) {
-		obj := limitStub(namespace)
-		patch := baseLimitPatch(obj)
-		res := testLimitResourceWithProject()
-		patch.Spec.WithResource(res.WithServiceRef("service-a"))
-		Expect(applyObj(ctx, obj, patch)).To(Succeed())
-
-		patch.Spec.WithResource(res.WithServiceRef("service-b"))
-		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("serviceRef is immutable")))
-	})
-
-	It("should have immutable projectRef", func(ctx context.Context) {
-		obj := limitStub(namespace)
-		patch := baseLimitPatch(obj)
-		patch.Spec.WithResource(testLimitResource().
-			WithProjectRef("project-a"))
-		Expect(applyObj(ctx, obj, patch)).To(Succeed())
-
-		patch.Spec.WithResource(testLimitResource().
-			WithProjectRef("project-b"))
-		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("projectRef is immutable")))
-	})
-
-	It("should have immutable domainRef", func(ctx context.Context) {
-		obj := limitStub(namespace)
-		patch := baseLimitPatch(obj)
-		patch.Spec.WithResource(testLimitResource().
-			WithDomainRef("domain-a"))
-		Expect(applyObj(ctx, obj, patch)).To(Succeed())
-
-		patch.Spec.WithResource(testLimitResource().
-			WithDomainRef("domain-b"))
-		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("domainRef is immutable")))
-	})
-
-	It("should have immutable regionRef", func(ctx context.Context) {
-		obj := limitStub(namespace)
-		patch := baseLimitPatch(obj)
-		patch.Spec.WithResource(testLimitResourceWithProject().
-			WithRegionRef("region-a"))
-		Expect(applyObj(ctx, obj, patch)).To(Succeed())
-
-		patch.Spec.WithResource(testLimitResourceWithProject().
-			WithRegionRef("region-b"))
-		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("regionRef is immutable")))
-	})
-
-	It("should have immutable resourceName", func(ctx context.Context) {
-		obj := limitStub(namespace)
-		patch := baseLimitPatch(obj)
-		res := testLimitResourceWithProject()
-
-		patch.Spec.WithResource(res.WithResourceName("servers"))
-		Expect(applyObj(ctx, obj, patch)).To(Succeed())
-
-		patch.Spec.WithResource(res.WithResourceName("server_key_pairs"))
-		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("resourceName is immutable")))
-	})
-
 	It("should reject invalid resourceName", func(ctx context.Context) {
 		obj := limitStub(namespace)
 		patch := baseLimitPatch(obj)

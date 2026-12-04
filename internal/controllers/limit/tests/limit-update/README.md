@@ -14,8 +14,7 @@ Revert the resource to its original value and verify that the resulting object m
 
 ## Step 03
 
-Replacing `projectRef` with `domainRef` should fail.
+Disable the domain to allow it to be deleted.
 
-## Step 04
-
-Disable domain to facilitate domain deletion.
+The API validation suite tests that an existing Limit cannot switch from
+`projectRef` to `domainRef`.

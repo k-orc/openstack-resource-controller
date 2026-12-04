@@ -20,8 +20,8 @@ package v1alpha1
 type FlavorResourceSpec struct {
 	// name will be the name of the created resource. If not specified, the
 	// name of the ORC object will be used.
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="name is immutable"
 	// +optional
+	// +orc:immutableOnCreate
 	Name *OpenStackName `json:"name,omitempty"`
 
 	// id will be the id of the created resource. If not specified, a random
@@ -29,26 +29,26 @@ type FlavorResourceSpec struct {
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=255
 	// +kubebuilder:validation:Pattern=^[a-zA-Z0-9._-]([a-zA-Z0-9. _-]*[a-zA-Z0-9._-])?$
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="id is immutable"
 	// +optional
+	// +orc:immutableOnCreate
 	ID string `json:"id,omitempty"` //nolint:kubeapilinter // intentionally allow raw ID
 
 	// description contains a free form description of the flavor.
 	// +kubebuilder:validation:MinLength:=1
 	// +kubebuilder:validation:MaxLength:=65535
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="description is immutable"
 	// +optional
+	// +orc:immutableOnCreate
 	Description *string `json:"description,omitempty"`
 
 	// ram is the memory of the flavor, measured in MB.
 	// +kubebuilder:validation:Minimum=1
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="ram is immutable"
+	// +orc:immutableOnCreate
 	// +required
 	RAM int32 `json:"ram,omitempty"`
 
 	// vcpus is the number of vcpus for the flavor.
 	// +kubebuilder:validation:Minimum=1
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="vcpus is immutable"
+	// +orc:immutableOnCreate
 	// +required
 	Vcpus int32 `json:"vcpus,omitempty"`
 
@@ -61,15 +61,15 @@ type FlavorResourceSpec struct {
 	// zero root disk via the
 	// os_compute_api:servers:create:zero_disk_flavor policy rule.
 	// +kubebuilder:validation:Minimum=0
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="disk is immutable"
+	// +orc:immutableOnCreate
 	// +required
 	Disk int32 `json:"disk"`
 
 	// swap is the size of a dedicated swap disk that will be allocated, in
 	// MiB. If 0 (the default), no dedicated swap disk will be created.
 	// +kubebuilder:validation:Minimum=0
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="swap is immutable"
 	// +optional
+	// +orc:immutableOnCreate
 	Swap int32 `json:"swap,omitempty"`
 
 	// extraSpecs is a list of key-value pairs that define extra specifications for the flavor.
@@ -80,8 +80,8 @@ type FlavorResourceSpec struct {
 	ExtraSpecs []FlavorExtraSpec `json:"extraSpecs,omitempty"`
 
 	// isPublic flags a flavor as being available to all projects or not.
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="isPublic is immutable"
 	// +optional
+	// +orc:immutableOnCreate
 	IsPublic *bool `json:"isPublic,omitempty"`
 
 	// ephemeral is the size of the ephemeral disk that will be created, in GiB.
@@ -89,8 +89,8 @@ type FlavorResourceSpec struct {
 	// be used as a scratch space for applications that are aware of its
 	// limitations. Defaults to 0.
 	// +kubebuilder:validation:Minimum=0
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="ephemeral is immutable"
 	// +optional
+	// +orc:immutableOnCreate
 	Ephemeral int32 `json:"ephemeral,omitempty"`
 }
 

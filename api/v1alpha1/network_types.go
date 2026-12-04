@@ -87,7 +87,7 @@ type NetworkResourceSpec struct {
 
 	// dnsDomain is the DNS domain of the network
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="dnsDomain is immutable"
+	// +orc:immutableOnCreate
 	DNSDomain *DNSDomain `json:"dnsDomain,omitempty"`
 
 	// mtu is the the maximum transmission unit value to address
@@ -118,21 +118,21 @@ type NetworkResourceSpec struct {
 	// +kubebuilder:validation:MaxItems:=64
 	// +listType=set
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="availabilityZoneHints is immutable"
+	// +orc:immutableOnCreate
 	AvailabilityZoneHints []AvailabilityZoneHint `json:"availabilityZoneHints,omitempty"`
 
 	// projectRef is a reference to the ORC Project this resource is associated with.
 	// Typically, only used by admin.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="projectRef is immutable"
 	// +orc:kustomize:ref=Project
+	// +orc:immutableOnCreate
 	ProjectRef *KubernetesNameRef `json:"projectRef,omitempty"`
 
 	// segments is a list of provider segment objects.
 	// +kubebuilder:validation:MaxItems:=256
 	// +listType=atomic
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="segments is immutable"
+	// +orc:immutableOnCreate
 	Segments []ProviderSegmentSpec `json:"segments,omitempty"`
 }
 

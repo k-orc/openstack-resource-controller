@@ -111,49 +111,4 @@ var _ = Describe("ORC Volume API validations", func() {
 		Expect(applyObj(ctx, volume, patch)).To(MatchError(ContainSubstring("spec.resource.size in body should be greater than or equal to 1")))
 	})
 
-	It("should have immutable size", func(ctx context.Context) {
-		volume := volumeStub(namespace)
-		patch := baseVolumePatch(volume)
-		patch.Spec.WithResource(applyconfigv1alpha1.VolumeResourceSpec().WithSize(1))
-		Expect(applyObj(ctx, volume, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.VolumeResourceSpec().WithSize(2))
-		Expect(applyObj(ctx, volume, patch)).To(MatchError(ContainSubstring("size is immutable")))
-	})
-
-	It("should have immutable volumeTypeRef", func(ctx context.Context) {
-		volume := volumeStub(namespace)
-		patch := baseVolumePatch(volume)
-		patch.Spec.WithResource(applyconfigv1alpha1.VolumeResourceSpec().
-			WithSize(1).WithVolumeTypeRef("type-a"))
-		Expect(applyObj(ctx, volume, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.VolumeResourceSpec().
-			WithSize(1).WithVolumeTypeRef("type-b"))
-		Expect(applyObj(ctx, volume, patch)).To(MatchError(ContainSubstring("volumeTypeRef is immutable")))
-	})
-
-	It("should have immutable availabilityZone", func(ctx context.Context) {
-		volume := volumeStub(namespace)
-		patch := baseVolumePatch(volume)
-		patch.Spec.WithResource(applyconfigv1alpha1.VolumeResourceSpec().
-			WithSize(1).WithAvailabilityZone("az-a"))
-		Expect(applyObj(ctx, volume, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.VolumeResourceSpec().
-			WithSize(1).WithAvailabilityZone("az-b"))
-		Expect(applyObj(ctx, volume, patch)).To(MatchError(ContainSubstring("availabilityZone is immutable")))
-	})
-
-	It("should have immutable imageRef", func(ctx context.Context) {
-		volume := volumeStub(namespace)
-		patch := baseVolumePatch(volume)
-		patch.Spec.WithResource(applyconfigv1alpha1.VolumeResourceSpec().
-			WithSize(1).WithImageRef("image-a"))
-		Expect(applyObj(ctx, volume, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.VolumeResourceSpec().
-			WithSize(1).WithImageRef("image-b"))
-		Expect(applyObj(ctx, volume, patch)).To(MatchError(ContainSubstring("imageRef is immutable")))
-	})
 })

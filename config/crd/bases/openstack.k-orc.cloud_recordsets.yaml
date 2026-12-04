@@ -193,8 +193,6 @@ spec:
                     minLength: 1
                     type: string
                     x-kubernetes-validations:
-                    - message: name is immutable
-                      rule: self == oldSelf
                     - message: must end with a period
                       rule: self.endsWith('.')
                   records:
@@ -232,24 +230,31 @@ spec:
                     - TXT
                     - CAA
                     type: string
-                    x-kubernetes-validations:
-                    - message: type is immutable
-                      rule: self == oldSelf
                   zoneRef:
                     description: zoneRef is a reference to the ORC DNSZone this recordset
                       belongs to.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: zoneRef is immutable
-                      rule: self == oldSelf
                 required:
                 - name
                 - records
                 - type
                 - zoneRef
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .name
+                  message: name is immutable
+                  rule: has(self.name) == has(oldSelf.name) && (!has(self.name) ||
+                    self.name == oldSelf.name)
+                - fieldPath: .type
+                  message: type is immutable
+                  rule: has(self.type) == has(oldSelf.type) && (!has(self.type) ||
+                    self.type == oldSelf.type)
+                - fieldPath: .zoneRef
+                  message: zoneRef is immutable
+                  rule: has(self.zoneRef) == has(oldSelf.zoneRef) && (!has(self.zoneRef)
+                    || self.zoneRef == oldSelf.zoneRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile

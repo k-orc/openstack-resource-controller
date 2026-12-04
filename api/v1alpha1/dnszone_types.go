@@ -41,7 +41,7 @@ const (
 type DNSZoneResourceSpec struct {
 	// name is the name of the zone, e.g. "example.com.". Must end with a period, per Designate's
 	// own convention.
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="name is immutable"
+	// +orc:immutableOnCreate
 	// +required
 	Name *DesignateFQDN `json:"name,omitempty"` //nolint:kubeapilinter // always populated; pointer kept so the shared getResourceName helper compiles
 
@@ -67,7 +67,7 @@ type DNSZoneResourceSpec struct {
 
 	// type is PRIMARY (this zone's data is authoritative here) or SECONDARY (replicated from
 	// masters over AXFR).
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="type is immutable"
+	// +orc:immutableOnCreate
 	// +kubebuilder:default:="PRIMARY"
 	// +optional
 	Type DNSZoneType `json:"type,omitempty"`

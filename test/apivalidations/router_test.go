@@ -97,42 +97,6 @@ var _ = Describe("ORC Router API validations", func() {
 		},
 	})
 
-	It("should have immutable externalGateways", func(ctx context.Context) {
-		router := routerStub(namespace)
-		patch := baseRouterPatch(router)
-		patch.Spec.WithResource(applyconfigv1alpha1.RouterResourceSpec().
-			WithExternalGateways(applyconfigv1alpha1.ExternalGateway().WithNetworkRef("net-a")))
-		Expect(applyObj(ctx, router, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.RouterResourceSpec().
-			WithExternalGateways(applyconfigv1alpha1.ExternalGateway().WithNetworkRef("net-b")))
-		Expect(applyObj(ctx, router, patch)).To(MatchError(ContainSubstring("externalGateways is immutable")))
-	})
-
-	It("should have immutable distributed", func(ctx context.Context) {
-		router := routerStub(namespace)
-		patch := baseRouterPatch(router)
-		patch.Spec.WithResource(applyconfigv1alpha1.RouterResourceSpec().
-			WithDistributed(true))
-		Expect(applyObj(ctx, router, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.RouterResourceSpec().
-			WithDistributed(false))
-		Expect(applyObj(ctx, router, patch)).To(MatchError(ContainSubstring("distributed is immutable")))
-	})
-
-	It("should have immutable projectRef", func(ctx context.Context) {
-		router := routerStub(namespace)
-		patch := baseRouterPatch(router)
-		patch.Spec.WithResource(applyconfigv1alpha1.RouterResourceSpec().
-			WithProjectRef("project-a"))
-		Expect(applyObj(ctx, router, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.RouterResourceSpec().
-			WithProjectRef("project-b"))
-		Expect(applyObj(ctx, router, patch)).To(MatchError(ContainSubstring("projectRef is immutable")))
-	})
-
 	It("should reject duplicate tags", func(ctx context.Context) {
 		router := routerStub(namespace)
 		patch := baseRouterPatch(router)

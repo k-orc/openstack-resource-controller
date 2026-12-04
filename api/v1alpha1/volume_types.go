@@ -34,36 +34,36 @@ type VolumeResourceSpec struct {
 	// size is the size of the volume, in gibibytes (GiB).
 	// +kubebuilder:validation:Minimum=1
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="size is immutable"
+	// +orc:immutableOnCreate
 	Size int32 `json:"size,omitempty"`
 
 	// volumeTypeRef is a reference to the ORC VolumeType which this resource is associated with.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="volumeTypeRef is immutable"
 	// +orc:kustomize:ref=VolumeType
+	// +orc:immutableOnCreate
 	VolumeTypeRef *KubernetesNameRef `json:"volumeTypeRef,omitempty"`
 
 	// availabilityZone is the availability zone in which to create the volume.
 	// +kubebuilder:validation:MaxLength:=255
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="availabilityZone is immutable"
+	// +orc:immutableOnCreate
 	AvailabilityZone string `json:"availabilityZone,omitempty"`
 
 	// metadata key and value pairs to be associated with the volume.
 	// NOTE(mandre): gophercloud can't clear all metadata at the moment, we thus can't allow
 	// mutability for metadata as we might end up in a state that is not reconciliable
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="metadata is immutable"
 	// +kubebuilder:validation:MaxItems:=64
 	// +listType=atomic
 	// +optional
+	// +orc:immutableOnCreate
 	Metadata []VolumeMetadata `json:"metadata,omitempty"`
 
 	// imageRef is a reference to an ORC Image. If specified, creates a
 	// bootable volume from this image. The volume size must be >= the
 	// image's min_disk requirement.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="imageRef is immutable"
 	// +orc:kustomize:ref=Image
+	// +orc:immutableOnCreate
 	ImageRef *KubernetesNameRef `json:"imageRef,omitempty"`
 }
 

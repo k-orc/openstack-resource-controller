@@ -165,9 +165,6 @@ spec:
                       to create the volume.
                     maxLength: 255
                     type: string
-                    x-kubernetes-validations:
-                    - message: availabilityZone is immutable
-                      rule: self == oldSelf
                   description:
                     description: description is a human-readable description for the
                       resource.
@@ -182,9 +179,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: imageRef is immutable
-                      rule: self == oldSelf
                   metadata:
                     description: |-
                       metadata key and value pairs to be associated with the volume.
@@ -207,9 +201,6 @@ spec:
                     maxItems: 64
                     type: array
                     x-kubernetes-list-type: atomic
-                    x-kubernetes-validations:
-                    - message: metadata is immutable
-                      rule: self == oldSelf
                   name:
                     description: |-
                       name will be the name of the created resource. If not specified, the
@@ -223,21 +214,36 @@ spec:
                     format: int32
                     minimum: 1
                     type: integer
-                    x-kubernetes-validations:
-                    - message: size is immutable
-                      rule: self == oldSelf
                   volumeTypeRef:
                     description: volumeTypeRef is a reference to the ORC VolumeType
                       which this resource is associated with.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: volumeTypeRef is immutable
-                      rule: self == oldSelf
                 required:
                 - size
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .availabilityZone
+                  message: availabilityZone is immutable
+                  rule: has(self.availabilityZone) == has(oldSelf.availabilityZone)
+                    && (!has(self.availabilityZone) || self.availabilityZone == oldSelf.availabilityZone)
+                - fieldPath: .imageRef
+                  message: imageRef is immutable
+                  rule: has(self.imageRef) == has(oldSelf.imageRef) && (!has(self.imageRef)
+                    || self.imageRef == oldSelf.imageRef)
+                - fieldPath: .metadata
+                  message: metadata is immutable
+                  rule: has(self.metadata) == has(oldSelf.metadata) && (!has(self.metadata)
+                    || self.metadata == oldSelf.metadata)
+                - fieldPath: .size
+                  message: size is immutable
+                  rule: has(self.size) == has(oldSelf.size) && (!has(self.size) ||
+                    self.size == oldSelf.size)
+                - fieldPath: .volumeTypeRef
+                  message: volumeTypeRef is immutable
+                  rule: has(self.volumeTypeRef) == has(oldSelf.volumeTypeRef) && (!has(self.volumeTypeRef)
+                    || self.volumeTypeRef == oldSelf.volumeTypeRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile

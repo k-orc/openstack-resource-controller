@@ -139,7 +139,7 @@ _Appears in:_
 | `name` _[OpenStackName](#openstackname)_ | name will be the name of the created resource. If not specified, the<br />name of the ORC object will be used. |  | MaxLength: 255 <br />MinLength: 1 <br />Pattern: `^[^,]+$` <br />Optional: \{\} <br /> |
 | `projectRef` _[KubernetesNameRef](#kubernetesnameref)_ | projectRef is a reference to the ORC Project which this resource is associated with. |  | MaxLength: 253 <br />MinLength: 1 <br />Optional: \{\} <br /> |
 | `ipVersion` _[IPVersion](#ipversion)_ | ipVersion is the IP protocol version. |  | Enum: [4 6] <br />Required: \{\} <br /> |
-| `shared` _boolean_ | shared indicates whether this resource is shared across all<br />projects or not. By default, only admin users can change set<br />this value. We can't unshared a shared address scope; Neutron<br />enforces this. |  | Optional: \{\} <br /> |
+| `shared` _boolean_ | shared indicates whether this resource is shared across all<br />projects or not. By default, only admin users can set this value.<br />Once true, it cannot be set to false or removed. |  | Optional: \{\} <br /> |
 
 
 #### AddressScopeResourceStatus
@@ -5245,6 +5245,9 @@ _Appears in:_
 
 
 ServerResourceSpec contains the desired state of a server
+
+The deprecated reference may be restored after v3.0.0-pre1 pruned it.
+It may migrate with the same value into schedulerHints if no hints were set.
 
 
 

@@ -142,6 +142,11 @@ type ServerInterfaceStatus struct {
 // +kubebuilder:validation:XValidation:rule="has(self.imageRef) || has(self.bootVolume)",message="either imageRef or bootVolume must be specified"
 // +kubebuilder:validation:XValidation:rule="!(has(self.imageRef) && has(self.bootVolume))",message="imageRef and bootVolume are mutually exclusive"
 // +kubebuilder:validation:XValidation:rule="!has(self.serverGroupRef) || !has(self.schedulerHints) || !has(self.schedulerHints.serverGroupRef)",message="serverGroupRef and schedulerHints.serverGroupRef are mutually exclusive"
+//
+// The deprecated reference may be restored after v3.0.0-pre1 pruned it.
+// It may migrate with the same value into schedulerHints if no hints were set.
+// +kubebuilder:validation:XValidation:rule="!has(oldSelf.serverGroupRef) || (has(self.serverGroupRef) ? self.serverGroupRef == oldSelf.serverGroupRef : has(self.schedulerHints) && has(self.schedulerHints.serverGroupRef) && self.schedulerHints.serverGroupRef == oldSelf.serverGroupRef)",message="serverGroupRef is immutable",fieldPath=".serverGroupRef"
+// +kubebuilder:validation:XValidation:rule="has(oldSelf.schedulerHints) ? (has(self.schedulerHints) && self.schedulerHints == oldSelf.schedulerHints) : (!has(self.schedulerHints) || (has(oldSelf.serverGroupRef) && !has(self.serverGroupRef) && has(self.schedulerHints.serverGroupRef) && !has(self.schedulerHints.differentHostServerRefs) && !has(self.schedulerHints.sameHostServerRefs) && !has(self.schedulerHints.query) && !has(self.schedulerHints.targetCell) && !has(self.schedulerHints.differentCell) && !has(self.schedulerHints.buildNearHostIP) && !has(self.schedulerHints.additionalProperties)))",message="schedulerHints is immutable",fieldPath=".schedulerHints"
 type ServerResourceSpec struct {
 	// name will be the name of the created resource. If not specified, the
 	// name of the ORC object will be used.
@@ -151,13 +156,13 @@ type ServerResourceSpec struct {
 	// imageRef references the image to use for the server instance.
 	// This field is required unless bootVolume is specified for boot-from-volume.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="imageRef is immutable"
 	// +orc:kustomize:ref=Image
+	// +orc:immutableOnCreate
 	ImageRef *KubernetesNameRef `json:"imageRef,omitempty"`
 
 	// flavorRef references the flavor to use for the server instance.
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="flavorRef is immutable"
+	// +orc:immutableOnCreate
 	// +orc:kustomize:ref=Flavor
 	FlavorRef KubernetesNameRef `json:"flavorRef,omitempty"`
 
@@ -165,14 +170,14 @@ type ServerResourceSpec struct {
 	// When specified, imageRef must be omitted. The volume must be
 	// bootable (created from an image using imageRef in the Volume spec).
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="bootVolume is immutable"
+	// +orc:immutableOnCreate
 	BootVolume *ServerBootVolumeSpec `json:"bootVolume,omitempty"`
 
 	// userData specifies data which will be made available to the server at
 	// boot time, either via the metadata service or a config drive. It is
 	// typically read by a configuration service such as cloud-init or ignition.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="userData is immutable"
+	// +orc:immutableOnCreate
 	UserData *UserDataSpec `json:"userData,omitempty"`
 
 	// ports defines a list of ports which will be attached to the server.
@@ -194,21 +199,20 @@ type ServerResourceSpec struct {
 	// Deprecated: use schedulerHints.serverGroupRef instead. This field is
 	// retained for compatibility with manifests written for ORC v2.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="serverGroupRef is immutable"
 	// +orc:kustomize:ref=ServerGroup
 	ServerGroupRef *KubernetesNameRef `json:"serverGroupRef,omitempty"`
 
 	// availabilityZone is the availability zone in which to create the server.
 	// +kubebuilder:validation:MaxLength=255
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="availabilityZone is immutable"
+	// +orc:immutableOnCreate
 	AvailabilityZone string `json:"availabilityZone,omitempty"`
 
 	// keypairRef is a reference to a KeyPair object. The server will be
 	// created with this keypair for SSH access.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="keypairRef is immutable"
 	// +orc:kustomize:ref=KeyPair
+	// +orc:immutableOnCreate
 	KeypairRef *KubernetesNameRef `json:"keypairRef,omitempty"`
 
 	// tags is a list of tags which will be applied to the server.
@@ -227,12 +231,11 @@ type ServerResourceSpec struct {
 	// When true, configuration data will be available via a special drive
 	// instead of the metadata service.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="configDrive is immutable"
+	// +orc:immutableOnCreate
 	ConfigDrive *bool `json:"configDrive,omitempty"`
 
 	// schedulerHints provides hints to the Nova scheduler for server placement.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="schedulerHints is immutable"
 	SchedulerHints *ServerSchedulerHints `json:"schedulerHints,omitempty"`
 }
 
@@ -253,6 +256,8 @@ type ServerMetadata struct {
 
 // ServerSchedulerHints provides hints to the Nova scheduler for server placement.
 type ServerSchedulerHints struct {
+	// Exclude new hints from the serverGroupRef migration rule on ServerResourceSpec.
+
 	// serverGroupRef is a reference to a ServerGroup object. The server will be
 	// scheduled on a host in the specified server group. It is mutually
 	// exclusive with the deprecated spec.resource.serverGroupRef.

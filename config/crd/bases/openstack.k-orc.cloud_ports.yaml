@@ -258,9 +258,6 @@ spec:
                     maxItems: 128
                     type: array
                     x-kubernetes-list-type: atomic
-                    x-kubernetes-validations:
-                    - message: addresses is immutable
-                      rule: self == oldSelf
                   adminStateUp:
                     default: true
                     description: |-
@@ -327,8 +324,6 @@ spec:
                         type: string
                     type: object
                     x-kubernetes-validations:
-                    - message: hostID is immutable
-                      rule: self == oldSelf
                     - message: exactly one of id or serverRef must be set
                       rule: (has(self.id) && size(self.id) > 0) != (has(self.serverRef)
                         && size(self.serverRef) > 0)
@@ -349,9 +344,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: networkRef is immutable
-                      rule: self == oldSelf
                   portSecurity:
                     default: Inherit
                     description: |-
@@ -374,9 +366,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: projectRef is immutable
-                      rule: self == oldSelf
                   propagateUplinkStatus:
                     description: |-
                       propagateUplinkStatus represents the uplink status propagation of
@@ -385,9 +374,6 @@ spec:
                       Dalmatian (2024.2) release, we should address this later.
                       https://github.com/k-orc/openstack-resource-controller/pull/641#discussion_r2694783787
                     type: boolean
-                    x-kubernetes-validations:
-                    - message: propagateUplinkStatus is immutable
-                      rule: self == oldSelf
                   securityGroupRefs:
                     description: |-
                       securityGroupRefs are references to the security groups associated
@@ -450,9 +436,6 @@ spec:
                     x-kubernetes-list-map-keys:
                     - key
                     x-kubernetes-list-type: map
-                    x-kubernetes-validations:
-                    - message: valueSpecs is immutable
-                      rule: self == oldSelf
                   vnicType:
                     description: |-
                       vnicType specifies the type of vNIC which this port should be
@@ -477,6 +460,31 @@ spec:
                     set to Disabled
                   rule: 'has(self.portSecurity) && self.portSecurity == ''Disabled''
                     ? !has(self.allowedAddressPairs) : true'
+                - fieldPath: .addresses
+                  message: addresses is immutable
+                  rule: has(self.addresses) == has(oldSelf.addresses) && (!has(self.addresses)
+                    || self.addresses == oldSelf.addresses)
+                - fieldPath: .hostID
+                  message: hostID is immutable
+                  rule: has(self.hostID) == has(oldSelf.hostID) && (!has(self.hostID)
+                    || self.hostID == oldSelf.hostID)
+                - fieldPath: .networkRef
+                  message: networkRef is immutable
+                  rule: has(self.networkRef) == has(oldSelf.networkRef) && (!has(self.networkRef)
+                    || self.networkRef == oldSelf.networkRef)
+                - fieldPath: .projectRef
+                  message: projectRef is immutable
+                  rule: has(self.projectRef) == has(oldSelf.projectRef) && (!has(self.projectRef)
+                    || self.projectRef == oldSelf.projectRef)
+                - fieldPath: .propagateUplinkStatus
+                  message: propagateUplinkStatus is immutable
+                  rule: has(self.propagateUplinkStatus) == has(oldSelf.propagateUplinkStatus)
+                    && (!has(self.propagateUplinkStatus) || self.propagateUplinkStatus
+                    == oldSelf.propagateUplinkStatus)
+                - fieldPath: .valueSpecs
+                  message: valueSpecs is immutable
+                  rule: has(self.valueSpecs) == has(oldSelf.valueSpecs) && (!has(self.valueSpecs)
+                    || self.valueSpecs == oldSelf.valueSpecs)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile

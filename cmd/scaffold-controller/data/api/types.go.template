@@ -32,7 +32,7 @@ type {{ .Kind }}ResourceSpec struct {
 
 	// {{ . | camelCase }}Ref is a reference to the ORC {{ . }} which this resource is associated with.
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="{{ . | camelCase }}Ref is immutable"
+	// +orc:immutableOnCreate
 	// +orc:kustomize:ref={{ . }}
 	{{ . }}Ref KubernetesNameRef `json:"{{ . | camelCase }}Ref,omitempty"`
 {{- end }}
@@ -40,7 +40,7 @@ type {{ .Kind }}ResourceSpec struct {
 
 	// {{ . | camelCase }}Ref is a reference to the ORC {{ . }} which this resource is associated with.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="{{ . | camelCase }}Ref is immutable"
+	// +orc:immutableOnCreate
 	// +orc:kustomize:ref={{ . }}
 	{{ . }}Ref *KubernetesNameRef `json:"{{ . | camelCase }}Ref,omitempty"`
 {{- end }}
@@ -49,9 +49,7 @@ type {{ .Kind }}ResourceSpec struct {
 	// To see what is supported, you can take inspiration from the CreateOpts structure from
 	// {{ .GophercloudModule }}
 	//
-	// Until you have implemented mutability for the field, you must add a CEL validation
-	// preventing the field being modified:
-	// `// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="<fieldname> is immutable"`
+	// Mark fields with +orc:immutableOnCreate until their update behavior is implemented.
 }
 
 // {{ .Kind }}Filter defines an existing resource by its properties

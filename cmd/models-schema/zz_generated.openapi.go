@@ -880,7 +880,7 @@ func schema_openstack_resource_controller_v3_api_v1alpha1_AddressScopeResourceSp
 					},
 					"shared": {
 						SchemaProps: spec.SchemaProps{
-							Description: "shared indicates whether this resource is shared across all projects or not. By default, only admin users can change set this value. We can't unshared a shared address scope; Neutron enforces this.",
+							Description: "shared indicates whether this resource is shared across all projects or not. By default, only admin users can set this value. Once true, it cannot be set to false or removed.",
 							Type:        []string{"boolean"},
 							Format:      "",
 						},
@@ -13033,7 +13033,7 @@ func schema_openstack_resource_controller_v3_api_v1alpha1_ServerResourceSpec(ref
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "ServerResourceSpec contains the desired state of a server",
+				Description: "ServerResourceSpec contains the desired state of a server\n\nThe deprecated reference may be restored after v3.0.0-pre1 pruned it. It may migrate with the same value into schedulerHints if no hints were set.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"name": {

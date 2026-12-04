@@ -100,27 +100,27 @@ type RouterResourceSpec struct {
 	// +kubebuilder:validation:MaxItems:=1
 	// +listType=atomic
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="externalGateways is immutable"
+	// +orc:immutableOnCreate
 	ExternalGateways []ExternalGateway `json:"externalGateways,omitempty"`
 
 	// distributed indicates whether the router is distributed or not. It
 	// is available when dvr extension is enabled.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="distributed is immutable"
+	// +orc:immutableOnCreate
 	Distributed *bool `json:"distributed,omitempty"`
 
 	// availabilityZoneHints is the availability zone candidate for the router.
 	// +kubebuilder:validation:MaxItems:=64
 	// +listType=set
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="availabilityZoneHints is immutable"
+	// +orc:immutableOnCreate
 	AvailabilityZoneHints []AvailabilityZoneHint `json:"availabilityZoneHints,omitempty"`
 
 	// projectRef is a reference to the ORC Project this resource is associated with.
 	// Typically, only used by admin.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="projectRef is immutable"
 	// +orc:kustomize:ref=Project
+	// +orc:immutableOnCreate
 	ProjectRef *KubernetesNameRef `json:"projectRef,omitempty"`
 
 	// routes is a list of static routes hosted by this router.

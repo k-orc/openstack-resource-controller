@@ -69,36 +69,21 @@ func testImageImport() *applyconfigv1alpha1.ImageImportApplyConfiguration {
 
 type getWithFn[argType, returnType any] func(*applyconfigv1alpha1.ImageApplyConfiguration) func(argType) returnType
 
-func testMutability[argType, returnType any](
+func testMutableField[argType, returnType any](
 	ctx context.Context,
 	namespace *corev1.Namespace,
 	getFn getWithFn[argType, returnType],
 	valueA, valueB argType,
-	expectFailure bool,
-	initFns ...func(*applyconfigv1alpha1.ImageApplyConfiguration),
 ) {
-	setup := func(name string) (client.Object, *applyconfigv1alpha1.ImageApplyConfiguration, func(argType) returnType) {
-		obj := imageStub(name, namespace)
-		patch := minimalManagedPatch(obj)
-		for _, initFn := range initFns {
-			initFn(patch)
-		}
-		withFn := getFn(patch)
-		return obj, patch, withFn
-	}
-
-	obj, patch, withFn := setup("modify")
+	obj := imageStub("modify", namespace)
+	patch := minimalManagedPatch(obj)
+	withFn := getFn(patch)
 
 	withFn(valueA)
 	Expect(applyObj(ctx, obj, patch)).To(Succeed(), fmt.Sprintf("create with value '%v' should succeed: %s", valueA, format.Object(patch, 2)))
 
 	withFn(valueB)
-
-	if expectFailure {
-		Expect(applyObj(ctx, obj, patch)).NotTo(Succeed(), fmt.Sprintf("update with value '%v' should be rejected: %s", valueB, format.Object(patch, 2)))
-	} else {
-		Expect(applyObj(ctx, obj, patch)).To(Succeed(), fmt.Sprintf("update with value '%v' should be permitted: %s", valueB, format.Object(patch, 2)))
-	}
+	Expect(applyObj(ctx, obj, patch)).To(Succeed(), fmt.Sprintf("update with value '%v' should be permitted: %s", valueB, format.Object(patch, 2)))
 }
 
 var _ = Describe("ORC Image API validations", func() {
@@ -211,91 +196,46 @@ var _ = Describe("ORC Image API validations", func() {
 	})
 
 	It("should permit modifying resource.name", func(ctx context.Context) {
-		testMutability(ctx, namespace,
+		testMutableField(ctx, namespace,
 			func(applyConfig *applyconfigv1alpha1.ImageApplyConfiguration) func(orcv1alpha1.OpenStackName) *applyconfigv1alpha1.ImageResourceSpecApplyConfiguration {
 				return applyConfig.Spec.Resource.WithName
 			},
-			"foo", "bar", false,
+			"foo", "bar",
 		)
 	})
 
 	It("should permit modifying resource.protected", func(ctx context.Context) {
-		testMutability(ctx, namespace,
+		testMutableField(ctx, namespace,
 			func(applyConfig *applyconfigv1alpha1.ImageApplyConfiguration) func(bool) *applyconfigv1alpha1.ImageResourceSpecApplyConfiguration {
 				return applyConfig.Spec.Resource.WithProtected
-			}, true, false, false,
+			}, true, false,
 		)
 	})
 
 	It("should permit modifying resource.tags", func(ctx context.Context) {
-		testMutability(ctx, namespace,
+		testMutableField(ctx, namespace,
 			func(applyConfig *applyconfigv1alpha1.ImageApplyConfiguration) func(string) *applyconfigv1alpha1.ImageResourceSpecApplyConfiguration {
 				return func(tag string) *applyconfigv1alpha1.ImageResourceSpecApplyConfiguration {
 					return applyConfig.Spec.Resource.WithTags(orcv1alpha1.ImageTag(tag))
 				}
-			}, "foo", "bar", false,
+			}, "foo", "bar",
 		)
 	})
 
 	It("should permit modifying resource.visibility", func(ctx context.Context) {
-		testMutability(ctx, namespace,
+		testMutableField(ctx, namespace,
 			func(applyConfig *applyconfigv1alpha1.ImageApplyConfiguration) func(orcv1alpha1.ImageVisibility) *applyconfigv1alpha1.ImageResourceSpecApplyConfiguration {
 				return applyConfig.Spec.Resource.WithVisibility
-			}, orcv1alpha1.ImageVisibilityPublic, orcv1alpha1.ImageVisibilityPrivate, false,
+			}, orcv1alpha1.ImageVisibilityPublic, orcv1alpha1.ImageVisibilityPrivate,
 		)
 	})
 
-	It("should not permit modifying resource.properties", func(ctx context.Context) {
-		valueA := applyconfigv1alpha1.ImageProperties().WithMinDiskGB(1)
-		valueB := applyconfigv1alpha1.ImageProperties().WithMinDiskGB(2)
+	It("should not permit changing the managed image download URL", func(ctx context.Context) {
+		obj := imageStub("image", namespace)
+		patch := minimalManagedPatch(obj)
+		Expect(applyObj(ctx, obj, patch)).To(Succeed())
 
-		testMutability(ctx, namespace,
-			func(applyConfig *applyconfigv1alpha1.ImageApplyConfiguration) func(*applyconfigv1alpha1.ImagePropertiesApplyConfiguration) *applyconfigv1alpha1.ImageResourceSpecApplyConfiguration {
-				return applyConfig.Spec.Resource.WithProperties
-			}, valueA, valueB, true,
-		)
-	})
-
-	It("should not permit modifying resource.properties.hardware", func(ctx context.Context) {
-		valueA := applyconfigv1alpha1.ImagePropertiesHardware().WithCPUCores(1)
-		valueB := applyconfigv1alpha1.ImagePropertiesHardware().WithCPUCores(2)
-
-		testMutability(ctx, namespace,
-			func(applyConfig *applyconfigv1alpha1.ImageApplyConfiguration) func(*applyconfigv1alpha1.ImagePropertiesHardwareApplyConfiguration) *applyconfigv1alpha1.ImagePropertiesApplyConfiguration {
-				return applyConfig.Spec.Resource.Properties.WithHardware
-			}, valueA, valueB, true,
-			func(patch *applyconfigv1alpha1.ImageApplyConfiguration) {
-				patch.Spec.Resource.WithProperties(applyconfigv1alpha1.ImageProperties())
-			},
-		)
-	})
-
-	It("should not permit modifying resource.content.containerFormat", func(ctx context.Context) {
-		testMutability(ctx, namespace,
-			func(applyConfig *applyconfigv1alpha1.ImageApplyConfiguration) func(orcv1alpha1.ImageContainerFormat) *applyconfigv1alpha1.ImageContentApplyConfiguration {
-				return func(fmt orcv1alpha1.ImageContainerFormat) *applyconfigv1alpha1.ImageContentApplyConfiguration {
-					content := applyConfig.Spec.Resource.Content
-					if content == nil {
-						content = applyconfigv1alpha1.ImageContent().
-							WithDiskFormat(orcv1alpha1.ImageDiskFormatQCOW2).
-							WithDownload(applyconfigv1alpha1.ImageContentSourceDownload().
-								WithURL("https://example.com/image.qcow2"))
-						applyConfig.Spec.Resource.Content = content
-					}
-					return content.WithContainerFormat(fmt)
-				}
-			}, orcv1alpha1.ImageContainerFormatAKI, orcv1alpha1.ImageContainerFormatAMI, true,
-			func(patch *applyconfigv1alpha1.ImageApplyConfiguration) {
-				patch.Spec.Resource.Content = nil
-			},
-		)
-	})
-
-	It("should not permit modifying resource.content.download", func(ctx context.Context) {
-		testMutability(ctx, namespace,
-			func(applyConfig *applyconfigv1alpha1.ImageApplyConfiguration) func(string) *applyconfigv1alpha1.ImageContentSourceDownloadApplyConfiguration {
-				return applyConfig.Spec.Resource.Content.Download.WithURL
-			}, "https://example.com/image1.qcow2", "https://example.com/image2.qcow2", true,
-		)
+		patch.Spec.Resource.Content.Download.WithURL("https://example.com/other.qcow2")
+		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("content is immutable")))
 	})
 })

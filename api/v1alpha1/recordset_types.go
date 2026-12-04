@@ -23,7 +23,7 @@ type RecordSetType string
 // RecordSetResourceSpec contains the desired state of the resource.
 type RecordSetResourceSpec struct {
 	// name is the name of the recordset, e.g. "www.example.com.". Must end with a period.
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="name is immutable"
+	// +orc:immutableOnCreate
 	// +required
 	Name *DesignateFQDN `json:"name,omitempty"` //nolint:kubeapilinter // always populated; pointer kept so the shared getResourceName helper compiles
 
@@ -35,13 +35,13 @@ type RecordSetResourceSpec struct {
 
 	// zoneRef is a reference to the ORC DNSZone this recordset belongs to.
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="zoneRef is immutable"
+	// +orc:immutableOnCreate
 	// +orc:kustomize:ref=DNSZone
 	ZoneRef KubernetesNameRef `json:"zoneRef,omitempty"`
 
 	// type is the RRTYPE of the recordset, e.g. A, CNAME, TXT.
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="type is immutable"
+	// +orc:immutableOnCreate
 	Type RecordSetType `json:"type,omitempty"`
 
 	// records are the record data for this recordset, in Designate's format for the given type

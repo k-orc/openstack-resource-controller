@@ -207,9 +207,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: domainRef is immutable
-                      rule: self == oldSelf
                   enabled:
                     description: enabled defines whether a project is enabled or not.
                       Default is true.
@@ -233,6 +230,11 @@ spec:
                     type: array
                     x-kubernetes-list-type: set
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .domainRef
+                  message: domainRef is immutable
+                  rule: has(self.domainRef) == has(oldSelf.domainRef) && (!has(self.domainRef)
+                    || self.domainRef == oldSelf.domainRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile

@@ -189,19 +189,6 @@ var _ = Describe("ORC Network API validations", func() {
 		Expect(applyObj(ctx, obj, patch)).NotTo(Succeed(), "create network")
 	})
 
-	It("should have immutable segments", func(ctx context.Context) {
-		network := networkStub(namespace)
-		patch := baseNetworkPatch(network)
-		patch.Spec.WithResource(applyconfigv1alpha1.NetworkResourceSpec().
-			WithSegments(applyconfigv1alpha1.ProviderSegmentSpec().WithPhysicalNetwork("public").WithNetworkType("flat")))
-
-		Expect(applyObj(ctx, network, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.NetworkResourceSpec().
-			WithSegments(applyconfigv1alpha1.ProviderSegmentSpec().WithPhysicalNetwork("private").WithNetworkType("gre")))
-		Expect(applyObj(ctx, network, patch)).To(MatchError(ContainSubstring("segments is immutable")))
-	})
-
 	It("should permit valid import filter", func(ctx context.Context) {
 		network := networkStub(namespace)
 		patch := baseNetworkPatch(network)

@@ -203,7 +203,7 @@ type SecurityGroupResourceSpec struct {
 
 	// stateful indicates if the security group is stateful or stateless.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="stateful is immutable"
+	// +orc:immutableOnCreate
 	Stateful *bool `json:"stateful,omitempty"`
 
 	// rules is a list of security group rules belonging to this SG.
@@ -215,8 +215,8 @@ type SecurityGroupResourceSpec struct {
 	// projectRef is a reference to the ORC Project this resource is associated with.
 	// Typically, only used by admin.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="projectRef is immutable"
 	// +orc:kustomize:ref=Project
+	// +orc:immutableOnCreate
 	ProjectRef *KubernetesNameRef `json:"projectRef,omitempty"`
 }
 

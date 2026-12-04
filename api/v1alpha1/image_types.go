@@ -336,12 +336,12 @@ type ImageResourceSpec struct {
 	Visibility *ImageVisibility `json:"visibility,omitempty"`
 
 	// properties is metadata available to consumers of the image
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="properties is immutable"
 	// +optional
+	// +orc:immutableOnCreate
 	Properties *ImageProperties `json:"properties,omitempty"`
 
 	// content specifies how to obtain the image content.
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="content is immutable"
+	// +orc:immutableOnCreate
 	// +optional
 	Content *ImageContent `json:"content,omitempty"`
 }

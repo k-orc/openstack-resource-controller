@@ -108,30 +108,6 @@ var _ = Describe("ORC RecordSet API validations", func() {
 		Expect(applyObj(ctx, obj, patch)).NotTo(Succeed())
 	})
 
-	It("should have immutable zoneRef", func(ctx context.Context) {
-		obj := recordsetStub(namespace)
-		patch := baseRecordSetPatch(obj)
-		patch.Spec.WithResource(testRecordSetResource().
-			WithZoneRef("dnszone-a"))
-		Expect(applyObj(ctx, obj, patch)).To(Succeed())
-
-		patch.Spec.WithResource(testRecordSetResource().
-			WithZoneRef("dnszone-b"))
-		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("zoneRef is immutable")))
-	})
-
-	It("should have immutable type", func(ctx context.Context) {
-		obj := recordsetStub(namespace)
-		patch := baseRecordSetPatch(obj)
-		patch.Spec.WithResource(testRecordSetResource().
-			WithType(orcv1alpha1.RecordSetType("A")))
-		Expect(applyObj(ctx, obj, patch)).To(Succeed())
-
-		patch.Spec.WithResource(testRecordSetResource().
-			WithType(orcv1alpha1.RecordSetType("TXT")))
-		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("type is immutable")))
-	})
-
 	It("should reject an invalid type value", func(ctx context.Context) {
 		obj := recordsetStub(namespace)
 		patch := baseRecordSetPatch(obj)

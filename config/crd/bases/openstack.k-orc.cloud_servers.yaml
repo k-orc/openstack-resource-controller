@@ -200,9 +200,6 @@ spec:
                       to create the server.
                     maxLength: 255
                     type: string
-                    x-kubernetes-validations:
-                    - message: availabilityZone is immutable
-                      rule: self == oldSelf
                   bootVolume:
                     description: |-
                       bootVolume specifies a volume to boot from instead of an image.
@@ -223,27 +220,18 @@ spec:
                     required:
                     - volumeRef
                     type: object
-                    x-kubernetes-validations:
-                    - message: bootVolume is immutable
-                      rule: self == oldSelf
                   configDrive:
                     description: |-
                       configDrive specifies whether to attach a config drive to the server.
                       When true, configuration data will be available via a special drive
                       instead of the metadata service.
                     type: boolean
-                    x-kubernetes-validations:
-                    - message: configDrive is immutable
-                      rule: self == oldSelf
                   flavorRef:
                     description: flavorRef references the flavor to use for the server
                       instance.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: flavorRef is immutable
-                      rule: self == oldSelf
                   imageRef:
                     description: |-
                       imageRef references the image to use for the server instance.
@@ -251,9 +239,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: imageRef is immutable
-                      rule: self == oldSelf
                   keypairRef:
                     description: |-
                       keypairRef is a reference to a KeyPair object. The server will be
@@ -261,9 +246,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: keypairRef is immutable
-                      rule: self == oldSelf
                   metadata:
                     description: metadata is a list of metadata key-value pairs which
                       will be set on the server.
@@ -385,9 +367,6 @@ spec:
                         maxLength: 255
                         type: string
                     type: object
-                    x-kubernetes-validations:
-                    - message: schedulerHints is immutable
-                      rule: self == oldSelf
                   serverGroupRef:
                     description: |-
                       serverGroupRef is a reference to a ServerGroup object. The server
@@ -399,9 +378,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: serverGroupRef is immutable
-                      rule: self == oldSelf
                   tags:
                     description: tags is a list of tags which will be applied to the
                       server.
@@ -427,9 +403,6 @@ spec:
                         minLength: 1
                         type: string
                     type: object
-                    x-kubernetes-validations:
-                    - message: userData is immutable
-                      rule: self == oldSelf
                   volumes:
                     description: volumes is a list of volumes attached to the server.
                     items:
@@ -467,6 +440,49 @@ spec:
                     exclusive
                   rule: '!has(self.serverGroupRef) || !has(self.schedulerHints) ||
                     !has(self.schedulerHints.serverGroupRef)'
+                - fieldPath: .availabilityZone
+                  message: availabilityZone is immutable
+                  rule: has(self.availabilityZone) == has(oldSelf.availabilityZone)
+                    && (!has(self.availabilityZone) || self.availabilityZone == oldSelf.availabilityZone)
+                - fieldPath: .bootVolume
+                  message: bootVolume is immutable
+                  rule: has(self.bootVolume) == has(oldSelf.bootVolume) && (!has(self.bootVolume)
+                    || self.bootVolume == oldSelf.bootVolume)
+                - fieldPath: .configDrive
+                  message: configDrive is immutable
+                  rule: has(self.configDrive) == has(oldSelf.configDrive) && (!has(self.configDrive)
+                    || self.configDrive == oldSelf.configDrive)
+                - fieldPath: .flavorRef
+                  message: flavorRef is immutable
+                  rule: has(self.flavorRef) == has(oldSelf.flavorRef) && (!has(self.flavorRef)
+                    || self.flavorRef == oldSelf.flavorRef)
+                - fieldPath: .imageRef
+                  message: imageRef is immutable
+                  rule: has(self.imageRef) == has(oldSelf.imageRef) && (!has(self.imageRef)
+                    || self.imageRef == oldSelf.imageRef)
+                - fieldPath: .keypairRef
+                  message: keypairRef is immutable
+                  rule: has(self.keypairRef) == has(oldSelf.keypairRef) && (!has(self.keypairRef)
+                    || self.keypairRef == oldSelf.keypairRef)
+                - fieldPath: .userData
+                  message: userData is immutable
+                  rule: has(self.userData) == has(oldSelf.userData) && (!has(self.userData)
+                    || self.userData == oldSelf.userData)
+                - fieldPath: .serverGroupRef
+                  message: serverGroupRef is immutable
+                  rule: '!has(oldSelf.serverGroupRef) || (has(self.serverGroupRef)
+                    ? self.serverGroupRef == oldSelf.serverGroupRef : has(self.schedulerHints)
+                    && has(self.schedulerHints.serverGroupRef) && self.schedulerHints.serverGroupRef
+                    == oldSelf.serverGroupRef)'
+                - fieldPath: .schedulerHints
+                  message: schedulerHints is immutable
+                  rule: 'has(oldSelf.schedulerHints) ? (has(self.schedulerHints) &&
+                    self.schedulerHints == oldSelf.schedulerHints) : (!has(self.schedulerHints)
+                    || (has(oldSelf.serverGroupRef) && !has(self.serverGroupRef) &&
+                    has(self.schedulerHints.serverGroupRef) && !has(self.schedulerHints.differentHostServerRefs)
+                    && !has(self.schedulerHints.sameHostServerRefs) && !has(self.schedulerHints.query)
+                    && !has(self.schedulerHints.targetCell) && !has(self.schedulerHints.differentCell)
+                    && !has(self.schedulerHints.buildNearHostIP) && !has(self.schedulerHints.additionalProperties)))'
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile

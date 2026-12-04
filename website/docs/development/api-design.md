@@ -50,13 +50,10 @@ Note that although we don't validate the content of status fields, we must still
 
 ## Immutability
 
-Most resources have a mix of immutable and mutable fields. Immutability is
-enforced per-field using CEL validation:
-
-```go
-// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="imageRef is immutable"
-ImageRef KubernetesNameRef `json:"imageRef,omitempty"`
-```
+Most resources have a mix of immutable and mutable fields. Use
+[`+orc:immutableOnCreate`](coding-standards.md#immutable-fields) on individual
+fields whose presence and value must not change after creation. Use explicit
+CEL for exceptions such as one-way transitions.
 
 For resources that are fully immutable (e.g. ServerGroup), apply the validation
 at the struct level:

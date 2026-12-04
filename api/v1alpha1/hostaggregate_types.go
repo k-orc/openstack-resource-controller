@@ -30,8 +30,8 @@ type HostAggregateResourceSpec struct {
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=255
 	// +kubebuilder:validation:Pattern=`^[^:]+$`
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="availabilityZone is immutable"
 	// +optional
+	// +orc:immutableOnCreate
 	AvailabilityZone string `json:"availabilityZone,omitempty"`
 }
 

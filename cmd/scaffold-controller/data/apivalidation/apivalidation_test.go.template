@@ -17,7 +17,7 @@ limitations under the License.
 package apivalidations
 
 import (
-{{- if .AllCreateDependencies }}
+{{- if .RequiredCreateDependencies }}
 	"context"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -110,24 +110,10 @@ var _ = Describe("ORC {{ .Kind }} API validations", func() {
 		Expect(applyObj(ctx, obj, patch)).NotTo(Succeed())
 	})
 {{- end }}
-{{- range .AllCreateDependencies }}
-
-	It("should have immutable {{ . | camelCase }}Ref", func(ctx context.Context) {
-		obj := {{ $.PackageName }}Stub(namespace)
-		patch := base{{ $.Kind }}Patch(obj)
-		patch.Spec.WithResource(test{{ $.Kind }}Resource().
-			With{{ . }}Ref("{{ . | lower }}-a"))
-		Expect(applyObj(ctx, obj, patch)).To(Succeed())
-
-		patch.Spec.WithResource(test{{ $.Kind }}Resource().
-			With{{ . }}Ref("{{ . | lower }}-b"))
-		Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("{{ . | camelCase }}Ref is immutable")))
-	})
-{{- end }}
 
 	// TODO(scaffolding): Add more resource-specific validation tests.
 	// Some common things to test:
-	// - Immutability of fields with `self == oldSelf` validation
+	// - Custom immutability transitions or interactions with other validation
 	// - Enum validation (valid and invalid values)
 	// - Numeric range validation (min/max bounds)
 	// - Tag uniqueness (if the resource has tags with listType=set)

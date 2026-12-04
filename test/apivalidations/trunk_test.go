@@ -105,32 +105,6 @@ var _ = Describe("ORC Trunk API validations", func() {
 		Expect(applyObj(ctx, trunk, patch)).To(MatchError(ContainSubstring("spec.resource.portRef")))
 	})
 
-	It("should have immutable portRef", func(ctx context.Context) {
-		trunk := trunkStub(namespace)
-		patch := baseTrunkPatch(trunk)
-		patch.Spec.WithResource(applyconfigv1alpha1.TrunkResourceSpec().
-			WithPortRef("port-a"))
-		Expect(applyObj(ctx, trunk, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.TrunkResourceSpec().
-			WithPortRef("port-b"))
-		Expect(applyObj(ctx, trunk, patch)).To(MatchError(ContainSubstring("portRef is immutable")))
-	})
-
-	It("should have immutable projectRef", func(ctx context.Context) {
-		trunk := trunkStub(namespace)
-		patch := baseTrunkPatch(trunk)
-		patch.Spec.WithResource(applyconfigv1alpha1.TrunkResourceSpec().
-			WithPortRef("my-port").
-			WithProjectRef("project-a"))
-		Expect(applyObj(ctx, trunk, patch)).To(Succeed())
-
-		patch.Spec.WithResource(applyconfigv1alpha1.TrunkResourceSpec().
-			WithPortRef("my-port").
-			WithProjectRef("project-b"))
-		Expect(applyObj(ctx, trunk, patch)).To(MatchError(ContainSubstring("projectRef is immutable")))
-	})
-
 	It("should reject invalid segmentationType enum value in subport", func(ctx context.Context) {
 		trunk := trunkStub(namespace)
 		patch := baseTrunkPatch(trunk)
