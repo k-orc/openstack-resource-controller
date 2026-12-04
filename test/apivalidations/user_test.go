@@ -29,8 +29,9 @@ import (
 )
 
 const (
-	userName = "user"
-	userID   = "265c9e4f-0f5a-46e4-9f3f-fb8de25ae127"
+	userName     = "user"
+	userID       = "265c9e4f-0f5a-46e4-9f3f-fb8de25ae127"
+	userMappedID = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 )
 
 func userStub(namespace *corev1.Namespace) *orcv1alpha1.User {
@@ -120,5 +121,35 @@ var _ = Describe("ORC User API validations", func() {
 		patch.Spec.WithResource(applyconfigv1alpha1.UserResourceSpec().
 			WithDescription("updated"))
 		Expect(applyObj(ctx, user, patch)).To(MatchError(ContainSubstring("passwordRef may not be removed once set")))
+	})
+
+	It("should permit importing a User by UUID or Keystone mapped public ID", func(ctx context.Context) {
+		user := userStub(namespace)
+		patch := baseUserPatch(user)
+		patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
+			WithImport(applyconfigv1alpha1.UserImport().WithID(userID))
+		Expect(applyObj(ctx, user, patch)).To(Succeed())
+
+		user = userStub(namespace)
+		user.Name = userName + "-mapped"
+		patch = baseUserPatch(user)
+		patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
+			WithImport(applyconfigv1alpha1.UserImport().WithID(userMappedID))
+		Expect(applyObj(ctx, user, patch)).To(Succeed())
+	})
+
+	It("should reject User import IDs that are not a UUID or 64-character hex ID", func(ctx context.Context) {
+		user := userStub(namespace)
+		patch := baseUserPatch(user)
+		patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
+			WithImport(applyconfigv1alpha1.UserImport().WithID("not-a-keystone-id"))
+		Expect(applyObj(ctx, user, patch)).To(MatchError(ContainSubstring("spec.import.id: Invalid value")))
+
+		patch.Spec.WithImport(applyconfigv1alpha1.UserImport().WithID("265c9e4f0f5a46e49f3ffb8de25ae127"))
+		Expect(applyObj(ctx, user, patch)).To(MatchError(ContainSubstring("spec.import.id in body should be at least 36 chars long")))
+
+		tooLong := userMappedID + "a"
+		patch.Spec.WithImport(applyconfigv1alpha1.UserImport().WithID(tooLong))
+		Expect(applyObj(ctx, user, patch)).To(MatchError(ContainSubstring("spec.import.id: Too long")))
 	})
 })
