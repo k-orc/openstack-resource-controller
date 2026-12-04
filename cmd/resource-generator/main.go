@@ -276,6 +276,17 @@ var resources []templateFields = []templateFields{
 			`XValidation:rule="self.matches('^[1-9][0-9]{0,9}$') && int(self) <= 2147483647"`,
 		},
 	},
+	{
+		Name:         "SwiftContainer",
+		UsesNameAsID: true,
+		SpecExtraValidations: []specExtraValidation{
+			{
+				Rule: "!has(self.__import__) || !has(self.__import__.id) || " +
+					"(size(self.__import__.id) > 0 && !self.__import__.id.contains('/'))",
+				Message: "spec.import.id must be a non-empty Swift container name without '/'",
+			},
+		},
+	},
 }
 
 // These resources won't be generated
@@ -316,7 +327,7 @@ func main() {
 
 		controllerDirPath := filepath.Join("internal", "controllers", resource.NameLower)
 		if _, err := os.Stat(controllerDirPath); os.IsNotExist(err) {
-			err = os.Mkdir(controllerDirPath, 0755)
+			err = os.Mkdir(controllerDirPath, 0o755)
 			if err != nil {
 				panic(err)
 			}
