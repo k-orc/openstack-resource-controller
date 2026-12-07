@@ -251,6 +251,20 @@ func (mr *MockComputeClientMockRecorder) DeleteVolumeAttachment(ctx, serverID, v
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteVolumeAttachment", reflect.TypeOf((*MockComputeClient)(nil).DeleteVolumeAttachment), ctx, serverID, volumeID)
 }
 
+// FillAccesses mocks base method.
+func (m *MockComputeClient) FillAccesses(ctx context.Context, in iter.Seq2[*osclients.FlavorExt, error]) iter.Seq2[*osclients.FlavorExt, error] {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "FillAccesses", ctx, in)
+	ret0, _ := ret[0].(iter.Seq2[*osclients.FlavorExt, error])
+	return ret0
+}
+
+// FillAccesses indicates an expected call of FillAccesses.
+func (mr *MockComputeClientMockRecorder) FillAccesses(ctx, in any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FillAccesses", reflect.TypeOf((*MockComputeClient)(nil).FillAccesses), ctx, in)
+}
+
 // GetFlavor mocks base method.
 func (m *MockComputeClient) GetFlavor(ctx context.Context, id string) (*osclients.FlavorExt, error) {
 	m.ctrl.T.Helper()

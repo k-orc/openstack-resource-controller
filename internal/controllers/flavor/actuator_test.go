@@ -59,6 +59,10 @@ func (l mockFlavorClient) DeleteFlavorExtraSpec(_ context.Context, _, _ string) 
 	return errNotImplemented
 }
 
+func (l mockFlavorClient) FillAccesses(_ context.Context, in iter.Seq2[*osclients.FlavorExt, error]) iter.Seq2[*osclients.FlavorExt, error] {
+	return in
+}
+
 func (l mockFlavorClient) AddAccess(_ context.Context, _ string, _ flavors.AddAccessOpts) error {
 	return errNotImplemented
 }

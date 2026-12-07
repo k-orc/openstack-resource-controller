@@ -53,6 +53,7 @@ type flavorClient interface {
 	CreateFlavorExtraSpecs(context.Context, string, flavors.CreateExtraSpecsOptsBuilder) (map[string]string, error)
 	DeleteFlavor(context.Context, string) error
 	DeleteFlavorExtraSpec(context.Context, string, string) error
+	FillAccesses(context.Context, iter.Seq2[*osclients.FlavorExt, error]) iter.Seq2[*osclients.FlavorExt, error]
 	AddAccess(context.Context, string, flavors.AddAccessOpts) error
 	RemoveAccess(context.Context, string, flavors.RemoveAccessOpts) error
 	ListAccesses(context.Context, string) ([]flavors.FlavorAccess, error)
@@ -142,7 +143,8 @@ func (actuator flavorActuator) ListOSResourcesForImport(ctx context.Context, obj
 
 func (actuator flavorActuator) listOSResources(ctx context.Context, filters []osclients.ResourceFilter[osResourceT], listOpts flavors.ListOptsBuilder) iter.Seq2[*osclients.FlavorExt, error] {
 	flavors := actuator.osClient.ListFlavors(ctx, listOpts)
-	return osclients.Filter(flavors, filters...)
+	filteredFlavors := osclients.Filter(flavors, filters...)
+	return actuator.osClient.FillAccesses(ctx, filteredFlavors)
 }
 
 func (actuator flavorActuator) CreateResource(ctx context.Context, obj orcObjectPT) (*osResourceT, progress.ReconcileStatus) {

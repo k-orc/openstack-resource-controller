@@ -63,6 +63,7 @@ type ComputeClient interface {
 	DeleteFlavor(ctx context.Context, id string) error
 	DeleteFlavorExtraSpec(ctx context.Context, id, key string) error
 	ListFlavors(ctx context.Context, listOpts flavors.ListOptsBuilder) iter.Seq2[*FlavorExt, error]
+	FillAccesses(ctx context.Context, in iter.Seq2[*FlavorExt, error]) iter.Seq2[*FlavorExt, error]
 	AddAccess(ctx context.Context, flavorID string, opts flavors.AddAccessOpts) error
 	RemoveAccess(ctx context.Context, flavorID string, opts flavors.RemoveAccessOpts) error
 	ListAccesses(ctx context.Context, flavorID string) ([]flavors.FlavorAccess, error)
@@ -156,18 +157,34 @@ func (c computeClient) ListFlavors(ctx context.Context, opts flavors.ListOptsBui
 
 		flavorsExts := make([]FlavorExt, 0, len(fs))
 		for _, f := range fs {
-			projectIDs, err := c.getProjectIDs(ctx, f)
-			if err != nil {
-				return nil, err
-			}
-
-			flavorsExts = append(flavorsExts, FlavorExt{Flavor: f, ProjectIDs: projectIDs})
+			flavorsExts = append(flavorsExts, FlavorExt{Flavor: f})
 		}
 
 		return flavorsExts, nil
 	}
 	pager := flavors.ListDetail(c.client, opts)
 	return listResources(ctx, pager, extractFlavorsExt)
+}
+
+func (c computeClient) FillAccesses(ctx context.Context, in iter.Seq2[*FlavorExt, error]) iter.Seq2[*FlavorExt, error] {
+	return func(yield func(*FlavorExt, error) bool) {
+		for flavor, err := range in {
+			if err != nil {
+				yield(nil, err)
+				return
+			}
+
+			flavor.ProjectIDs, err = c.getProjectIDs(ctx, flavor.Flavor)
+			if err != nil {
+				yield(nil, err)
+				return
+			}
+
+			if !yield(flavor, nil) {
+				return
+			}
+		}
+	}
 }
 
 func (c computeClient) AddAccess(ctx context.Context, flavorID string, opts flavors.AddAccessOpts) error {
@@ -304,6 +321,11 @@ func (e computeErrorClient) DeleteFlavorExtraSpec(ctx context.Context, id, key s
 	return e.error
 }
 func (e computeErrorClient) ListFlavors(_ context.Context, _ flavors.ListOptsBuilder) iter.Seq2[*FlavorExt, error] {
+	return func(yield func(*FlavorExt, error) bool) {
+		yield(nil, e.error)
+	}
+}
+func (e computeErrorClient) FillAccesses(_ context.Context, _ iter.Seq2[*FlavorExt, error]) iter.Seq2[*FlavorExt, error] {
 	return func(yield func(*FlavorExt, error) bool) {
 		yield(nil, e.error)
 	}
