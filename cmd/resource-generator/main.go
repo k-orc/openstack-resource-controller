@@ -92,6 +92,20 @@ type templateFields struct {
 	ResourceNameMaxLength int
 }
 
+// keystoneMappedIDValidations accepts both standard UUID-form Keystone IDs and
+// 64-character SHA-256 mapped public IDs used by some LDAP-backed Keystone
+// deployments. See keystone.identity.id_generators.sha256.
+//
+// The UUID alternative allows omitted hyphens, matching kube-openapi's `uuid`
+// format validation, which the shared default rule used before this resource
+// had its own validations. 32 characters is therefore the shortest accepted
+// ID: an unhyphenated UUID.
+var keystoneMappedIDValidations = []string{
+	"Pattern=`^([0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12}|[0-9a-fA-F]{64})$`",
+	"MinLength=32",
+	"MaxLength=64",
+}
+
 var resources []templateFields = []templateFields{
 	{
 		Name:                  "Domain",
@@ -195,7 +209,8 @@ var resources []templateFields = []templateFields{
 		ExistingOSClient: true,
 	},
 	{
-		Name: "User",
+		Name:                  "User",
+		ResourceIDValidations: keystoneMappedIDValidations,
 	},
 	{
 		Name: "Volume",
@@ -216,6 +231,7 @@ var resources []templateFields = []templateFields{
 	{
 		Name:                  "Group",
 		ResourceNameMaxLength: 64,
+		ResourceIDValidations: keystoneMappedIDValidations,
 	},
 	{
 		Name:       "Endpoint",

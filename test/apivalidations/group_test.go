@@ -17,7 +17,12 @@ limitations under the License.
 package apivalidations
 
 import (
+	"context"
+	"fmt"
+	"strings"
+
 	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -26,8 +31,9 @@ import (
 )
 
 const (
-	groupName = "group"
-	groupID   = "265c9e4f-0f5a-46e4-9f3f-fb8de25ae122"
+	groupName     = "group"
+	groupID       = "265c9e4f-0f5a-46e4-9f3f-fb8de25ae122"
+	groupMappedID = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 )
 
 func groupStub(namespace *corev1.Namespace) *orcv1alpha1.Group {
@@ -94,4 +100,41 @@ var _ = Describe("ORC Group API validations", func() {
 		},
 	)
 
+	It("should accept UUID-form and Keystone mapped public IDs", func(ctx context.Context) {
+		accepted := []string{
+			groupID,                              // canonical hyphenated UUID
+			strings.ReplaceAll(groupID, "-", ""), // the same UUID without hyphens, which kube-openapi's uuid format accepts
+			strings.ToUpper(groupID),             // uppercase, hyphenated
+			strings.ReplaceAll(strings.ToUpper(groupID), "-", ""), // uppercase, unhyphenated
+			groupMappedID,                  // 64-character SHA-256 mapped public ID
+			strings.ToUpper(groupMappedID), // uppercase mapped ID
+		}
+		for i, id := range accepted {
+			obj := groupStub(namespace)
+			obj.Name = fmt.Sprintf("%s-accepted-%d", groupName, i)
+			patch := baseGroupPatch(obj)
+			patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
+				WithImport(applyconfigv1alpha1.GroupImport().WithID(id))
+			Expect(applyObj(ctx, obj, patch)).To(Succeed(), "import id %q should be accepted", id)
+		}
+	})
+
+	It("should reject import IDs that are neither a UUID nor a 64-character hex ID", func(ctx context.Context) {
+		rejected := []string{
+			"not-a-keystone-id",
+			groupID[:35],        // truncated UUID
+			groupID + "-",       // trailing hyphen
+			groupMappedID[:31],  // too short
+			groupMappedID[:63],  // 63 characters
+			groupMappedID + "a", // 65 characters
+		}
+		for i, id := range rejected {
+			obj := groupStub(namespace)
+			obj.Name = fmt.Sprintf("%s-rejected-%d", groupName, i)
+			patch := baseGroupPatch(obj)
+			patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
+				WithImport(applyconfigv1alpha1.GroupImport().WithID(id))
+			Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("spec.import.id")), "import id %q should be rejected", id)
+		}
+	})
 })
