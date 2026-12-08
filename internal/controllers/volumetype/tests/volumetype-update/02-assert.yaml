@@ -6,8 +6,13 @@ resourceRefs:
       kind: VolumeType
       name: volumetype-update
       ref: volumetype
+    - apiVersion: openstack.k-orc.cloud/v1alpha1
+      kind: Project
+      name: volumetype-update-project
+      ref: project
 assertAll:
     - celExpr: "!has(volumetype.status.resource.description)"
+    - celExpr: "!has(volumetype.status.resource.projectIDs)"
 ---
 apiVersion: openstack.k-orc.cloud/v1alpha1
 kind: VolumeType

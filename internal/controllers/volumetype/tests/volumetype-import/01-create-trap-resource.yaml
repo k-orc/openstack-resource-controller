@@ -13,4 +13,4 @@ spec:
   managementPolicy: managed
   resource:
     description: VolumeType volumetype-import-external from "volumetype-import" test
-    isPublic: true
+    isPublic: false
