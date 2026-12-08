@@ -25,6 +25,7 @@ rules:
   - hostaggregates
   - images
   - keypairs
+  - leases
   - limits
   - networks
   - ports

@@ -78,6 +78,7 @@ kubectl delete -f $ORC_RELEASE
 | host aggregate              |         |         |     ◐    |
 | image                       |    ✔    |    ✔    |     ✔    |
 | keypair                     |         |    ◐    |     ◐    |
+| lease                       |         |         |     ◐    |
 | limit                       |         |         |     ✔    |
 | network                     |         |    ◐    |     ◐    |
 | port                        |         |    ◐    |     ◐    |
