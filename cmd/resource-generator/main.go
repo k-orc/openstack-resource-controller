@@ -95,9 +95,14 @@ type templateFields struct {
 // keystoneMappedIDValidations accepts both standard UUID-form Keystone IDs and
 // 64-character SHA-256 mapped public IDs used by some LDAP-backed Keystone
 // deployments. See keystone.identity.id_generators.sha256.
+//
+// The UUID alternative allows omitted hyphens, matching kube-openapi's `uuid`
+// format validation, which the shared default rule used before this resource
+// had its own validations. 32 characters is therefore the shortest accepted
+// ID: an unhyphenated UUID.
 var keystoneMappedIDValidations = []string{
-	"Pattern=`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9a-fA-F]{64})$`",
-	"MinLength=36",
+	"Pattern=`^([0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12}|[0-9a-fA-F]{64})$`",
+	"MinLength=32",
 	"MaxLength=64",
 }
 

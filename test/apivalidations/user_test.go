@@ -18,6 +18,8 @@ package apivalidations
 
 import (
 	"context"
+	"fmt"
+	"strings"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -123,33 +125,41 @@ var _ = Describe("ORC User API validations", func() {
 		Expect(applyObj(ctx, user, patch)).To(MatchError(ContainSubstring("passwordRef may not be removed once set")))
 	})
 
-	It("should permit importing a User by UUID or Keystone mapped public ID", func(ctx context.Context) {
-		user := userStub(namespace)
-		patch := baseUserPatch(user)
-		patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
-			WithImport(applyconfigv1alpha1.UserImport().WithID(userID))
-		Expect(applyObj(ctx, user, patch)).To(Succeed())
-
-		user = userStub(namespace)
-		user.Name = userName + "-mapped"
-		patch = baseUserPatch(user)
-		patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
-			WithImport(applyconfigv1alpha1.UserImport().WithID(userMappedID))
-		Expect(applyObj(ctx, user, patch)).To(Succeed())
+	It("should accept UUID-form and Keystone mapped public IDs", func(ctx context.Context) {
+		accepted := []string{
+			userID,                              // canonical hyphenated UUID
+			strings.ReplaceAll(userID, "-", ""), // the same UUID without hyphens, which kube-openapi's uuid format accepts
+			strings.ToUpper(userID),             // uppercase, hyphenated
+			strings.ReplaceAll(strings.ToUpper(userID), "-", ""), // uppercase, unhyphenated
+			userMappedID,                  // 64-character SHA-256 mapped public ID
+			strings.ToUpper(userMappedID), // uppercase mapped ID
+		}
+		for i, id := range accepted {
+			obj := userStub(namespace)
+			obj.Name = fmt.Sprintf("%s-accepted-%d", userName, i)
+			patch := baseUserPatch(obj)
+			patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
+				WithImport(applyconfigv1alpha1.UserImport().WithID(id))
+			Expect(applyObj(ctx, obj, patch)).To(Succeed(), "import id %q should be accepted", id)
+		}
 	})
 
-	It("should reject User import IDs that are not a UUID or 64-character hex ID", func(ctx context.Context) {
-		user := userStub(namespace)
-		patch := baseUserPatch(user)
-		patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
-			WithImport(applyconfigv1alpha1.UserImport().WithID("not-a-keystone-id"))
-		Expect(applyObj(ctx, user, patch)).To(MatchError(ContainSubstring("spec.import.id: Invalid value")))
-
-		patch.Spec.WithImport(applyconfigv1alpha1.UserImport().WithID("265c9e4f0f5a46e49f3ffb8de25ae127"))
-		Expect(applyObj(ctx, user, patch)).To(MatchError(ContainSubstring("spec.import.id in body should be at least 36 chars long")))
-
-		tooLong := userMappedID + "a"
-		patch.Spec.WithImport(applyconfigv1alpha1.UserImport().WithID(tooLong))
-		Expect(applyObj(ctx, user, patch)).To(MatchError(ContainSubstring("spec.import.id: Too long")))
+	It("should reject import IDs that are neither a UUID nor a 64-character hex ID", func(ctx context.Context) {
+		rejected := []string{
+			"not-a-keystone-id",
+			userID[:35],        // truncated UUID
+			userID + "-",       // trailing hyphen
+			userMappedID[:31],  // too short
+			userMappedID[:63],  // 63 characters
+			userMappedID + "a", // 65 characters
+		}
+		for i, id := range rejected {
+			obj := userStub(namespace)
+			obj.Name = fmt.Sprintf("%s-rejected-%d", userName, i)
+			patch := baseUserPatch(obj)
+			patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
+				WithImport(applyconfigv1alpha1.UserImport().WithID(id))
+			Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("spec.import.id")), "import id %q should be rejected", id)
+		}
 	})
 })

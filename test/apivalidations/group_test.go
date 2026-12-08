@@ -18,6 +18,8 @@ package apivalidations
 
 import (
 	"context"
+	"fmt"
+	"strings"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -98,33 +100,41 @@ var _ = Describe("ORC Group API validations", func() {
 		},
 	)
 
-	It("should permit importing a Group by UUID or Keystone mapped public ID", func(ctx context.Context) {
-		group := groupStub(namespace)
-		patch := baseGroupPatch(group)
-		patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
-			WithImport(applyconfigv1alpha1.GroupImport().WithID(groupID))
-		Expect(applyObj(ctx, group, patch)).To(Succeed())
-
-		group = groupStub(namespace)
-		group.Name = groupName + "-mapped"
-		patch = baseGroupPatch(group)
-		patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
-			WithImport(applyconfigv1alpha1.GroupImport().WithID(groupMappedID))
-		Expect(applyObj(ctx, group, patch)).To(Succeed())
+	It("should accept UUID-form and Keystone mapped public IDs", func(ctx context.Context) {
+		accepted := []string{
+			groupID,                              // canonical hyphenated UUID
+			strings.ReplaceAll(groupID, "-", ""), // the same UUID without hyphens, which kube-openapi's uuid format accepts
+			strings.ToUpper(groupID),             // uppercase, hyphenated
+			strings.ReplaceAll(strings.ToUpper(groupID), "-", ""), // uppercase, unhyphenated
+			groupMappedID,                  // 64-character SHA-256 mapped public ID
+			strings.ToUpper(groupMappedID), // uppercase mapped ID
+		}
+		for i, id := range accepted {
+			obj := groupStub(namespace)
+			obj.Name = fmt.Sprintf("%s-accepted-%d", groupName, i)
+			patch := baseGroupPatch(obj)
+			patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
+				WithImport(applyconfigv1alpha1.GroupImport().WithID(id))
+			Expect(applyObj(ctx, obj, patch)).To(Succeed(), "import id %q should be accepted", id)
+		}
 	})
 
-	It("should reject Group import IDs that are not a UUID or 64-character hex ID", func(ctx context.Context) {
-		group := groupStub(namespace)
-		patch := baseGroupPatch(group)
-		patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
-			WithImport(applyconfigv1alpha1.GroupImport().WithID("not-a-keystone-id"))
-		Expect(applyObj(ctx, group, patch)).To(MatchError(ContainSubstring("spec.import.id: Invalid value")))
-
-		patch.Spec.WithImport(applyconfigv1alpha1.GroupImport().WithID("265c9e4f0f5a46e49f3ffb8de25ae122"))
-		Expect(applyObj(ctx, group, patch)).To(MatchError(ContainSubstring("spec.import.id in body should be at least 36 chars long")))
-
-		tooLong := groupMappedID + "a"
-		patch.Spec.WithImport(applyconfigv1alpha1.GroupImport().WithID(tooLong))
-		Expect(applyObj(ctx, group, patch)).To(MatchError(ContainSubstring("spec.import.id: Too long")))
+	It("should reject import IDs that are neither a UUID nor a 64-character hex ID", func(ctx context.Context) {
+		rejected := []string{
+			"not-a-keystone-id",
+			groupID[:35],        // truncated UUID
+			groupID + "-",       // trailing hyphen
+			groupMappedID[:31],  // too short
+			groupMappedID[:63],  // 63 characters
+			groupMappedID + "a", // 65 characters
+		}
+		for i, id := range rejected {
+			obj := groupStub(namespace)
+			obj.Name = fmt.Sprintf("%s-rejected-%d", groupName, i)
+			patch := baseGroupPatch(obj)
+			patch.Spec.WithManagementPolicy(orcv1alpha1.ManagementPolicyUnmanaged).
+				WithImport(applyconfigv1alpha1.GroupImport().WithID(id))
+			Expect(applyObj(ctx, obj, patch)).To(MatchError(ContainSubstring("spec.import.id")), "import id %q should be rejected", id)
+		}
 	})
 })
