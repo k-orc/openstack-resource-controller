@@ -1,5 +1,16 @@
 ---
 apiVersion: openstack.k-orc.cloud/v1alpha1
+kind: Project
+metadata:
+  name: volumetype-import-project
+spec:
+  cloudCredentialsRef:
+    cloudName: openstack-admin
+    secretName: openstack-clouds
+  managementPolicy: managed
+  resource: {}
+---
+apiVersion: openstack.k-orc.cloud/v1alpha1
 kind: VolumeType
 metadata:
   name: volumetype-import-external
@@ -10,4 +21,6 @@ spec:
   managementPolicy: managed
   resource:
     description: VolumeType volumetype-import-external from "volumetype-import" test
-    isPublic: true
+    isPublic: false
+    projectRefs:
+      - volumetype-import-project

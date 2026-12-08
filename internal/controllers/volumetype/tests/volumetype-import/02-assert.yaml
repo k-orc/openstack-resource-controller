@@ -1,4 +1,17 @@
 ---
+apiVersion: openstack.k-orc.cloud/v1alpha1
+kind: Project
+metadata:
+  name: volumetype-import-project
+status:
+  conditions:
+  - type: Available
+    status: "True"
+    reason: Success
+  - type: Progressing
+    status: "False"
+    reason: Success
+---
 apiVersion: kuttl.dev/v1beta1
 kind: TestAssert
 resourceRefs:
@@ -10,8 +23,13 @@ resourceRefs:
       kind: VolumeType
       name: volumetype-import-external-not-this-one
       ref: volumetype2
+    - apiVersion: openstack.k-orc.cloud/v1alpha1
+      kind: Project
+      name: volumetype-import-project
+      ref: project
 assertAll:
     - celExpr: "volumetype1.status.id != volumetype2.status.id"
+    - celExpr: "project.status.id in volumetype1.status.resource.projectIDs"
 ---
 apiVersion: openstack.k-orc.cloud/v1alpha1
 kind: VolumeType
@@ -30,4 +48,4 @@ status:
   resource:
     name: volumetype-import-external
     description: VolumeType volumetype-import-external from "volumetype-import" test
-    isPublic: true
+    isPublic: false
