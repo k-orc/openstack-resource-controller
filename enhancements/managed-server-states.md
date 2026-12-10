@@ -49,9 +49,8 @@ external actor changes the Server state.
 ## Goals
 
 - Let users declare the state a Server should be in, using the
-existing Server API. The field defaults to `ACTIVE`, so existing
-objects keep their current behavior and nothing changes for users who
-don't set it.
+existing Server API, without taking control of its state unless they
+set the field.
 - Let users declare only the target state. If Nova can't move the
 server there in one step, the controller goes through the
 intermediate states on its own, instead of rejecting the change or
@@ -100,9 +99,8 @@ const (
 )
 
 type ServerResourceSpec struct {
-	// state is the desired state of the server. If it's not set, the
-	// server is kept ACTIVE.
-	// +kubebuilder:default:=ACTIVE
+	// state is the desired state of the server. If unset, ORC does not
+	// manage the server's state.
 	// +optional
 	State ServerState `json:"state,omitempty"`
 
@@ -110,8 +108,9 @@ type ServerResourceSpec struct {
 }
 ```
 
-The field is optional and mutable. It defaults to `ACTIVE`, which is
-what ORC does today, so existing Server objects don't change.
+The field is optional and mutable. When it is unset, ORC reports the
+state Nova returns but does not try to change it. Removing the field
+stops state management without undoing previous actions.
 
 Here's how a user would stop a server:
 
@@ -129,9 +128,6 @@ spec:
     ...
     state: SHUTOFF
 ```
-
-Changing `state` back to `ACTIVE`, or deleting the line, starts the
-server again.
 
 Both shelved statuses count as `SHELVED`. Whether Nova offloads a
 shelved server is a deployment setting (`shelved_offload_time`), not
@@ -194,7 +190,7 @@ from `ACTIVE`.
 Going through `ACTIVE` really boots the guest. For example, moving from
 `SHELVED` to `SHUTOFF` unshelves the server, which starts it, and then
 stops it again. Users should know this, because the workload inside the
-VM will run for a short time.
+VM will run for a short time. This must be documented very clearly.
 
 ### Controller changes
 
@@ -207,6 +203,10 @@ convention used by the other controllers. A rough sketch:
 ```go
 func (actuator serverActuator) reconcileState(ctx context.Context, obj orcObjectPT, osResource *osResourceT) progress.ReconcileStatus {
 	desired := obj.Spec.Resource.State
+    // If not explicitly defined, we don't try to reconcile the state.
+	if desired == "" {
+		return nil
+	}
 
 	// Nova is still processing a previous action (e.g. task_state is
 	// "powering-off"). Sending another action now would fail, so we
@@ -248,8 +248,8 @@ reality. With drift detection enabled, ORC fixes it on the next resync.
 Today, `checkStatus` and `ResourceAvailableStatus` both treat any
 status other than `ACTIVE` as "still waiting" and poll every 15
 seconds. With this enhancement, a different state like `SHUTOFF` might
-be what the user asked for. We need to compare against the spec
-instead of just whether the instance is `ACTIVE`.
+be what the user asked for. When `state` is set, compare against that
+value. When it is unset, keep the existing availability check.
 
 This affects other objects that depend on a Server being available,
 such as a Port with `hostID.serverRef`.
@@ -311,7 +311,6 @@ map from each state to the states it can move to directly:
 ```go
 // +kubebuilder:validation:Enum:=ACTIVE;SHUTOFF;PAUSED;SUSPENDED;SHELVED
 // +kubebuilder:validation:XValidation:rule="self == oldSelf || self in {'ACTIVE': ['SHUTOFF','PAUSED','SUSPENDED','SHELVED'], 'SHUTOFF': ['ACTIVE','SHELVED'], 'PAUSED': ['ACTIVE','SHELVED'], 'SUSPENDED': ['ACTIVE','SHELVED'], 'SHELVED': ['ACTIVE']}[oldSelf]",message="invalid state transition"
-// +kubebuilder:default:=ACTIVE
 // +optional
 State ServerState `json:"state,omitempty"`
 ```
