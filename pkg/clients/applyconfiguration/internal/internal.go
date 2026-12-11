@@ -5879,12 +5879,33 @@ var schemaYAML = typed.YAMLObject(`types:
     - name: id
       type:
         scalar: string
+- name: com.github.k-orc.openstack-resource-controller.v3.api.v1alpha1.VolumeSnapshotMetadata
+  map:
+    fields:
+    - name: name
+      type:
+        scalar: string
+    - name: value
+      type:
+        scalar: string
+      default: ""
 - name: com.github.k-orc.openstack-resource-controller.v3.api.v1alpha1.VolumeSnapshotResourceSpec
   map:
     fields:
     - name: description
       type:
         scalar: string
+    - name: force
+      type:
+        scalar: boolean
+    - name: metadata
+      type:
+        list:
+          elementType:
+            namedType: com.github.k-orc.openstack-resource-controller.v3.api.v1alpha1.VolumeSnapshotMetadata
+          elementRelationship: associative
+          keys:
+          - name
     - name: name
       type:
         scalar: string
@@ -5894,12 +5915,33 @@ var schemaYAML = typed.YAMLObject(`types:
 - name: com.github.k-orc.openstack-resource-controller.v3.api.v1alpha1.VolumeSnapshotResourceStatus
   map:
     fields:
+    - name: createdAt
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.Time
     - name: description
       type:
         scalar: string
+    - name: metadata
+      type:
+        list:
+          elementType:
+            namedType: com.github.k-orc.openstack-resource-controller.v3.api.v1alpha1.VolumeMetadataStatus
+          elementRelationship: atomic
     - name: name
       type:
         scalar: string
+    - name: projectID
+      type:
+        scalar: string
+    - name: size
+      type:
+        scalar: numeric
+    - name: status
+      type:
+        scalar: string
+    - name: updatedAt
+      type:
+        namedType: io.k8s.apimachinery.pkg.apis.meta.v1.Time
     - name: volumeID
       type:
         scalar: string

@@ -32,7 +32,6 @@ type VolumeSnapshotClient interface {
 	CreateVolumeSnapshot(ctx context.Context, opts snapshots.CreateOptsBuilder) (*snapshots.Snapshot, error)
 	DeleteVolumeSnapshot(ctx context.Context, resourceID string) error
 	GetVolumeSnapshot(ctx context.Context, resourceID string) (*snapshots.Snapshot, error)
-	UpdateVolumeSnapshot(ctx context.Context, id string, opts snapshots.UpdateOptsBuilder) (*snapshots.Snapshot, error)
 }
 
 type volumesnapshotClient struct{ client *gophercloud.ServiceClient }
@@ -43,16 +42,15 @@ func NewVolumeSnapshotClient(providerClient *gophercloud.ProviderClient, provide
 		Region:       providerClientOpts.RegionName,
 		Availability: clientconfig.GetEndpointType(providerClientOpts.EndpointType),
 	})
-
 	if err != nil {
 		return nil, fmt.Errorf("failed to create volumesnapshot service client: %w", err)
 	}
-
 	return &volumesnapshotClient{client}, nil
 }
 
 func (c volumesnapshotClient) ListVolumeSnapshots(ctx context.Context, listOpts snapshots.ListOptsBuilder) iter.Seq2[*snapshots.Snapshot, error] {
-	pager := snapshots.List(c.client, listOpts)
+	// The summary endpoint omits fields required for adoption and import filtering.
+	pager := snapshots.ListDetail(c.client, listOpts)
 	return listResources(ctx, pager, snapshots.ExtractSnapshots)
 }
 
@@ -66,10 +64,6 @@ func (c volumesnapshotClient) DeleteVolumeSnapshot(ctx context.Context, resource
 
 func (c volumesnapshotClient) GetVolumeSnapshot(ctx context.Context, resourceID string) (*snapshots.Snapshot, error) {
 	return snapshots.Get(ctx, c.client, resourceID).Extract()
-}
-
-func (c volumesnapshotClient) UpdateVolumeSnapshot(ctx context.Context, id string, opts snapshots.UpdateOptsBuilder) (*snapshots.Snapshot, error) {
-	return snapshots.Update(ctx, c.client, id, opts).Extract()
 }
 
 type volumesnapshotErrorClient struct{ error }
@@ -94,9 +88,5 @@ func (e volumesnapshotErrorClient) DeleteVolumeSnapshot(_ context.Context, _ str
 }
 
 func (e volumesnapshotErrorClient) GetVolumeSnapshot(_ context.Context, _ string) (*snapshots.Snapshot, error) {
-	return nil, e.error
-}
-
-func (e volumesnapshotErrorClient) UpdateVolumeSnapshot(_ context.Context, _ string, _ snapshots.UpdateOptsBuilder) (*snapshots.Snapshot, error) {
 	return nil, e.error
 }

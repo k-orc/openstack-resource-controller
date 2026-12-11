@@ -1,28 +1,32 @@
-# Check dependency handling for imported VolumeSnapshot
+# Check dependencies of imported VolumeSnapshots
 
 ## Step 00
 
-Import a VolumeSnapshot that references other imported resources. The referenced imported resources have no matching resources yet.
-Verify the VolumeSnapshot is waiting for the dependency to be ready.
+Create an unmanaged Volume matching an external volume name, and an unmanaged
+VolumeSnapshot filtering only by that Volume reference. Verify that the snapshot
+waits for the Volume to become available.
 
 ## Step 01
 
-Create a VolumeSnapshot matching the import filter, except for referenced resources, and verify that it's not being imported.
+Create a managed Volume and snapshot that do not match the referenced Volume.
+Verify that the trap snapshot becomes available without satisfying the import.
 
 ## Step 02
 
-Create the referenced resources and a VolumeSnapshot matching the import filters.
-
-Verify that the observed status on the imported VolumeSnapshot corresponds to the spec of the created VolumeSnapshot.
+Create the matching managed Volume and snapshot. Verify that the imported
+snapshot has the same ID as the matching snapshot, differs from the trap, and
+reports the expected volume ID, size, name, and available status. Verify that
+import has not added a snapshot deletion guard to the unmanaged Volume.
 
 ## Step 03
 
-Delete the referenced resources and check that ORC does not prevent deletion. The OpenStack resources still exist because they
-were imported resources and we only deleted the ORC representation of it.
+Delete the unmanaged Volume and verify that it disappears while the imported
+snapshot still exists. Its managed counterpart keeps the OpenStack volume alive.
 
 ## Step 04
 
-Delete the VolumeSnapshot and validate that all resources are gone.
+Delete the unmanaged snapshot and verify that its ORC object disappears. The
+managed snapshot and volume are cleaned up with the test namespace.
 
 ## Reference
 

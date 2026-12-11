@@ -16,75 +16,113 @@ limitations under the License.
 
 package v1alpha1
 
+import metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+
 // VolumeSnapshotResourceSpec contains the desired state of the resource.
+// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="VolumeSnapshotResourceSpec is immutable"
 type VolumeSnapshotResourceSpec struct {
-	// name will be the name of the created resource. If not specified, the
-	// name of the ORC object will be used.
+	// name will be the name of the snapshot. If not specified, the ORC object's name is used.
 	// +optional
 	Name *OpenStackName `json:"name,omitempty"`
 
-	// description is a human-readable description for the resource.
+	// description is a human-readable description of the snapshot.
 	// +kubebuilder:validation:MinLength:=1
 	// +kubebuilder:validation:MaxLength:=255
 	// +optional
 	Description *string `json:"description,omitempty"`
 
-	// volumeRef is a reference to the ORC Volume which this resource is associated with.
+	// volumeRef references the ORC Volume from which to create the snapshot.
 	// +required
-	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="volumeRef is immutable"
 	// +orc:kustomize:ref=Volume
 	VolumeRef KubernetesNameRef `json:"volumeRef,omitempty"`
 
-	// TODO(scaffolding): Add more types.
-	// To see what is supported, you can take inspiration from the CreateOpts structure from
-	// github.com/gophercloud/gophercloud/v2/openstack/blockstorage/v3/snapshots
-	//
-	// Until you have implemented mutability for the field, you must add a CEL validation
-	// preventing the field being modified:
-	// `// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="<fieldname> is immutable"`
+	// force permits creating a snapshot of an in-use volume. Defaults to false.
+	// Such snapshots are crash-consistent, not necessarily application-consistent.
+	// +optional
+	Force *bool `json:"force,omitempty"`
+
+	// metadata contains key and value pairs associated with the snapshot.
+	// +kubebuilder:validation:MaxItems:=64
+	// +listType=map
+	// +listMapKey=name
+	// +optional
+	Metadata []VolumeSnapshotMetadata `json:"metadata,omitempty"`
 }
 
-// VolumeSnapshotFilter defines an existing resource by its properties
+// VolumeSnapshotMetadata contains a snapshot metadata key and value pair.
+type VolumeSnapshotMetadata struct {
+	// name is the name of the metadata.
+	// +kubebuilder:validation:MinLength:=1
+	// +kubebuilder:validation:MaxLength:=255
+	// +required
+	Name string `json:"name,omitempty"`
+
+	// value is the value of the metadata. Empty values are permitted.
+	// +kubebuilder:validation:MaxLength:=255
+	// +required
+	Value string `json:"value"`
+}
+
+// VolumeSnapshotFilter defines an existing resource by its properties.
 // +kubebuilder:validation:MinProperties:=1
 type VolumeSnapshotFilter struct {
-	// name of the existing resource
+	// name of the existing snapshot.
 	// +optional
 	Name *OpenStackName `json:"name,omitempty"`
 
-	// description of the existing resource
+	// description of the existing snapshot.
 	// +kubebuilder:validation:MinLength:=1
 	// +kubebuilder:validation:MaxLength:=255
 	// +optional
 	Description *string `json:"description,omitempty"`
 
-	// volumeRef is a reference to the ORC Volume which this resource is associated with.
+	// volumeRef references the ORC Volume from which the snapshot was created.
 	// +optional
 	// +orc:kustomize:ref=Volume
 	VolumeRef *KubernetesNameRef `json:"volumeRef,omitempty"`
-
-	// TODO(scaffolding): Add more types.
-	// To see what is supported, you can take inspiration from the ListOpts structure from
-	// github.com/gophercloud/gophercloud/v2/openstack/blockstorage/v3/snapshots
 }
 
 // VolumeSnapshotResourceStatus represents the observed state of the resource.
 type VolumeSnapshotResourceStatus struct {
-	// name is a Human-readable name for the resource. Might not be unique.
+	// name is the snapshot's human-readable name.
 	// +kubebuilder:validation:MaxLength=1024
 	// +optional
 	Name string `json:"name,omitempty"`
 
-	// description is a human-readable description for the resource.
+	// description is the snapshot's human-readable description.
 	// +kubebuilder:validation:MaxLength=1024
 	// +optional
 	Description string `json:"description,omitempty"`
 
-	// volumeID is the ID of the Volume to which the resource is associated.
+	// volumeID is the ID of the source volume.
 	// +kubebuilder:validation:MaxLength=1024
 	// +optional
 	VolumeID string `json:"volumeID,omitempty"`
 
-	// TODO(scaffolding): Add more types.
-	// To see what is supported, you can take inspiration from the Snapshot structure from
-	// github.com/gophercloud/gophercloud/v2/openstack/blockstorage/v3/snapshots
+	// status is the current OpenStack snapshot status.
+	// +kubebuilder:validation:MaxLength=1024
+	// +optional
+	Status string `json:"status,omitempty"`
+
+	// size is the snapshot size in GiB.
+	// +optional
+	Size *int32 `json:"size,omitempty"`
+
+	// createdAt is the time the snapshot was created.
+	// +optional
+	CreatedAt *metav1.Time `json:"createdAt,omitempty"`
+
+	// updatedAt is the time the snapshot was last updated.
+	// +optional
+	UpdatedAt *metav1.Time `json:"updatedAt,omitempty"`
+
+	// metadata contains the snapshot's key and value pairs.
+	// +listType=atomic
+	// +optional
+	Metadata []VolumeMetadataStatus `json:"metadata,omitempty"` //nolint:kubeapilinter // Cinder does not bound observed snapshot metadata entry counts
+
+	// projectID identifies the project owning the snapshot, when exposed by OpenStack.
+	// +kubebuilder:validation:MaxLength=1024
+	// +optional
+	ProjectID string `json:"projectID,omitempty"`
 }

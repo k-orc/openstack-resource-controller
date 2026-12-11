@@ -5,10 +5,15 @@ metadata:
   name: volumesnapshot-sample
 spec:
   cloudCredentialsRef:
-    # TODO(scaffolding): Use openstack-admin if the resource needs admin credentials to be created
     cloudName: openstack
     secretName: openstack-clouds
   managementPolicy: managed
   resource:
+    name: volumesnapshot-sample
     description: Sample VolumeSnapshot
-    # TODO(scaffolding): Add all fields the resource supports
+    # Reference an existing ORC Volume in the same namespace.
+    volumeRef: volume-sample
+    force: false
+    metadata:
+    - name: purpose
+      value: sample

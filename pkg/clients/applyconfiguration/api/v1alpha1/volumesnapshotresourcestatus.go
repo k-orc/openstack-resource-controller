@@ -18,12 +18,22 @@ limitations under the License.
 
 package v1alpha1
 
+import (
+	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+)
+
 // VolumeSnapshotResourceStatusApplyConfiguration represents a declarative configuration of the VolumeSnapshotResourceStatus type for use
 // with apply.
 type VolumeSnapshotResourceStatusApplyConfiguration struct {
-	Name        *string `json:"name,omitempty"`
-	Description *string `json:"description,omitempty"`
-	VolumeID    *string `json:"volumeID,omitempty"`
+	Name        *string                                  `json:"name,omitempty"`
+	Description *string                                  `json:"description,omitempty"`
+	VolumeID    *string                                  `json:"volumeID,omitempty"`
+	Status      *string                                  `json:"status,omitempty"`
+	Size        *int32                                   `json:"size,omitempty"`
+	CreatedAt   *v1.Time                                 `json:"createdAt,omitempty"`
+	UpdatedAt   *v1.Time                                 `json:"updatedAt,omitempty"`
+	Metadata    []VolumeMetadataStatusApplyConfiguration `json:"metadata,omitempty"`
+	ProjectID   *string                                  `json:"projectID,omitempty"`
 }
 
 // VolumeSnapshotResourceStatusApplyConfiguration constructs a declarative configuration of the VolumeSnapshotResourceStatus type for use with
@@ -53,5 +63,58 @@ func (b *VolumeSnapshotResourceStatusApplyConfiguration) WithDescription(value s
 // If called multiple times, the VolumeID field is set to the value of the last call.
 func (b *VolumeSnapshotResourceStatusApplyConfiguration) WithVolumeID(value string) *VolumeSnapshotResourceStatusApplyConfiguration {
 	b.VolumeID = &value
+	return b
+}
+
+// WithStatus sets the Status field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the Status field is set to the value of the last call.
+func (b *VolumeSnapshotResourceStatusApplyConfiguration) WithStatus(value string) *VolumeSnapshotResourceStatusApplyConfiguration {
+	b.Status = &value
+	return b
+}
+
+// WithSize sets the Size field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the Size field is set to the value of the last call.
+func (b *VolumeSnapshotResourceStatusApplyConfiguration) WithSize(value int32) *VolumeSnapshotResourceStatusApplyConfiguration {
+	b.Size = &value
+	return b
+}
+
+// WithCreatedAt sets the CreatedAt field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the CreatedAt field is set to the value of the last call.
+func (b *VolumeSnapshotResourceStatusApplyConfiguration) WithCreatedAt(value v1.Time) *VolumeSnapshotResourceStatusApplyConfiguration {
+	b.CreatedAt = &value
+	return b
+}
+
+// WithUpdatedAt sets the UpdatedAt field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the UpdatedAt field is set to the value of the last call.
+func (b *VolumeSnapshotResourceStatusApplyConfiguration) WithUpdatedAt(value v1.Time) *VolumeSnapshotResourceStatusApplyConfiguration {
+	b.UpdatedAt = &value
+	return b
+}
+
+// WithMetadata adds the given value to the Metadata field in the declarative configuration
+// and returns the receiver, so that objects can be build by chaining "With" function invocations.
+// If called multiple times, values provided by each call will be appended to the Metadata field.
+func (b *VolumeSnapshotResourceStatusApplyConfiguration) WithMetadata(values ...*VolumeMetadataStatusApplyConfiguration) *VolumeSnapshotResourceStatusApplyConfiguration {
+	for i := range values {
+		if values[i] == nil {
+			panic("nil value passed to WithMetadata")
+		}
+		b.Metadata = append(b.Metadata, *values[i])
+	}
+	return b
+}
+
+// WithProjectID sets the ProjectID field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the ProjectID field is set to the value of the last call.
+func (b *VolumeSnapshotResourceStatusApplyConfiguration) WithProjectID(value string) *VolumeSnapshotResourceStatusApplyConfiguration {
+	b.ProjectID = &value
 	return b
 }

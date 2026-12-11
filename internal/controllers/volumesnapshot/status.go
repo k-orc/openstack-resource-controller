@@ -17,19 +17,26 @@ limitations under the License.
 package volumesnapshot
 
 import (
+	"sort"
+
 	"github.com/go-logr/logr"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	orcv1alpha1 "github.com/k-orc/openstack-resource-controller/v3/api/v1alpha1"
 	"github.com/k-orc/openstack-resource-controller/v3/internal/controllers/generic/interfaces"
 	"github.com/k-orc/openstack-resource-controller/v3/internal/controllers/generic/progress"
+	orcerrors "github.com/k-orc/openstack-resource-controller/v3/internal/util/errors"
 	orcapplyconfigv1alpha1 "github.com/k-orc/openstack-resource-controller/v3/pkg/clients/applyconfiguration/api/v1alpha1"
 )
-// TODO(scaffolding): these are just examples. Change them to the controller's need.
-// Ideally, these constants are defined in gophercloud.
-const SnapshotStatusAvailable = "available"
-const SnapshotStatusInUse     = "in-use"
-const SnapshotStatusDeleting  = "deleting"
+
+// Snapshot statuses are not defined as constants in gophercloud.
+const (
+	SnapshotStatusAvailable     = "available"
+	SnapshotStatusCreating      = "creating"
+	SnapshotStatusDeleting      = "deleting"
+	SnapshotStatusError         = "error"
+	SnapshotStatusErrorDeleting = "error_deleting"
+)
 
 type volumesnapshotStatusWriter struct{}
 
@@ -42,35 +49,58 @@ func (volumesnapshotStatusWriter) GetApplyConfig(name, namespace string) *object
 	return orcapplyconfigv1alpha1.VolumeSnapshot(name, namespace)
 }
 
-func (volumesnapshotStatusWriter) ResourceAvailableStatus(orcObject *orcv1alpha1.VolumeSnapshot, osResource *osResourceT) (metav1.ConditionStatus, progress.ReconcileStatus) {
-	if osResource == nil {
-		if orcObject.Status.ID == nil {
+func (volumesnapshotStatusWriter) ResourceAvailableStatus(obj *orcv1alpha1.VolumeSnapshot, resource *osResourceT) (metav1.ConditionStatus, progress.ReconcileStatus) {
+	if resource == nil {
+		if obj.Status.ID == nil {
 			return metav1.ConditionFalse, nil
-		} else {
-			return metav1.ConditionUnknown, nil
 		}
+		return metav1.ConditionUnknown, nil
 	}
-	// TODO(scaffolding): add conditions for returning available, for instance:
-
-	if osResource.Status == SnapshotStatusAvailable || osResource.Status == SnapshotStatusInUse {
+	switch resource.Status {
+	case SnapshotStatusAvailable:
 		return metav1.ConditionTrue, nil
+	case SnapshotStatusError:
+		// Deleting an errored snapshot is valid. Do not let this pre-delete
+		// observation suppress the deletion reconciler's polling request.
+		if !obj.DeletionTimestamp.IsZero() {
+			return metav1.ConditionFalse, nil
+		}
+		fallthrough
+	case SnapshotStatusErrorDeleting:
+		return metav1.ConditionFalse, progress.WrapError(orcerrors.Terminal(
+			orcv1alpha1.ConditionReasonUnrecoverableError, "snapshot is in "+resource.Status+" status"))
 	}
-
-	// Otherwise we should continue to poll
 	return metav1.ConditionFalse, progress.WaitingOnOpenStack(progress.WaitingOnReady, volumesnapshotAvailablePollingPeriod)
 }
 
-func (volumesnapshotStatusWriter) ApplyResourceStatus(log logr.Logger, osResource *osResourceT, statusApply *statusApplyT) {
+func (volumesnapshotStatusWriter) ApplyResourceStatus(_ logr.Logger, resource *osResourceT, statusApply *statusApplyT) {
 	resourceStatus := orcapplyconfigv1alpha1.VolumeSnapshotResourceStatus().
-		WithVolumeID(osResource.VolumeID).
-		WithName(osResource.Name)
+		WithName(resource.Name).
+		WithVolumeID(resource.VolumeID).
+		WithStatus(resource.Status).
+		WithSize(int32(resource.Size))
 
-	// TODO(scaffolding): add all of the fields supported in the VolumeSnapshotResourceStatus struct
-	// If a zero-value isn't expected in the response, place it behind a conditional
-
-	if osResource.Description != "" {
-		resourceStatus.WithDescription(osResource.Description)
+	if resource.Description != "" {
+		resourceStatus.WithDescription(resource.Description)
 	}
-
+	if resource.ProjectID != "" {
+		resourceStatus.WithProjectID(resource.ProjectID)
+	}
+	if !resource.CreatedAt.IsZero() {
+		resourceStatus.WithCreatedAt(metav1.NewTime(resource.CreatedAt))
+	}
+	if !resource.UpdatedAt.IsZero() {
+		resourceStatus.WithUpdatedAt(metav1.NewTime(resource.UpdatedAt))
+	}
+	// Keep status deterministic even though OpenStack returns metadata as a map.
+	keys := make([]string, 0, len(resource.Metadata))
+	for key := range resource.Metadata {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	for _, key := range keys {
+		resourceStatus.WithMetadata(orcapplyconfigv1alpha1.VolumeMetadataStatus().
+			WithName(key).WithValue(resource.Metadata[key]))
+	}
 	statusApply.WithResource(resourceStatus)
 }

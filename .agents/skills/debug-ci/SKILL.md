@@ -65,7 +65,7 @@ gh run download <RUN_ID> --repo k-orc/openstack-resource-controller \
 | `n-cpu.log` | Nova Compute | Server build/rebuild failures |
 | `n-sch.log` | Nova Scheduler | Server scheduling failures |
 | `g-api.log` | Glance | Image |
-| `c-api.log` | Cinder API | Volume, VolumeType |
+| `c-api.log` | Cinder API | Volume, VolumeSnapshot, VolumeType |
 | `c-vol.log` | Cinder Volume | Volume attach/detach, backend errors |
 | `keystone.log` | Keystone | Project, User, Group, Role, Domain, ApplicationCredential, Service, Endpoint |
 
@@ -125,7 +125,7 @@ grep "req-<OPENSTACK_INTERNAL_ID>" /tmp/ci-artifacts/devstack-logs/neutron-api.l
 | Server, ServerGroup, KeyPair | Nova | `devstack-logs/n-api.log` |
 | Flavor | Nova | `devstack-logs/n-api.log` |
 | Image | Glance | `devstack-logs/g-api.log` |
-| Volume, VolumeType | Cinder | `devstack-logs/c-api.log` |
+| Volume, VolumeSnapshot, VolumeType | Cinder | `devstack-logs/c-api.log` |
 | Project, User, Group, Role, Domain, ApplicationCredential, Service, Endpoint | Keystone | `devstack-logs/keystone.log` |
 
 #### General techniques

@@ -92,19 +92,19 @@ spec:
                     minProperties: 1
                     properties:
                       description:
-                        description: description of the existing resource
+                        description: description of the existing snapshot.
                         maxLength: 255
                         minLength: 1
                         type: string
                       name:
-                        description: name of the existing resource
+                        description: name of the existing snapshot.
                         maxLength: 255
                         minLength: 1
                         pattern: ^[^,]+$
                         type: string
                       volumeRef:
-                        description: volumeRef is a reference to the ORC Volume which
-                          this resource is associated with.
+                        description: volumeRef references the ORC Volume from which
+                          the snapshot was created.
                         maxLength: 253
                         minLength: 1
                         type: string
@@ -157,31 +157,61 @@ spec:
                   resource must be specified if the management policy is `managed`.
                 properties:
                   description:
-                    description: description is a human-readable description for the
-                      resource.
+                    description: description is a human-readable description of the
+                      snapshot.
                     maxLength: 255
                     minLength: 1
                     type: string
-                  name:
+                  force:
                     description: |-
-                      name will be the name of the created resource. If not specified, the
-                      name of the ORC object will be used.
+                      force permits creating a snapshot of an in-use volume. Defaults to false.
+                      Such snapshots are crash-consistent, not necessarily application-consistent.
+                    type: boolean
+                  metadata:
+                    description: metadata contains key and value pairs associated
+                      with the snapshot.
+                    items:
+                      description: VolumeSnapshotMetadata contains a snapshot metadata
+                        key and value pair.
+                      properties:
+                        name:
+                          description: name is the name of the metadata.
+                          maxLength: 255
+                          minLength: 1
+                          type: string
+                        value:
+                          description: value is the value of the metadata. Empty values
+                            are permitted.
+                          maxLength: 255
+                          type: string
+                      required:
+                      - name
+                      - value
+                      type: object
+                    maxItems: 64
+                    type: array
+                    x-kubernetes-list-map-keys:
+                    - name
+                    x-kubernetes-list-type: map
+                  name:
+                    description: name will be the name of the snapshot. If not specified,
+                      the ORC object's name is used.
                     maxLength: 255
                     minLength: 1
                     pattern: ^[^,]+$
                     type: string
                   volumeRef:
-                    description: volumeRef is a reference to the ORC Volume which
-                      this resource is associated with.
+                    description: volumeRef references the ORC Volume from which to
+                      create the snapshot.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: volumeRef is immutable
-                      rule: self == oldSelf
                 required:
                 - volumeRef
                 type: object
+                x-kubernetes-validations:
+                - message: VolumeSnapshotResourceSpec is immutable
+                  rule: self == oldSelf
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -301,19 +331,52 @@ spec:
                 description: resource contains the observed state of the OpenStack
                   resource.
                 properties:
+                  createdAt:
+                    description: createdAt is the time the snapshot was created.
+                    format: date-time
+                    type: string
                   description:
-                    description: description is a human-readable description for the
-                      resource.
+                    description: description is the snapshot's human-readable description.
                     maxLength: 1024
                     type: string
+                  metadata:
+                    description: metadata contains the snapshot's key and value pairs.
+                    items:
+                      properties:
+                        name:
+                          description: name is the name of the metadata
+                          maxLength: 255
+                          type: string
+                        value:
+                          description: value is the value of the metadata
+                          maxLength: 255
+                          type: string
+                      type: object
+                    type: array
+                    x-kubernetes-list-type: atomic
                   name:
-                    description: name is a Human-readable name for the resource. Might
-                      not be unique.
+                    description: name is the snapshot's human-readable name.
                     maxLength: 1024
+                    type: string
+                  projectID:
+                    description: projectID identifies the project owning the snapshot,
+                      when exposed by OpenStack.
+                    maxLength: 1024
+                    type: string
+                  size:
+                    description: size is the snapshot size in GiB.
+                    format: int32
+                    type: integer
+                  status:
+                    description: status is the current OpenStack snapshot status.
+                    maxLength: 1024
+                    type: string
+                  updatedAt:
+                    description: updatedAt is the time the snapshot was last updated.
+                    format: date-time
                     type: string
                   volumeID:
-                    description: volumeID is the ID of the Volume to which the resource
-                      is associated.
+                    description: volumeID is the ID of the source volume.
                     maxLength: 1024
                     type: string
                 type: object

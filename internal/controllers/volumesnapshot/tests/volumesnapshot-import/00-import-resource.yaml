@@ -1,5 +1,17 @@
 ---
 apiVersion: openstack.k-orc.cloud/v1alpha1
+kind: Volume
+metadata:
+  name: volumesnapshot-import
+spec:
+  cloudCredentialsRef:
+    cloudName: openstack
+    secretName: openstack-clouds
+  managementPolicy: managed
+  resource:
+    size: 1
+---
+apiVersion: openstack.k-orc.cloud/v1alpha1
 kind: VolumeSnapshot
 metadata:
   name: volumesnapshot-import
@@ -12,4 +24,4 @@ spec:
     filter:
       name: volumesnapshot-import-external
       description: VolumeSnapshot volumesnapshot-import-external from "volumesnapshot-import" test
-      # TODO(scaffolding): Add all fields supported by the filter
+      volumeRef: volumesnapshot-import

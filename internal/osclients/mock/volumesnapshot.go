@@ -114,18 +114,3 @@ func (mr *MockVolumeSnapshotClientMockRecorder) ListVolumeSnapshots(ctx, listOpt
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListVolumeSnapshots", reflect.TypeOf((*MockVolumeSnapshotClient)(nil).ListVolumeSnapshots), ctx, listOpts)
 }
-
-// UpdateVolumeSnapshot mocks base method.
-func (m *MockVolumeSnapshotClient) UpdateVolumeSnapshot(ctx context.Context, id string, opts snapshots.UpdateOptsBuilder) (*snapshots.Snapshot, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateVolumeSnapshot", ctx, id, opts)
-	ret0, _ := ret[0].(*snapshots.Snapshot)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// UpdateVolumeSnapshot indicates an expected call of UpdateVolumeSnapshot.
-func (mr *MockVolumeSnapshotClientMockRecorder) UpdateVolumeSnapshot(ctx, id, opts any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateVolumeSnapshot", reflect.TypeOf((*MockVolumeSnapshotClient)(nil).UpdateVolumeSnapshot), ctx, id, opts)
-}

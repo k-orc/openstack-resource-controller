@@ -632,6 +632,8 @@ func ForKind(kind schema.GroupVersionKind) interface{} {
 		return &apiv1alpha1.VolumeSnapshotFilterApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("VolumeSnapshotImport"):
 		return &apiv1alpha1.VolumeSnapshotImportApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("VolumeSnapshotMetadata"):
+		return &apiv1alpha1.VolumeSnapshotMetadataApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("VolumeSnapshotResourceSpec"):
 		return &apiv1alpha1.VolumeSnapshotResourceSpecApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("VolumeSnapshotResourceStatus"):
