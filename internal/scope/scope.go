@@ -72,6 +72,7 @@ type Scope interface {
 	NewSwiftContainerClient() (osclients.SwiftContainerClient, error)
 	NewUserClient() (osclients.UserClient, error)
 	NewVolumeClient() (osclients.VolumeClient, error)
+	NewVolumeSnapshotClient() (osclients.VolumeSnapshotClient, error)
 	NewVolumeTypeClient() (osclients.VolumeTypeClient, error)
 	ExtractToken() (*tokens.Token, error)
 	NewLimitClient() (osclients.LimitClient, error)

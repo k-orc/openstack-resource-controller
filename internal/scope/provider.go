@@ -236,6 +236,12 @@ func (s *providerScope) NewVolumeClient() (clients.VolumeClient, error) {
 	return client, err
 }
 
+func (s *providerScope) NewVolumeSnapshotClient() (clients.VolumeSnapshotClient, error) {
+	client, err := clients.NewVolumeSnapshotClient(s.providerClient, s.providerClientOpts)
+	s.checkNewClientError(err)
+	return client, err
+}
+
 func (s *providerScope) NewVolumeTypeClient() (clients.VolumeTypeClient, error) {
 	client, err := clients.NewVolumeTypeClient(s.providerClient, s.providerClientOpts)
 	s.checkNewClientError(err)
