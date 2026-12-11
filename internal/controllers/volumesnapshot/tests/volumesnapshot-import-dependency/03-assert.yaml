@@ -1,0 +1,6 @@
+---
+apiVersion: kuttl.dev/v1beta1
+kind: TestAssert
+commands:
+- script: "! kubectl get volume.openstack.k-orc.cloud volumesnapshot-import-dependency --namespace $NAMESPACE"
+  skipLogOutput: true
