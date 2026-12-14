@@ -69,7 +69,7 @@ jobs:
         done
 
     - name: Install cosign
-      uses: sigstore/cosign-installer@3454372f43399081ed03b604cb2d021dabca52bb # tag=v3.8.2
+      uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # tag=v4.1.4
 
     - name: Package and push charts
       id: push
