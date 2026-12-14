@@ -177,6 +177,12 @@ Before shipping a behavioral break, verify:
 - **Release notes only:** Warns operators but provides no safe point to stage specs.
 - **Per-field opt-in or omission means unmanaged:** Preserves values at the cost
   of making ownership depend on field state.
+- **Serve a new API version for behavior changes:** Keep older versions and
+  their behavior so existing manifests still work. Convert all versions to a
+  common controller model. The open question is how one CRD storage version
+  would preserve each version's fields and rules, such as whether omission
+  means "leave unchanged" or "clear", even when older clients update objects.
+  ORC would have to maintain and test those conversions indefinitely.
 - **Manual inventory only:** Keep it as a fallback; operators should not have to
   discover affected objects and map IDs by hand for each migration.
 - **Auto-apply suggestions:** Cannot distinguish intentional clears from values
