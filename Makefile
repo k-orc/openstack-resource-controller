@@ -3,7 +3,7 @@ IMG ?= controller:latest
 BUNDLE_IMG ?= bundle:latest
 # ENVTEST_K8S_VERSION refers to the version of kubebuilder assets to be downloaded by envtest binary.
 ENVTEST_K8S_VERSION = 1.29.0
-TRIVY_VERSION = 0.69.3
+TRIVY_VERSION = 0.77.0
 GO_VERSION ?= 1.26.12
 
 # Get the currently used golang install path (in GOPATH/bin, unless GOBIN is set)
@@ -342,14 +342,14 @@ OPERATOR_SDK = $(LOCALBIN)/operator-sdk
 CRDIFY = $(LOCALBIN)/crdify
 
 ## Tool Versions
-KUSTOMIZE_VERSION ?= v5.8.1
+KUSTOMIZE_VERSION ?= v5.8.2
 CONTROLLER_TOOLS_VERSION ?= v0.20.1
 ENVTEST_VERSION ?= release-0.23
 GOLANGCI_LINT_VERSION ?= v2.16.0
 MOCKGEN_VERSION ?= v0.6.0
 KUTTL_VERSION ?= v0.28.0
-GOVULNCHECK_VERSION ?= v1.1.4
-OPERATOR_SDK_VERSION ?= v1.42.2
+GOVULNCHECK_VERSION ?= v1.11.0
+OPERATOR_SDK_VERSION ?= v1.42.3
 CRDIFY_VERSION ?= v0.6.0
 
 .PHONY: kustomize
