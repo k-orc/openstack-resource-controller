@@ -233,6 +233,16 @@ spec:
                     minLength: 1
                     pattern: ^[^,]+$
                     type: string
+                  projectRefs:
+                    description: projectRefs contains ORC Projects which have access
+                      to this flavor.
+                    items:
+                      maxLength: 253
+                      minLength: 1
+                      type: string
+                    maxItems: 4096
+                    type: array
+                    x-kubernetes-list-type: set
                   ram:
                     description: ram is the memory of the flavor, measured in MB.
                     format: int32
@@ -256,6 +266,8 @@ spec:
                 - vcpus
                 type: object
                 x-kubernetes-validations:
+                - message: projectRefs may only be specified on a private flavor
+                  rule: (!has(self.projectRefs) || (has(self.isPublic) && !self.isPublic))
                 - fieldPath: .description
                   message: description is immutable
                   rule: has(self.description) == has(oldSelf.description) && (!has(self.description)
@@ -451,6 +463,15 @@ spec:
                       not be unique.
                     maxLength: 1024
                     type: string
+                  projectIDs:
+                    description: projectIDs lists the IDs of the Projects which have
+                      access to this flavor.
+                    items:
+                      maxLength: 4096
+                      type: string
+                    maxItems: 4096
+                    type: array
+                    x-kubernetes-list-type: set
                   ram:
                     description: ram is the memory of the flavor, measured in MB.
                     format: int32
