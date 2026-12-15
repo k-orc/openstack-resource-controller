@@ -15,6 +15,7 @@ import (
 
 const (
 	defaultAPIVersion = "v1alpha1"
+	printColumnString = "string"
 )
 
 //go:embed data/api.template
@@ -132,7 +133,7 @@ var resources []templateFields = []templateFields{
 		AdditionalPrintColumns: []additionalPrintColumn{
 			{
 				Name:        "Address",
-				Type:        "string",
+				Type:        printColumnString,
 				JSONPath:    ".status.resource.floatingIP",
 				Description: "Allocated IP address",
 			},
@@ -160,7 +161,7 @@ var resources []templateFields = []templateFields{
 		AdditionalPrintColumns: []additionalPrintColumn{
 			{
 				Name:        "Addresses",
-				Type:        "string",
+				Type:        printColumnString,
 				JSONPath:    ".status.resource.fixedIPs[*].ip",
 				Description: "Allocated IP addresses",
 			},
@@ -271,7 +272,7 @@ var resources []templateFields = []templateFields{
 		AdditionalPrintColumns: []additionalPrintColumn{
 			{
 				Name:        "Resource",
-				Type:        "string",
+				Type:        printColumnString,
 				JSONPath:    ".status.resource.resourceName",
 				Description: "The name of the resource this limit is associated with",
 			},
@@ -283,7 +284,7 @@ var resources []templateFields = []templateFields{
 			},
 			{
 				Name:        "Policy",
-				Type:        "string",
+				Type:        printColumnString,
 				JSONPath:    ".spec.managementPolicy",
 				Description: "Whether this limit is imported",
 			},

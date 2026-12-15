@@ -21,7 +21,6 @@ import (
 	"strings"
 
 	"golang.org/x/tools/go/analysis"
-	"sigs.k8s.io/kube-api-linter/pkg/analysis/helpers/extractjsontags"
 	"sigs.k8s.io/kube-api-linter/pkg/analysis/helpers/inspector"
 	"sigs.k8s.io/kube-api-linter/pkg/analysis/helpers/markers"
 	"sigs.k8s.io/kube-api-linter/pkg/analysis/initializer"
@@ -77,9 +76,9 @@ func run(pass *analysis.Pass) (any, error) {
 		return nil, nil
 	}
 
-	inspect.InspectFieldsIncludingListTypes(func(field *ast.Field, _ extractjsontags.FieldTagInfo, markersAccess markers.Markers, qualifiedFieldName string) {
-		checkField(pass, field, markersAccess, qualifiedFieldName)
-	})
+	for field := range inspect.FieldsIncludingListTypes() {
+		checkField(pass, field.Field, field.Markers, field.QualifiedFieldName)
+	}
 
 	return nil, nil
 }

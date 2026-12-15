@@ -93,7 +93,10 @@ func TestFilter(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var results []*int
-			for res := range osclients.Filter(iterator(-1), tc.filters...) {
+			for res, err := range osclients.Filter(iterator(-1), tc.filters...) {
+				if err != nil {
+					t.Fatalf("unexpected filter error: %v", err)
+				}
 				results = append(results, res)
 			}
 

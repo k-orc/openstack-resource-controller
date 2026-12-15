@@ -78,6 +78,10 @@ linters:
   exclusions:
     generated: disable
     rules:
+      # Keep test fixtures literal and leave generated descriptions untouched.
+      - linters:
+          - goconst
+        path: '(_test\.go$|^cmd/models-schema/zz_generated\.openapi\.go$)'
       - linters:
           - lll
         path: api/*
