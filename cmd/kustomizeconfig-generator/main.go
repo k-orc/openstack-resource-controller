@@ -182,7 +182,7 @@ func run() error {
 
 // derefStruct dereferences pointer types until it reaches the underlying type.
 func derefStruct(t reflect.Type) reflect.Type {
-	for t.Kind() == reflect.Ptr {
+	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
 	return t
