@@ -1,16 +1,54 @@
 # Changelog
 
-## Unreleased
+## v3.0-pre2 - December 15, 2026
+
+This is the second pre-release of ORC v3. It adds four controllers and restores
+compatibility with v2 Server manifests that use `spec.resource.serverGroupRef`.
+
+### New controllers
+
+- **HostAggregate**: Manage Nova host aggregates
+- **Lease**: Manage Blazar leases for compute reservations
+- **RecordSet**: Manage Designate DNS record sets
+- **SwiftContainer**: Manage Swift object storage containers
+
+### New features
+
+- **RoleAssignment**: Added support for Keystone system-scoped assignments with `spec.resource.system: all`
+- **Helm charts**: Added `extraVolumes` and `extraVolumeMounts` values to the `orc` chart
+- **Helm charts**: Added cosign signing for both published charts (`orc` and `orc-crds`)
 
 ### Bug fixes
 
 - API: Updates can no longer add or remove optional immutable fields. Keep
   their presence and values unchanged when updating a managed resource.
+  (Fixes [#1086](https://github.com/k-orc/openstack-resource-controller/issues/1086))
 - Server: Restored `spec.resource.serverGroupRef`, removed in v3.0-pre1, as a
   deprecated alias of `spec.resource.schedulerHints.serverGroupRef`. Server manifests
   written for v2 are accepted again without changes. The two fields are mutually
-  exclusive. If you upgraded from v2 to v3.0-pre1, re-apply your Server manifests: see
-  the [upgrade guide](howto/upgrading.md#server-servergroupref).
+  exclusive. If you upgraded from v2 to v3.0-pre1, reapply affected Server manifests
+  after upgrading to v3.0-pre2. See the [upgrade guide](howto/upgrading.md#server-servergroupref).
+- User/Group: Accepted Keystone mapped public IDs and UUIDs with or without hyphens for import (Fixes [#1084](https://github.com/k-orc/openstack-resource-controller/issues/1084))
+- Domain/Group/Project/Role: Enforced the 64-character limit when `metadata.name` is used as the OpenStack name (Fixes [#1058](https://github.com/k-orc/openstack-resource-controller/issues/1058))
+- ApplicationCredential: Fixed deletion with non-admin credentials (Fixes [#1022](https://github.com/k-orc/openstack-resource-controller/issues/1022))
+- DNSZone: Reported `Available` only when Designate reports the zone as `ACTIVE` (Fixes [#1009](https://github.com/k-orc/openstack-resource-controller/issues/1009))
+- DNSZone: Sorted `status.resource.masters` for consistent status output
+- RouterInterface: Allowed interface deletion when the router has an OpenStack ID but is not `Available` (Fixes [#197](https://github.com/k-orc/openstack-resource-controller/issues/197))
+- RouterInterface: Cleared static routes when they block interface removal during deletion of a managed router, except when `onDelete` is `detach` (Fixes [#1047](https://github.com/k-orc/openstack-resource-controller/issues/1047))
+- SecurityGroup: Fixed adoption with explicit statefulness on Neutron releases that do not support filtering by `stateful` (Fixes [#1016](https://github.com/k-orc/openstack-resource-controller/issues/1016))
+- Image: Matched all creation fields when adopting an existing image (Fixes [#266](https://github.com/k-orc/openstack-resource-controller/issues/266))
+- Network/Subnet: Protected dependencies from deletion when adopting existing resources (part of [#1011](https://github.com/k-orc/openstack-resource-controller/issues/1011))
+- Reconciliation: Released deletion guards when the last reference is removed (Fixes [#1006](https://github.com/k-orc/openstack-resource-controller/issues/1006))
+- Reconciliation: Restored missing finalizers on up-to-date objects (Fixes [#1024](https://github.com/k-orc/openstack-resource-controller/issues/1024))
+- Reconciliation: Fetched full resource details by ID after selecting a resource for adoption or import by filter (Fixes [#1007](https://github.com/k-orc/openstack-resource-controller/issues/1007))
+- Reconciliation: Surfaced errors from paginated OpenStack list requests (Fixes [#1008](https://github.com/k-orc/openstack-resource-controller/issues/1008))
+- Reconciliation: Prevented duplicate OpenStack resource creation when the Kubernetes cache has not yet observed the newly written resource ID (Fixes [#889](https://github.com/k-orc/openstack-resource-controller/issues/889))
+
+### Infrastructure improvements
+
+- Switched the manager image to UBI Minimal and removed hardcoded user and group IDs from deployment defaults, allowing platforms to assign their own IDs while retaining non-root execution
+- Added OpenStack Hibiscus to the CI test matrix, removed Epoxy, and enabled Blazar in DevStack for end-to-end tests
+- Bumped Go to 1.26.12, gophercloud to v2.16.0, and Kubernetes libraries to v0.34.13, along with other dependency updates
 
 ## v3.0-pre1 - October 14, 2026
 
@@ -70,8 +108,8 @@ For detailed migration instructions, see the [upgrade guide](howto/upgrading.md#
 
 - **Server: `serverGroupRef` moved to `schedulerHints`**: The field
   `spec.resource.serverGroupRef` has been removed. Use
-  `spec.resource.schedulerHints.serverGroupRef` instead. The next release restores the
-  top-level field as a deprecated alias.
+  `spec.resource.schedulerHints.serverGroupRef` instead. [v3.0-pre2](#v30-pre2-december-15-2026)
+  restores the top-level field as a deprecated alias.
 
 - **Network: `status.resource.provider` replaced by `status.resource.segments`**: The
   single `provider` object in status has been replaced by a `segments` list that can
