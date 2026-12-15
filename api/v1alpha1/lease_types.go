@@ -142,7 +142,7 @@ type LeaseResourceSpec struct {
 	// endDate is the time at which the lease ends. Blazar truncates it to the
 	// minute.
 	// +required
-	EndDate metav1.Time `json:"endDate,omitempty"`
+	EndDate metav1.Time `json:"endDate,omitempty"` //nolint:kubeapilinter // The zero value marshals as null, not the required date-time string.
 
 	// reservations are the resources reserved for the duration of the lease.
 	// +kubebuilder:validation:MinItems:=1
