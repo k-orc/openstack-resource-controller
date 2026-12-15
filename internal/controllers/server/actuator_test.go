@@ -88,7 +88,8 @@ func TestEffectiveServerGroupRef(t *testing.T) {
 			expected: nil,
 		},
 		{
-			name:     "Deprecated top-level reference",
+			name: "Deprecated top-level reference",
+			//nolint:staticcheck // Exercise compatibility with ORC v2 manifests.
 			resource: &orcv1alpha1.ServerResourceSpec{ServerGroupRef: ref("legacy")},
 			expected: ref("legacy"),
 		},
@@ -102,6 +103,7 @@ func TestEffectiveServerGroupRef(t *testing.T) {
 		{
 			name: "Deprecated reference with unrelated scheduler hints",
 			resource: &orcv1alpha1.ServerResourceSpec{
+				//nolint:staticcheck // Exercise compatibility with ORC v2 manifests.
 				ServerGroupRef: ref("legacy"),
 				SchedulerHints: &orcv1alpha1.ServerSchedulerHints{
 					DifferentHostServerRefs: []orcv1alpha1.KubernetesNameRef{"other"},
