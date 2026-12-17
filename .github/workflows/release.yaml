@@ -75,8 +75,10 @@ jobs:
       id: push
       env:
         CHART_VERSION: ${{ steps.version.outputs.version }}
+        QUAY_USERNAME: ${{ secrets.QUAY_USERNAME }} # zizmor: ignore[secrets-outside-env]
+        QUAY_TOKEN: ${{ secrets.QUAY_TOKEN }} # zizmor: ignore[secrets-outside-env]
       run: |
-        helm registry login quay.io -u "${{ secrets.QUAY_USERNAME }}" -p "${{ secrets.QUAY_TOKEN }}" # zizmor: ignore[secrets-outside-env]
+        printf '%s\n' "$QUAY_TOKEN" | docker login quay.io --username "$QUAY_USERNAME" --password-stdin
         helm package charts/orc-crds
         helm package charts/orc
 
