@@ -151,8 +151,11 @@ flags, including namespace scoping, CA certificates, and log verbosity.
 
 Use the same method you installed with. Before upgrading, check the
 [changelog](changelog.md) and [version-specific upgrade notes](howto/upgrading.md)
-for breaking changes. Do not uninstall ORC or delete its CRDs to upgrade:
-deleting a CRD also deletes the custom resources of that type.
+for breaking changes. If the notes call for staging spec changes, complete
+those changes before upgrading the controller or approving the OLM InstallPlan.
+
+Do not uninstall ORC or delete its CRDs to upgrade: deleting a CRD also deletes
+the custom resources of that type.
 
 === "kubectl"
 

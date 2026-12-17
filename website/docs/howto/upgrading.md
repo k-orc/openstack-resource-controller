@@ -10,6 +10,18 @@ Review these backward-incompatible changes before upgrading from ORC v2 to
 v3. For the full list of changes, see the
 [changelog](../changelog.md#v30-pre1-october-14-2026).
 
+### Flavor extra specs and Router static routes
+
+Starting in `v3.0.0-pre1`, ORC reconciles `spec.resource.extraSpecs` on managed
+Flavors and `spec.resource.routes` on managed Routers. The new controller can
+remove live OpenStack entries that are not listed in the spec. An omitted or
+empty list means no entries, even if the existing manifest is still valid.
+
+Before upgrading, check the live extra specs and routes in OpenStack. If you
+need to preserve any values, stage them in the ORC specs before the new
+controller starts. If you do not have a tested way to stage those changes
+with your installation method, defer the upgrade.
+
 ### Go module path
 
 The module path changed from `github.com/k-orc/openstack-resource-controller/v2`
