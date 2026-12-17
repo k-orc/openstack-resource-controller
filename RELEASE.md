@@ -45,6 +45,13 @@ make generate-bundle
 
 This produces a `bundle/` directory containing `manifests/` and `metadata/` subdirectories.
 
+Before copying the bundle, open `bundle/manifests/orc.clusterserviceversion.yaml`
+(the CSV). Check that `metadata.annotations.containerImage` matches the exact
+`image` of the `manager` container under `spec.install.spec.deployments`,
+including its `@sha256:…` digest. If they differ, copy that full image reference
+into the annotation. Release tags that predate the generator fix leave the
+annotation untagged, which causes OperatorHub CI to try pulling `:latest`.
+
 In your community-operators fork, create the new version directory, see [Github Pages](https://k8s-operatorhub.github.io/community-operators/#submitting-your-pr). 
 
 **Note:** community-operators uses bare semver without the `v` prefix.
