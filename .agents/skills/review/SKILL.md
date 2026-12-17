@@ -118,6 +118,8 @@ Verify the file follows the structure in AGENTS.md § "Type Aliases", "Interface
 
 - [ ] Returns `false` (second return value) when `spec.resource` is nil (no spec to match against).
 - [ ] Builds client-side filters matching the **full** resource spec for accurate adoption.
+- [ ] Preserves names and other match values unless the API contract requires normalization.
+- [ ] Keeps dependency lookups read-only. If an adopted resource needs deletion guards, check that `GetResourceReconcilers` returns a dedicated `reconcileDependencyGuards` method.
 
 ### ListOSResourcesForImport
 
@@ -202,7 +204,7 @@ Verify condition semantics match AGENTS.md § "Two Critical Conditions":
 
 ### Finalizers
 
-- [ ] Finalizers on dependency objects are added only immediately before the OpenStack create/update call that references them (not during initialization).
+- [ ] Add dependency finalizers immediately before the OpenStack create/update call that references them, not during initialization. For adopted resources, follow the [post-adoption guard pattern](../../../AGENTS.md#deletion-guards-after-adoption).
 - [ ] Deletion guard finalizers are managed by `DeletionGuardDependency` -- the controller doesn't manually add/remove them.
 - [ ] The controller's own finalizer is managed by the generic reconciler framework.
 
@@ -230,6 +232,7 @@ See AGENTS.md for conventions (import ordering, logging levels, pointer handling
 
 When the PR introduces an entirely new controller, verify:
 
+- [ ] The implementation follows a reference controller with a similar lifecycle and dependencies. Flag unrelated scaffold rewrites or changes to shared conventions.
 - [ ] README.md "Supported OpenStack resources" table is updated with the new resource.
 - [ ] Sample manifest (`config/samples/`) demonstrates all available resource fields, not just the required ones.
 
@@ -238,6 +241,7 @@ When the PR introduces an entirely new controller, verify:
 Verify the PR follows the contribution guidelines (see AGENTS.md § "Contributing New Controllers"):
 
 - [ ] At least 3 commits: (1) scaffolding, (2) generated code, (3) implementation.
+- [ ] Inspect commit author metadata (not the committer or trailers). A human contributor must be the author of each commit; AI co-authorship is optional. See [AI-Assisted Contributions](../../../CONTRIBUTING.md#ai-assisted-contributions).
 - [ ] Scaffolding commit is the raw output of `go run ./cmd/scaffold-controller` with no manual edits, and the commit message includes the exact command with all flags.
 - [ ] Generated code commit contains registration, `make generate`, scope wiring, manager registration, and `make generate-bundle` — no hand-written logic.
 - [ ] No fixup, squash, or merge commits in the branch — clean linear history.

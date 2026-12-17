@@ -174,6 +174,16 @@ reconcileStatus = reconcileStatus.WithReconcileStatus(rs)
 > is a read-only check for existing OpenStack resources and must not add finalizers to
 > dependency objects.
 
+### Deletion Guards After Adoption
+
+Keep `ListOSResourcesForAdoption` read-only. Add deletion guards in
+`CreateResource` before the OpenStack create call. When an adopted resource
+needs the same guards, have `GetResourceReconcilers` return a dedicated
+`reconcileDependencyGuards` method that attaches them during managed
+reconciliation. This applies even if the resource has no mutable fields.
+Follow [Network](internal/controllers/network/actuator.go#L232) or
+[Subnet](internal/controllers/subnet/actuator.go#L463).
+
 ### Credentials Dependency (generated)
 
 Every controller has a `credentialsDependency` auto-generated in `zz_generated.controller.go`. It is a `DeletionGuardDependency` on `corev1.Secret` that ensures the cloud credentials secret exists and carries the controller's finalizer. It is checked in `newActuator()` before creating an OpenStack client:
@@ -386,11 +396,11 @@ make fmt           # Format code
 
 ## Reconciler Naming Conventions
 
-`GetResourceReconcilers` returns a list of reconciler functions. There are two types:
+`GetResourceReconcilers` returns a list of reconciler functions:
 
 1. **`updateResource`**: Handles general mutable field updates via the resource's Update API. Uses `handleXXXUpdate()` helpers to build an `UpdateOpts` struct, then makes a single API call. Examples: securitygroup, volumetype, trunk, router.
 
-2. **Single-concern reconcilers**: Handle a specific aspect of the resource using a separate API (not the resource's Update API). Named with a descriptive verb+noun (e.g., `reconcileExtraSpecs`, `reconcileSubports`, `reconcilePassword`, `updateRules`). May make multiple API calls within a single reconciler.
+2. **Single-concern reconcilers**: Handle a specific aspect of the resource without using the resource's Update API. Use a descriptive verb+noun (e.g., `reconcileExtraSpecs`, `reconcileSubports`, `reconcilePassword`, `reconcileDependencyGuards`, `updateRules`). May make multiple API calls within a single reconciler.
 
 ```go
 // updateResource pattern - general mutable fields via Update API
@@ -428,6 +438,14 @@ func (actuator myActuator) GetResourceReconcilers(ctx context.Context, orcObject
 
 See `website/docs/development/contributing.md` for the full guidelines. Key
 rules for agents:
+
+- Pick an existing controller with a similar lifecycle and dependencies. Follow
+  its structure and behavior unless the new resource requires a difference.
+- Keep the implementation diff focused on the new resource. Do not rename,
+  reorder, or rewrite scaffolded code unless the resource requires it. Change
+  shared scaffolding or controller conventions in a separate PR.
+- Follow [AI-Assisted Contributions](CONTRIBUTING.md#ai-assisted-contributions).
+  The human contributor must be the commit author. AI co-authorship is optional.
 
 Always structure new controller branches as three separate commits:
 
