@@ -36,7 +36,7 @@ Verify types follow the structure described in AGENTS.md § "API Types Structure
 
 ### Validation Markers
 
-- [ ] String fields use `+kubebuilder:validation:MinLength` / `MaxLength` constraints.
+- [ ] Verify that the generated CRD schema under `config/crd/bases/` satisfies the [validation bounds policy](../../../AGENTS.md#validation-bounds).
 - [ ] Numeric fields use `+kubebuilder:validation:Minimum` / `Maximum` where appropriate. Verify both bounds when the OpenStack API defines a known range (e.g., IP prefix lengths max 128, VLAN IDs max 4094, port numbers max 65535).
 - [ ] Enum types use `+kubebuilder:validation:Enum` listing all valid values.
 - [ ] When fields have a natural ordering relationship (min/max, lower/upper, start/end), `XValidation` rules enforce the constraint (e.g., `rule="self.minPrefixLength <= self.maxPrefixLength"`). This includes intermediate fields that must fall within a range (e.g., `min <= default <= max`).
@@ -55,7 +55,7 @@ Verify types follow the structure described in AGENTS.md § "API Types Structure
 - [ ] `+required` fields use value types (e.g., `RAM int32`) but still have `json:"...,omitempty"`.
 - [ ] `+optional` fields use pointer types (e.g., `*OpenStackName`, `*bool`) to distinguish "not set" from zero.
 - [ ] In `ResourceStatus`, fields are `+optional` with pointers or plain strings with `omitempty`.
-- [ ] Status string fields use `string` with `+kubebuilder:validation:MaxLength=1024`, not the strongly-typed wrapper.
+- [ ] Status string fields use `string`, not a strongly typed wrapper from the spec.
 
 ### Shared Types
 
@@ -324,7 +324,7 @@ Notable good practices observed in the code (keep brief, 2-3 items max).
 - New controller PR doesn't follow the 3-commit structure (scaffolding / generated / implementation)
 
 **Warning** -- any of:
-- Missing validation markers on API types
+- Missing required validation in the generated CRD schema
 - Dependency resolved too early (unnecessary coupling)
 - Missing error wrapping (`progress.WrapError`)
 - Incomplete status mapping (fields not reflected in status)
