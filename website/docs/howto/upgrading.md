@@ -1,28 +1,13 @@
 # Upgrading
 
-When upgrading across any major version, CRDs **must** be upgraded before the
-controller.
-
-Using kubectl, the `install.yaml` manifest includes both CRDs and the
-controller:
-
-```bash
-export NEW_VERSION=<target_version>
-kubectl apply --server-side -f \
-    https://github.com/k-orc/openstack-resource-controller/releases/download/${NEW_VERSION}/install.yaml
-```
-
-Using Helm, upgrade the CRDs chart first, then the controller:
-
-```bash
-helm upgrade orc-crds oci://quay.io/orc/helm/orc-crds
-helm upgrade orc oci://quay.io/orc/helm/orc
-```
+This page covers changes that need attention when upgrading between ORC
+versions. For the steps to update the controller and CRDs, see the
+[upgrade instructions for your installation method](../installation.md#upgrading).
 
 ## From v2 to v3
 
-This section covers the backward-incompatible changes in ORC v3 and how to
-migrate from v2. For the full list of changes, see the
+Review these backward-incompatible changes before upgrading from ORC v2 to
+v3. For the full list of changes, see the
 [changelog](../changelog.md#v30-pre1-october-14-2026).
 
 ### Go module path
