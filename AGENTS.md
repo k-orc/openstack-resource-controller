@@ -292,6 +292,23 @@ In `ApplyResourceStatus`, fields always populated by OpenStack (e.g., `ProjectID
 
 ## API Types Structure
 
+### Validation Bounds
+
+For new or changed API fields in resource specs, import filters, and status, including nested fields:
+
+- Require `+kubebuilder:validation:MaxLength` for strings. A shared type's marker satisfies this requirement if it supplies `maxLength` in the generated CRD schema. Use `MinLength` where empty strings are invalid.
+- Require `+kubebuilder:validation:MaxItems` for lists. For lists of strings, also bound each item with a validated string type or `+kubebuilder:validation:items:MaxLength`. The list size and item length are separate bounds.
+- Use documented OpenStack limits where available. Choose status bounds that accommodate valid OpenStack responses, including for imported resources.
+
+If the controller falls back to `metadata.name` and OpenStack's name limit is
+shorter than Kubernetes allows, set `ResourceNameMaxLength` in the resource's
+entry in [`cmd/resource-generator/main.go`](cmd/resource-generator/main.go).
+The generated CRD uses a CEL rule to enforce the limit on `metadata.name` only
+when `spec.resource` is present and `spec.resource.name` is unset. The explicit
+`spec.resource.name` still needs its own bound. See `Project` for an example.
+
+For existing spec fields, including import filters, follow the [API compatibility policy](website/docs/development/coding-standards.md#api-compatibility). Do not add or tighten a bound if it would reject previously valid values.
+
 ### ResourceSpec (creation parameters)
 
 ```go
@@ -305,7 +322,9 @@ type ServerResourceSpec struct {
     // +orc:immutableOnCreate
     FlavorRef KubernetesNameRef `json:"flavorRef,omitempty"`
 
-    // tags is mutable (no immutability validation)
+    // tags is mutable (no immutability validation). ServerTag bounds each item.
+    // +kubebuilder:validation:MaxItems:=50
+    // +listType=set
     // +optional
     Tags []ServerTag `json:"tags,omitempty"`
 }
@@ -333,6 +352,7 @@ When the framework provides `status.id`, do not repeat that identifier in `statu
 
 ```go
 type FlavorResourceStatus struct {
+    // +kubebuilder:validation:MaxLength=1024
     Name string `json:"name,omitempty"`
     RAM  *int32 `json:"ram,omitempty"`
 }

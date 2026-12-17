@@ -135,7 +135,8 @@ Design APIs that prevent invalid states through types and validation.
 
 **Note**: Always check how fields are defined in the related OpenStack project to determine correct validation constraints.
 
+Follow the [validation bounds policy](../../../AGENTS.md#validation-bounds) for string and list bounds.
+
 **Add validation markers** to catch errors early:
-- `+kubebuilder:validation:MinLength`, `MaxLength`
 - `+kubebuilder:validation:Pattern` for format constraints
 - `+kubebuilder:validation:XValidation` for cross-field rules
