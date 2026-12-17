@@ -300,6 +300,13 @@ For new or changed API fields in resource specs, import filters, and status, inc
 - Require `+kubebuilder:validation:MaxItems` for lists. For lists of strings, also bound each item with a validated string type or `+kubebuilder:validation:items:MaxLength`. The list size and item length are separate bounds.
 - Use documented OpenStack limits where available. Choose status bounds that accommodate valid OpenStack responses, including for imported resources.
 
+If the controller falls back to `metadata.name` and OpenStack's name limit is
+shorter than Kubernetes allows, set `ResourceNameMaxLength` in the resource's
+entry in [`cmd/resource-generator/main.go`](cmd/resource-generator/main.go).
+The generated CRD uses a CEL rule to enforce the limit on `metadata.name` only
+when `spec.resource` is present and `spec.resource.name` is unset. The explicit
+`spec.resource.name` still needs its own bound. See `Project` for an example.
+
 For existing spec fields, including import filters, follow the [API compatibility policy](website/docs/development/coding-standards.md#api-compatibility). Do not add or tighten a bound if it would reject previously valid values.
 
 ### ResourceSpec (creation parameters)
