@@ -62,6 +62,7 @@ theme:
     - navigation.tabs
     - navigation.tabs.sticky
     - content.code.copy
+    - content.tabs.link
     - search.highlight
     - search.suggest
     - toc.integrate
@@ -100,6 +101,8 @@ markdown_extensions:
   - attr_list
   - pymdownx.details
   - pymdownx.keys
+  - pymdownx.tabbed:
+      alternate_style: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid

@@ -1,29 +1,26 @@
 # Upgrading
 
-When upgrading across any major version, CRDs **must** be upgraded before the
-controller.
-
-Using kubectl, the `install.yaml` manifest includes both CRDs and the
-controller:
-
-```bash
-export NEW_VERSION=<target_version>
-kubectl apply --server-side -f \
-    https://github.com/k-orc/openstack-resource-controller/releases/download/${NEW_VERSION}/install.yaml
-```
-
-Using Helm, upgrade the CRDs chart first, then the controller:
-
-```bash
-helm upgrade orc-crds oci://quay.io/orc/helm/orc-crds
-helm upgrade orc oci://quay.io/orc/helm/orc
-```
+This page covers changes that need attention when upgrading between ORC
+versions. For the steps to update the controller and CRDs, see the
+[upgrade instructions for your installation method](../installation.md#upgrading).
 
 ## From v2 to v3
 
-This section covers the backward-incompatible changes in ORC v3 and how to
-migrate from v2. For the full list of changes, see the
+Review these backward-incompatible changes before upgrading from ORC v2 to
+v3. For the full list of changes, see the
 [changelog](../changelog.md#v30-pre1-october-14-2026).
+
+### Flavor extra specs and Router static routes
+
+Starting in `v3.0.0-pre1`, ORC reconciles `spec.resource.extraSpecs` on managed
+Flavors and `spec.resource.routes` on managed Routers. The new controller can
+remove live OpenStack entries that are not listed in the spec. An omitted or
+empty list means no entries, even if the existing manifest is still valid.
+
+Before upgrading, check the live extra specs and routes in OpenStack. If you
+need to preserve any values, stage them in the ORC specs before the new
+controller starts. If you do not have a tested way to stage those changes
+with your installation method, defer the upgrade.
 
 ### Go module path
 
