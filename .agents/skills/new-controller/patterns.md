@@ -44,12 +44,13 @@ if orcerrors.IsConflict(err) {
 
 Ensure consistent, comparable state to enable reliable drift detection.
 
-**Principle**: Data should be normalized before storage and comparison so equivalent states produce identical representations.
+Use deterministic representations without changing the meaning of values.
+Preserve names and other match values as supplied unless the API contract
+requires normalization.
 
 **Examples:**
-- Sort lists before creation and comparison (tags, security group rules, allowed address pairs)
-- Normalize strings (trim whitespace, consistent casing where appropriate)
-- Use canonical forms for complex types
+- Sort unordered lists before creation and comparison (tags, security group rules, allowed address pairs)
+- Use canonical forms for complex types when they preserve equivalence
 
 ```go
 // Example: Sort tags for consistent comparison

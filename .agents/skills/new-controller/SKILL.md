@@ -31,9 +31,9 @@ go doc <gophercloud-module>.<Type>
 go doc <gophercloud-module>.CreateOpts
 ```
 
-2. **Look at a similar existing controller** for patterns (if user provided one):
-   - Check their `*_types.go` for API structure
-   - Check their `actuator.go` for implementation patterns
+2. **Pick a reference controller** with a similar lifecycle and dependencies, even if the user did not suggest one:
+   - Read its `*_types.go` and `actuator.go` and follow its structure and behavior unless the new resource requires a difference.
+   - Follow the [controller contribution rules](../../../AGENTS.md#contributing-new-controllers) to keep the implementation diff focused.
 
 3. **Note the exact field names** from gophercloud - use these when defining API types:
    - If gophercloud has `VipSubnetID`, name the ORC field `VipSubnetRef` (not just `SubnetRef`)
@@ -99,10 +99,11 @@ After scaffolding completes, run code generation:
 make generate
 ```
 
-Commit the scaffolding with the command used:
+Stage only the scaffolded files by path and commit with the command used.
+Follow [AI-Assisted Contributions](../../../CONTRIBUTING.md#ai-assisted-contributions):
+the human contributor must be the commit author. AI co-authorship is optional.
 
 ```bash
-git add .
 git commit -m "$(cat <<'EOF'
 Scaffolding for the VolumeBackup controller
 
@@ -201,9 +202,9 @@ Implement:
 - `DeleteResource()` - Call delete API
 - `ListOSResourcesForImport()` - Apply filter to list results
 - `ListOSResourcesForAdoption()` - Match by spec fields
-- `GetResourceReconcilers()` - (if resource supports updates)
+- `GetResourceReconcilers()` - Register any post-adoption or post-creation reconcilers the resource needs.
 
-**ReconcileResourceActuator is optional**: The generic reconciler detects it via type assertion at runtime — there is no factory method to implement. To opt in, add the `reconcileResourceActuator` type alias and interface assertion in `actuator.go`, then implement `GetResourceReconcilers` on the actuator struct:
+**ReconcileResourceActuator is optional**: The generic reconciler detects it via type assertion at runtime. There is no factory method to implement. To opt in, add the `reconcileResourceActuator` type alias and interface assertion in `actuator.go`, then implement `GetResourceReconcilers` on the actuator struct:
 
 ```go
 type (
@@ -220,7 +221,10 @@ func (actuator myActuator) GetResourceReconcilers(ctx context.Context, orcObject
 }
 ```
 
-If the resource is fully immutable (no mutable fields, no tags, no sub-resources), skip this entirely — the generic reconciler will not call it.
+Skip this interface only if the resource needs no post-adoption or
+post-creation reconcilers. Even a fully immutable resource may need a dedicated
+`reconcileDependencyGuards` method registered in `GetResourceReconcilers`.
+Follow the [deletion guard pattern](../../../AGENTS.md#deletion-guards-after-adoption).
 
 ### Implementation Patterns
 
@@ -243,7 +247,7 @@ Complete the E2E test stubs in `internal/controllers/<kind>/tests/` and run test
 ## Checklist
 
 - [ ] Gophercloud struct researched (field names noted)
-- [ ] Similar controller reviewed (if applicable)
+- [ ] Reference controller selected and its structure and behavior followed where applicable
 - [ ] Scaffolding complete
 - [ ] First `make generate` run
 - [ ] Scaffolding committed
