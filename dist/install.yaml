@@ -179,9 +179,6 @@ spec:
                     - 6
                     format: int32
                     type: integer
-                    x-kubernetes-validations:
-                    - message: ipVersion is immutable
-                      rule: self == oldSelf
                   name:
                     description: |-
                       name will be the name of the created resource. If not specified, the
@@ -196,22 +193,28 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: projectRef is immutable
-                      rule: self == oldSelf
                   shared:
                     description: |-
                       shared indicates whether this resource is shared across all
-                      projects or not. By default, only admin users can change set
-                      this value. We can't unshared a shared address scope; Neutron
-                      enforces this.
+                      projects or not. By default, only admin users can set this value.
+                      Once true, it cannot be set to false or removed.
                     type: boolean
-                    x-kubernetes-validations:
-                    - message: shared address scope can't be unshared
-                      rule: '!(oldSelf && !self)'
                 required:
                 - ipVersion
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .ipVersion
+                  message: ipVersion is immutable
+                  rule: has(self.ipVersion) == has(oldSelf.ipVersion) && (!has(self.ipVersion)
+                    || self.ipVersion == oldSelf.ipVersion)
+                - fieldPath: .projectRef
+                  message: projectRef is immutable
+                  rule: has(self.projectRef) == has(oldSelf.projectRef) && (!has(self.projectRef)
+                    || self.projectRef == oldSelf.projectRef)
+                - fieldPath: .shared
+                  message: shared address scope can't be unshared
+                  rule: '!has(oldSelf.shared) || !oldSelf.shared || (has(self.shared)
+                    && self.shared)'
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -1014,8 +1017,6 @@ spec:
                     minLength: 1
                     type: string
                     x-kubernetes-validations:
-                    - message: name is immutable
-                      rule: self == oldSelf
                     - message: must end with a period
                       rule: self.endsWith('.')
                   ttl:
@@ -1034,9 +1035,6 @@ spec:
                     - PRIMARY
                     - SECONDARY
                     type: string
-                    x-kubernetes-validations:
-                    - message: type is immutable
-                      rule: self == oldSelf
                 required:
                 - name
                 type: object
@@ -1052,6 +1050,14 @@ spec:
                   rule: 'self.type == ''SECONDARY'' ? !has(self.email) : true'
                 - message: ttl must not be set for SECONDARY zones
                   rule: 'self.type == ''SECONDARY'' ? !has(self.ttl) : true'
+                - fieldPath: .name
+                  message: name is immutable
+                  rule: has(self.name) == has(oldSelf.name) && (!has(self.name) ||
+                    self.name == oldSelf.name)
+                - fieldPath: .type
+                  message: type is immutable
+                  rule: has(self.type) == has(oldSelf.type) && (!has(self.type) ||
+                    self.type == oldSelf.type)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -1204,6 +1210,11 @@ spec:
                     description: serial is the zone's current SOA serial number.
                     format: int64
                     type: integer
+                  status:
+                    description: status is the status of the zone in Designate, e.g.
+                      ACTIVE, PENDING or ERROR.
+                    maxLength: 1024
+                    type: string
                   transferredAt:
                     description: |-
                       transferredAt is the last time this SECONDARY zone's records were refreshed from its
@@ -1538,6 +1549,11 @@ spec:
         required:
         - spec
         type: object
+        x-kubernetes-validations:
+        - message: metadata.name must be at most 64 characters when spec.resource.name
+            is not set
+          rule: '!has(self.spec.resource) || has(self.spec.resource.name) || size(self.metadata.name)
+            <= 64'
     served: true
     storage: true
     subresources:
@@ -1712,9 +1728,6 @@ spec:
                     maxLength: 255
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: description is immutable
-                      rule: self == oldSelf
                   enabled:
                     description: enabled indicates whether the endpoint is enabled
                       or not.
@@ -1732,18 +1745,12 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: regionRef is immutable
-                      rule: self == oldSelf
                   serviceRef:
                     description: serviceRef is a reference to the ORC Service which
                       this resource is associated with.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: serviceRef is immutable
-                      rule: self == oldSelf
                   url:
                     description: url is the endpoint URL.
                     maxLength: 1024
@@ -1753,6 +1760,19 @@ spec:
                 - serviceRef
                 - url
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .description
+                  message: description is immutable
+                  rule: has(self.description) == has(oldSelf.description) && (!has(self.description)
+                    || self.description == oldSelf.description)
+                - fieldPath: .regionRef
+                  message: regionRef is immutable
+                  rule: has(self.regionRef) == has(oldSelf.regionRef) && (!has(self.regionRef)
+                    || self.regionRef == oldSelf.regionRef)
+                - fieldPath: .serviceRef
+                  message: serviceRef is immutable
+                  rule: has(self.serviceRef) == has(oldSelf.serviceRef) && (!has(self.serviceRef)
+                    || self.serviceRef == oldSelf.serviceRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -2079,9 +2099,6 @@ spec:
                     maxLength: 65535
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: description is immutable
-                      rule: self == oldSelf
                   disk:
                     description: |-
                       disk is the size of the root disk that will be created in GiB. If 0
@@ -2095,9 +2112,6 @@ spec:
                     format: int32
                     minimum: 0
                     type: integer
-                    x-kubernetes-validations:
-                    - message: disk is immutable
-                      rule: self == oldSelf
                   ephemeral:
                     description: |-
                       ephemeral is the size of the ephemeral disk that will be created, in GiB.
@@ -2107,9 +2121,6 @@ spec:
                     format: int32
                     minimum: 0
                     type: integer
-                    x-kubernetes-validations:
-                    - message: ephemeral is immutable
-                      rule: self == oldSelf
                   extraSpecs:
                     description: extraSpecs is a list of key-value pairs that define
                       extra specifications for the flavor.
@@ -2141,16 +2152,10 @@ spec:
                     minLength: 1
                     pattern: ^[a-zA-Z0-9._-]([a-zA-Z0-9. _-]*[a-zA-Z0-9._-])?$
                     type: string
-                    x-kubernetes-validations:
-                    - message: id is immutable
-                      rule: self == oldSelf
                   isPublic:
                     description: isPublic flags a flavor as being available to all
                       projects or not.
                     type: boolean
-                    x-kubernetes-validations:
-                    - message: isPublic is immutable
-                      rule: self == oldSelf
                   name:
                     description: |-
                       name will be the name of the created resource. If not specified, the
@@ -2159,17 +2164,11 @@ spec:
                     minLength: 1
                     pattern: ^[^,]+$
                     type: string
-                    x-kubernetes-validations:
-                    - message: name is immutable
-                      rule: self == oldSelf
                   ram:
                     description: ram is the memory of the flavor, measured in MB.
                     format: int32
                     minimum: 1
                     type: integer
-                    x-kubernetes-validations:
-                    - message: ram is immutable
-                      rule: self == oldSelf
                   swap:
                     description: |-
                       swap is the size of a dedicated swap disk that will be allocated, in
@@ -2177,22 +2176,53 @@ spec:
                     format: int32
                     minimum: 0
                     type: integer
-                    x-kubernetes-validations:
-                    - message: swap is immutable
-                      rule: self == oldSelf
                   vcpus:
                     description: vcpus is the number of vcpus for the flavor.
                     format: int32
                     minimum: 1
                     type: integer
-                    x-kubernetes-validations:
-                    - message: vcpus is immutable
-                      rule: self == oldSelf
                 required:
                 - disk
                 - ram
                 - vcpus
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .description
+                  message: description is immutable
+                  rule: has(self.description) == has(oldSelf.description) && (!has(self.description)
+                    || self.description == oldSelf.description)
+                - fieldPath: .disk
+                  message: disk is immutable
+                  rule: has(self.disk) == has(oldSelf.disk) && (!has(self.disk) ||
+                    self.disk == oldSelf.disk)
+                - fieldPath: .ephemeral
+                  message: ephemeral is immutable
+                  rule: has(self.ephemeral) == has(oldSelf.ephemeral) && (!has(self.ephemeral)
+                    || self.ephemeral == oldSelf.ephemeral)
+                - fieldPath: .id
+                  message: id is immutable
+                  rule: has(self.id) == has(oldSelf.id) && (!has(self.id) || self.id
+                    == oldSelf.id)
+                - fieldPath: .isPublic
+                  message: isPublic is immutable
+                  rule: has(self.isPublic) == has(oldSelf.isPublic) && (!has(self.isPublic)
+                    || self.isPublic == oldSelf.isPublic)
+                - fieldPath: .name
+                  message: name is immutable
+                  rule: has(self.name) == has(oldSelf.name) && (!has(self.name) ||
+                    self.name == oldSelf.name)
+                - fieldPath: .ram
+                  message: ram is immutable
+                  rule: has(self.ram) == has(oldSelf.ram) && (!has(self.ram) || self.ram
+                    == oldSelf.ram)
+                - fieldPath: .swap
+                  message: swap is immutable
+                  rule: has(self.swap) == has(oldSelf.swap) && (!has(self.swap) ||
+                    self.swap == oldSelf.swap)
+                - fieldPath: .vcpus
+                  message: vcpus is immutable
+                  rule: has(self.vcpus) == has(oldSelf.vcpus) && (!has(self.vcpus)
+                    || self.vcpus == oldSelf.vcpus)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -2622,9 +2652,6 @@ spec:
                     maxLength: 45
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: fixedIP is immutable
-                      rule: self == oldSelf
                   floatingIP:
                     description: |-
                       floatingIP is the IP that will be assigned to the floatingip. If not set, it will
@@ -2632,36 +2659,24 @@ spec:
                     maxLength: 45
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: floatingIP is immutable
-                      rule: self == oldSelf
                   floatingNetworkRef:
                     description: floatingNetworkRef references the network to which
                       the floatingip is associated.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: floatingNetworkRef is immutable
-                      rule: self == oldSelf
                   floatingSubnetRef:
                     description: floatingSubnetRef references the subnet to which
                       the floatingip is associated.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: floatingSubnetRef is immutable
-                      rule: self == oldSelf
                   portRef:
                     description: portRef is a reference to the ORC Port which this
                       resource is associated with.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: portRef is immutable
-                      rule: self == oldSelf
                   projectRef:
                     description: |-
                       projectRef is a reference to the ORC Project this resource is associated with.
@@ -2669,9 +2684,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: projectRef is immutable
-                      rule: self == oldSelf
                   tags:
                     description: tags is a list of tags which will be applied to the
                       floatingip.
@@ -2690,6 +2702,32 @@ spec:
                 - message: Exactly one of 'floatingNetworkRef' or 'floatingSubnetRef'
                     must be set
                   rule: has(self.floatingNetworkRef) != has(self.floatingSubnetRef)
+                - fieldPath: .fixedIP
+                  message: fixedIP is immutable
+                  rule: has(self.fixedIP) == has(oldSelf.fixedIP) && (!has(self.fixedIP)
+                    || self.fixedIP == oldSelf.fixedIP)
+                - fieldPath: .floatingIP
+                  message: floatingIP is immutable
+                  rule: has(self.floatingIP) == has(oldSelf.floatingIP) && (!has(self.floatingIP)
+                    || self.floatingIP == oldSelf.floatingIP)
+                - fieldPath: .floatingNetworkRef
+                  message: floatingNetworkRef is immutable
+                  rule: has(self.floatingNetworkRef) == has(oldSelf.floatingNetworkRef)
+                    && (!has(self.floatingNetworkRef) || self.floatingNetworkRef ==
+                    oldSelf.floatingNetworkRef)
+                - fieldPath: .floatingSubnetRef
+                  message: floatingSubnetRef is immutable
+                  rule: has(self.floatingSubnetRef) == has(oldSelf.floatingSubnetRef)
+                    && (!has(self.floatingSubnetRef) || self.floatingSubnetRef ==
+                    oldSelf.floatingSubnetRef)
+                - fieldPath: .portRef
+                  message: portRef is immutable
+                  rule: has(self.portRef) == has(oldSelf.portRef) && (!has(self.portRef)
+                    || self.portRef == oldSelf.portRef)
+                - fieldPath: .projectRef
+                  message: projectRef is immutable
+                  rule: has(self.projectRef) == has(oldSelf.projectRef) && (!has(self.projectRef)
+                    || self.projectRef == oldSelf.projectRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -2991,8 +3029,9 @@ spec:
                       id contains the unique identifier of an existing OpenStack resource. Note
                       that when specifying an import by ID, the resource MUST already exist.
                       The ORC object will enter an error state if the resource does not exist.
-                    format: uuid
-                    maxLength: 36
+                    maxLength: 64
+                    minLength: 32
+                    pattern: ^([0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12}|[0-9a-fA-F]{64})$
                     type: string
                 type: object
               managedOptions:
@@ -3045,9 +3084,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: domainRef is immutable
-                      rule: self == oldSelf
                   name:
                     description: |-
                       name will be the name of the created resource. If not specified, the
@@ -3056,6 +3092,11 @@ spec:
                     minLength: 1
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .domainRef
+                  message: domainRef is immutable
+                  rule: has(self.domainRef) == has(oldSelf.domainRef) && (!has(self.domainRef)
+                    || self.domainRef == oldSelf.domainRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -3189,6 +3230,349 @@ spec:
                     description: name is a Human-readable name for the resource. Might
                       not be unique.
                     maxLength: 1024
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+        x-kubernetes-validations:
+        - message: metadata.name must be at most 64 characters when spec.resource.name
+            is not set
+          rule: '!has(self.spec.resource) || has(self.spec.resource.name) || size(self.metadata.name)
+            <= 64'
+    served: true
+    storage: true
+    subresources:
+      status: {}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: hostaggregates.openstack.k-orc.cloud
+spec:
+  group: openstack.k-orc.cloud
+  names:
+    categories:
+    - openstack
+    kind: HostAggregate
+    listKind: HostAggregateList
+    plural: hostaggregates
+    singular: hostaggregate
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - description: Resource ID
+      jsonPath: .status.id
+      name: ID
+      type: string
+    - description: Availability status of resource
+      jsonPath: .status.conditions[?(@.type=='Available')].status
+      name: Available
+      type: string
+    - description: Message describing current progress status
+      jsonPath: .status.conditions[?(@.type=='Progressing')].message
+      name: Message
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: HostAggregate is the Schema for an ORC resource.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: spec specifies the desired state of the resource.
+            properties:
+              cloudCredentialsRef:
+                description: cloudCredentialsRef points to a secret containing OpenStack
+                  credentials
+                properties:
+                  cloudName:
+                    description: cloudName specifies the name of the entry in the
+                      clouds.yaml file to use.
+                    maxLength: 256
+                    minLength: 1
+                    type: string
+                  secretName:
+                    description: |-
+                      secretName is the name of a secret in the same namespace as the resource being provisioned.
+                      The secret must contain a key named `clouds.yaml` which contains an OpenStack clouds.yaml file.
+                      The secret may optionally contain a key named `cacert` containing a PEM-encoded CA certificate.
+                    maxLength: 253
+                    minLength: 1
+                    type: string
+                required:
+                - cloudName
+                - secretName
+                type: object
+              import:
+                description: |-
+                  import refers to an existing OpenStack resource which will be imported instead of
+                  creating a new one.
+                maxProperties: 1
+                minProperties: 1
+                properties:
+                  filter:
+                    description: |-
+                      filter contains a resource query which is expected to return a single
+                      result. The controller will continue to retry if filter returns no
+                      results. If filter returns multiple results the controller will set an
+                      error state and will not continue to retry.
+                    minProperties: 1
+                    properties:
+                      availabilityZone:
+                        description: availabilityZone is the availability zone of
+                          the host aggregate.
+                        maxLength: 255
+                        minLength: 1
+                        type: string
+                      name:
+                        description: name of the existing resource
+                        maxLength: 255
+                        minLength: 1
+                        pattern: ^[^,]+$
+                        type: string
+                    type: object
+                  id:
+                    description: |-
+                      id contains the unique identifier of an existing OpenStack resource. Note
+                      that when specifying an import by ID, the resource MUST already exist.
+                      The ORC object will enter an error state if the resource does not exist.
+                    maxLength: 10
+                    type: string
+                    x-kubernetes-validations:
+                    - rule: self.matches('^[1-9][0-9]{0,9}$') && int(self) <= 2147483647
+                type: object
+              managedOptions:
+                description: managedOptions specifies options which may be applied
+                  to managed objects.
+                properties:
+                  onDelete:
+                    default: delete
+                    description: |-
+                      onDelete specifies the behaviour of the controller when the ORC
+                      object is deleted. Options are `delete` - delete the OpenStack resource;
+                      `detach` - do not delete the OpenStack resource. If not specified, the
+                      default is `delete`.
+                    enum:
+                    - delete
+                    - detach
+                    type: string
+                type: object
+              managementPolicy:
+                default: managed
+                description: |-
+                  managementPolicy defines how ORC will treat the object. Valid values are
+                  `managed`: ORC will create, update, and delete the resource; `unmanaged`:
+                  ORC will import an existing resource, and will not apply updates to it or
+                  delete it.
+                enum:
+                - managed
+                - unmanaged
+                type: string
+                x-kubernetes-validations:
+                - message: managementPolicy is immutable
+                  rule: self == oldSelf
+              resource:
+                description: |-
+                  resource specifies the desired state of the resource.
+
+                  resource may not be specified if the management policy is `unmanaged`.
+
+                  resource must be specified if the management policy is `managed`.
+                properties:
+                  availabilityZone:
+                    description: |-
+                      availabilityZone is the availability zone of the host aggregate.
+                      The availability zone must not include ‘:’ in its name.
+                    maxLength: 255
+                    minLength: 1
+                    pattern: ^[^:]+$
+                    type: string
+                  name:
+                    description: |-
+                      name will be the name of the created resource. If not specified, the
+                      name of the ORC object will be used.
+                    maxLength: 255
+                    minLength: 1
+                    pattern: ^[^,]+$
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - fieldPath: .availabilityZone
+                  message: availabilityZone is immutable
+                  rule: has(self.availabilityZone) == has(oldSelf.availabilityZone)
+                    && (!has(self.availabilityZone) || self.availabilityZone == oldSelf.availabilityZone)
+              resyncPeriod:
+                description: |-
+                  resyncPeriod defines how frequently the controller will re-reconcile
+                  this resource even when no changes have been detected. This overrides
+                  the global default resync period. The value must be a valid Go duration
+                  string, e.g. "10m", "1h". Set to "0s" to disable periodic resync for
+                  this resource. Very low values may cause excessive OpenStack API load.
+                type: string
+            required:
+            - cloudCredentialsRef
+            type: object
+            x-kubernetes-validations:
+            - message: resource must be specified when policy is managed
+              rule: 'self.managementPolicy == ''managed'' ? has(self.resource) : true'
+            - message: import may not be specified when policy is managed
+              rule: 'self.managementPolicy == ''managed'' ? !has(self.__import__)
+                : true'
+            - message: resource may not be specified when policy is unmanaged
+              rule: 'self.managementPolicy == ''unmanaged'' ? !has(self.resource)
+                : true'
+            - message: import must be specified when policy is unmanaged
+              rule: 'self.managementPolicy == ''unmanaged'' ? has(self.__import__)
+                : true'
+            - message: managedOptions may only be provided when policy is managed
+              rule: 'has(self.managedOptions) ? self.managementPolicy == ''managed''
+                : true'
+          status:
+            description: status defines the observed state of the resource.
+            properties:
+              conditions:
+                description: |-
+                  conditions represents the observed status of the object.
+                  Known .status.conditions.type are: "Available", "Progressing"
+
+                  Available represents the availability of the OpenStack resource. If it is
+                  true then the resource is ready for use.
+
+                  Progressing indicates whether the controller is still attempting to
+                  reconcile the current state of the OpenStack resource to the desired
+                  state. Progressing will be False either because the desired state has
+                  been achieved, or because some terminal error prevents it from ever being
+                  achieved and the controller is no longer attempting to reconcile. If
+                  Progressing is True, an observer waiting on the resource should continue
+                  to wait.
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                maxItems: 32
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              id:
+                description: id is the unique identifier of the OpenStack resource.
+                maxLength: 1024
+                type: string
+              lastSyncTime:
+                description: |-
+                  lastSyncTime is the timestamp of the last successful reconciliation
+                  that fetched state from OpenStack. It is updated each time the
+                  controller successfully reads the resource state from the OpenStack
+                  API.
+                format: date-time
+                type: string
+              resource:
+                description: resource contains the observed state of the OpenStack
+                  resource.
+                properties:
+                  availabilityZone:
+                    description: availabilityZone is the availability zone of the
+                      host aggregate.
+                    maxLength: 255
+                    type: string
+                  createdAt:
+                    description: createdAt shows the date and time when the resource
+                      was created.
+                    format: date-time
+                    type: string
+                  deleted:
+                    description: deleted is a boolean indicating whether this aggregate
+                      is deleted or not.
+                    type: boolean
+                  deletedAt:
+                    description: deletedAt shows the date and time when the resource
+                      was deleted.
+                    format: date-time
+                    type: string
+                  name:
+                    description: name is a Human-readable name for the resource. Might
+                      not be unique.
+                    maxLength: 1024
+                    type: string
+                  updatedAt:
+                    description: updatedAt shows the date and time when the resource
+                      was updated.
+                    format: date-time
+                    type: string
+                  uuid:
+                    description: uuid is the UUID of the host aggregate.
+                    format: uuid
+                    maxLength: 36
                     type: string
                 type: object
             type: object
@@ -3460,9 +3844,6 @@ spec:
                     - diskFormat
                     - download
                     type: object
-                    x-kubernetes-validations:
-                    - message: content is immutable
-                      rule: self == oldSelf
                   name:
                     description: |-
                       name will be the name of the created Glance image. If not specified, the
@@ -3723,9 +4104,6 @@ spec:
                             type: string
                         type: object
                     type: object
-                    x-kubernetes-validations:
-                    - message: properties is immutable
-                      rule: self == oldSelf
                   protected:
                     description: |-
                       protected specifies that the image is protected from deletion.
@@ -3750,6 +4128,15 @@ spec:
                     - community
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .content
+                  message: content is immutable
+                  rule: has(self.content) == has(oldSelf.content) && (!has(self.content)
+                    || self.content == oldSelf.content)
+                - fieldPath: .properties
+                  message: properties is immutable
+                  rule: has(self.properties) == has(oldSelf.properties) && (!has(self.properties)
+                    || self.properties == oldSelf.properties)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -4269,6 +4656,628 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     controller-gen.kubebuilder.io/version: v0.20.1
+  name: leases.openstack.k-orc.cloud
+spec:
+  group: openstack.k-orc.cloud
+  names:
+    categories:
+    - openstack
+    kind: Lease
+    listKind: LeaseList
+    plural: leases
+    singular: lease
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - description: Resource ID
+      jsonPath: .status.id
+      name: ID
+      type: string
+    - description: Availability status of resource
+      jsonPath: .status.conditions[?(@.type=='Available')].status
+      name: Available
+      type: string
+    - description: Message describing current progress status
+      jsonPath: .status.conditions[?(@.type=='Progressing')].message
+      name: Message
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: Lease is the Schema for an ORC resource.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: spec specifies the desired state of the resource.
+            properties:
+              cloudCredentialsRef:
+                description: cloudCredentialsRef points to a secret containing OpenStack
+                  credentials
+                properties:
+                  cloudName:
+                    description: cloudName specifies the name of the entry in the
+                      clouds.yaml file to use.
+                    maxLength: 256
+                    minLength: 1
+                    type: string
+                  secretName:
+                    description: |-
+                      secretName is the name of a secret in the same namespace as the resource being provisioned.
+                      The secret must contain a key named `clouds.yaml` which contains an OpenStack clouds.yaml file.
+                      The secret may optionally contain a key named `cacert` containing a PEM-encoded CA certificate.
+                    maxLength: 253
+                    minLength: 1
+                    type: string
+                required:
+                - cloudName
+                - secretName
+                type: object
+              import:
+                description: |-
+                  import refers to an existing OpenStack resource which will be imported instead of
+                  creating a new one.
+                maxProperties: 1
+                minProperties: 1
+                properties:
+                  filter:
+                    description: |-
+                      filter contains a resource query which is expected to return a single
+                      result. The controller will continue to retry if filter returns no
+                      results. If filter returns multiple results the controller will set an
+                      error state and will not continue to retry.
+                    minProperties: 1
+                    properties:
+                      name:
+                        description: name of the existing resource
+                        maxLength: 80
+                        minLength: 1
+                        type: string
+                    type: object
+                  id:
+                    description: |-
+                      id contains the unique identifier of an existing OpenStack resource. Note
+                      that when specifying an import by ID, the resource MUST already exist.
+                      The ORC object will enter an error state if the resource does not exist.
+                    format: uuid
+                    maxLength: 36
+                    type: string
+                type: object
+              managedOptions:
+                description: managedOptions specifies options which may be applied
+                  to managed objects.
+                properties:
+                  onDelete:
+                    default: delete
+                    description: |-
+                      onDelete specifies the behaviour of the controller when the ORC
+                      object is deleted. Options are `delete` - delete the OpenStack resource;
+                      `detach` - do not delete the OpenStack resource. If not specified, the
+                      default is `delete`.
+                    enum:
+                    - delete
+                    - detach
+                    type: string
+                type: object
+              managementPolicy:
+                default: managed
+                description: |-
+                  managementPolicy defines how ORC will treat the object. Valid values are
+                  `managed`: ORC will create, update, and delete the resource; `unmanaged`:
+                  ORC will import an existing resource, and will not apply updates to it or
+                  delete it.
+                enum:
+                - managed
+                - unmanaged
+                type: string
+                x-kubernetes-validations:
+                - message: managementPolicy is immutable
+                  rule: self == oldSelf
+              resource:
+                description: |-
+                  resource specifies the desired state of the resource.
+
+                  resource may not be specified if the management policy is `unmanaged`.
+
+                  resource must be specified if the management policy is `managed`.
+                properties:
+                  endDate:
+                    description: |-
+                      endDate is the time at which the lease ends. Blazar truncates it to the
+                      minute.
+                    format: date-time
+                    type: string
+                  name:
+                    description: |-
+                      name will be the name of the created resource. If not specified, the
+                      name of the ORC object will be used, which must then be at most 80
+                      characters long.
+                    maxLength: 80
+                    minLength: 1
+                    type: string
+                  reservations:
+                    description: reservations are the resources reserved for the duration
+                      of the lease.
+                    items:
+                      description: |-
+                        LeaseReservation is a single reservation within a lease. Exactly one of
+                        host, instance or flavorInstance must be specified.
+                      properties:
+                        flavorInstance:
+                          description: flavorInstance reserves capacity for instances
+                            of an existing flavor.
+                          properties:
+                            amount:
+                              description: amount is the number of instances to reserve
+                                capacity for.
+                              format: int32
+                              minimum: 1
+                              type: integer
+                            flavorRef:
+                              description: |-
+                                flavorRef is a reference to the ORC Flavor to reserve instances of.
+                                Blazar derives the size and the resource properties of the
+                                reservation from the flavor when the lease is created.
+                              maxLength: 253
+                              minLength: 1
+                              type: string
+                          required:
+                          - amount
+                          - flavorRef
+                          type: object
+                        host:
+                          description: host reserves whole compute hosts.
+                          properties:
+                            hypervisorProperties:
+                              description: |-
+                                hypervisorProperties filters the candidate hosts on the properties Nova
+                                reports, e.g. `[">=", "$vcpus", "4"]`.
+                              maxLength: 1024
+                              minLength: 1
+                              type: string
+                            max:
+                              description: max is the largest number of hosts to reserve.
+                              format: int32
+                              minimum: 1
+                              type: integer
+                            min:
+                              description: min is the smallest number of hosts the
+                                lease can be satisfied with.
+                              format: int32
+                              minimum: 1
+                              type: integer
+                            resourceProperties:
+                              description: |-
+                                resourceProperties filters the candidate hosts on their extra
+                                capabilities, e.g. `["==", "$gpu", "a100"]`.
+                              maxLength: 1024
+                              minLength: 1
+                              type: string
+                          required:
+                          - max
+                          - min
+                          type: object
+                          x-kubernetes-validations:
+                          - message: max must be greater than or equal to min
+                            rule: self.max >= self.min
+                        instance:
+                          description: instance reserves capacity for instances of
+                            a given size.
+                          properties:
+                            affinity:
+                              description: |-
+                                affinity places the instances on the same host if true, or on distinct
+                                hosts if false. If not specified, placement is left to Nova.
+                              type: boolean
+                            amount:
+                              description: amount is the number of instances to reserve
+                                capacity for.
+                              format: int32
+                              minimum: 1
+                              type: integer
+                            diskGB:
+                              description: diskGB is the amount of disk per instance,
+                                in gigabytes.
+                              format: int32
+                              minimum: 0
+                              type: integer
+                            memoryMB:
+                              description: memoryMB is the amount of memory per instance,
+                                in megabytes.
+                              format: int32
+                              minimum: 1
+                              type: integer
+                            resourceProperties:
+                              description: |-
+                                resourceProperties filters the candidate hosts on their extra
+                                capabilities, e.g. `["==", "$gpu", "a100"]`.
+                              maxLength: 1024
+                              minLength: 1
+                              type: string
+                            vcpus:
+                              description: vcpus is the number of virtual CPUs per
+                                instance.
+                              format: int32
+                              minimum: 1
+                              type: integer
+                          required:
+                          - amount
+                          - diskGB
+                          - memoryMB
+                          - vcpus
+                          type: object
+                      type: object
+                      x-kubernetes-validations:
+                      - message: exactly one of host, instance or flavorInstance must
+                          be set
+                        rule: '[has(self.host), has(self.instance), has(self.flavorInstance)].filter(x,
+                          x).size() == 1'
+                    maxItems: 32
+                    minItems: 1
+                    type: array
+                    x-kubernetes-list-type: atomic
+                  startDate:
+                    description: |-
+                      startDate is the time at which the lease starts. If not specified, the
+                      lease starts as soon as it is created. Blazar truncates it to the
+                      minute.
+                    format: date-time
+                    type: string
+                required:
+                - endDate
+                - reservations
+                type: object
+                x-kubernetes-validations:
+                - message: LeaseResourceSpec is immutable
+                  rule: self == oldSelf
+                - message: endDate must be later than startDate
+                  rule: '!has(self.startDate) || timestamp(self.endDate) > timestamp(self.startDate)'
+              resyncPeriod:
+                description: |-
+                  resyncPeriod defines how frequently the controller will re-reconcile
+                  this resource even when no changes have been detected. This overrides
+                  the global default resync period. The value must be a valid Go duration
+                  string, e.g. "10m", "1h". Set to "0s" to disable periodic resync for
+                  this resource. Very low values may cause excessive OpenStack API load.
+                type: string
+            required:
+            - cloudCredentialsRef
+            type: object
+            x-kubernetes-validations:
+            - message: resource must be specified when policy is managed
+              rule: 'self.managementPolicy == ''managed'' ? has(self.resource) : true'
+            - message: import may not be specified when policy is managed
+              rule: 'self.managementPolicy == ''managed'' ? !has(self.__import__)
+                : true'
+            - message: resource may not be specified when policy is unmanaged
+              rule: 'self.managementPolicy == ''unmanaged'' ? !has(self.resource)
+                : true'
+            - message: import must be specified when policy is unmanaged
+              rule: 'self.managementPolicy == ''unmanaged'' ? has(self.__import__)
+                : true'
+            - message: managedOptions may only be provided when policy is managed
+              rule: 'has(self.managedOptions) ? self.managementPolicy == ''managed''
+                : true'
+          status:
+            description: status defines the observed state of the resource.
+            properties:
+              conditions:
+                description: |-
+                  conditions represents the observed status of the object.
+                  Known .status.conditions.type are: "Available", "Progressing"
+
+                  Available represents the availability of the OpenStack resource. If it is
+                  true then the resource is ready for use.
+
+                  Progressing indicates whether the controller is still attempting to
+                  reconcile the current state of the OpenStack resource to the desired
+                  state. Progressing will be False either because the desired state has
+                  been achieved, or because some terminal error prevents it from ever being
+                  achieved and the controller is no longer attempting to reconcile. If
+                  Progressing is True, an observer waiting on the resource should continue
+                  to wait.
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                maxItems: 32
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              id:
+                description: id is the unique identifier of the OpenStack resource.
+                maxLength: 1024
+                type: string
+              lastSyncTime:
+                description: |-
+                  lastSyncTime is the timestamp of the last successful reconciliation
+                  that fetched state from OpenStack. It is updated each time the
+                  controller successfully reads the resource state from the OpenStack
+                  API.
+                format: date-time
+                type: string
+              resource:
+                description: resource contains the observed state of the OpenStack
+                  resource.
+                properties:
+                  createdAt:
+                    description: createdAt shows the date and time when the resource
+                      was created.
+                    format: date-time
+                    type: string
+                  degraded:
+                    description: degraded is true if some of the reserved resources
+                      are unavailable.
+                    type: boolean
+                  endDate:
+                    description: endDate is the time at which the lease ends.
+                    format: date-time
+                    type: string
+                  events:
+                    description: events are the state transitions Blazar has scheduled
+                      for the lease.
+                    items:
+                      description: LeaseEventStatus represents a state transition
+                        scheduled for a lease.
+                      properties:
+                        eventType:
+                          description: |-
+                            eventType is the transition the event performs, such as `start_lease`,
+                            `end_lease` or `before_end_lease`.
+                          maxLength: 64
+                          type: string
+                        id:
+                          description: id is the ID of the event.
+                          maxLength: 36
+                          type: string
+                        status:
+                          description: status is the status of the event.
+                          maxLength: 64
+                          type: string
+                        time:
+                          description: time is the time at which the event fires.
+                          format: date-time
+                          type: string
+                      type: object
+                    maxItems: 32
+                    type: array
+                    x-kubernetes-list-type: atomic
+                  name:
+                    description: name is a Human-readable name for the resource. Might
+                      not be unique.
+                    maxLength: 1024
+                    type: string
+                  projectID:
+                    description: projectID is the ID of the project that owns the
+                      lease.
+                    maxLength: 255
+                    type: string
+                  reservations:
+                    description: reservations are the reservations within the lease.
+                    items:
+                      description: |-
+                        LeaseReservationStatus represents the observed state of a reservation
+                        within a lease.
+                      properties:
+                        affinity:
+                          description: |-
+                            affinity is the placement policy of the instances of an instance
+                            reservation: on the same host if true, on distinct hosts if false.
+                          type: boolean
+                        aggregateID:
+                          description: |-
+                            aggregateID is the ID of the Nova host aggregate holding the reserved
+                            hosts of an instance reservation.
+                          format: int32
+                          type: integer
+                        amount:
+                          description: amount is the number of instances of an instance
+                            reservation.
+                          format: int32
+                          type: integer
+                        beforeEnd:
+                          description: beforeEnd is the action Blazar takes before
+                            a host reservation ends.
+                          maxLength: 255
+                          type: string
+                        diskGB:
+                          description: |-
+                            diskGB is the amount of disk per instance of an instance reservation,
+                            in gigabytes.
+                          format: int32
+                          type: integer
+                        flavorID:
+                          description: |-
+                            flavorID is the ID of the flavor Blazar created for an instance
+                            reservation. Instances must be created with this flavor to consume the
+                            reservation.
+                          maxLength: 36
+                          type: string
+                        hypervisorProperties:
+                          description: |-
+                            hypervisorProperties filters the candidate hosts of a host reservation
+                            on the properties Nova reports.
+                          maxLength: 4096
+                          type: string
+                        id:
+                          description: |-
+                            id is the ID of the reservation. For host reservations it is passed to
+                            Nova as the `reservation` scheduler hint.
+                          maxLength: 36
+                          type: string
+                        max:
+                          description: max is the largest number of hosts of a host
+                            reservation.
+                          format: int32
+                          type: integer
+                        memoryMB:
+                          description: |-
+                            memoryMB is the amount of memory per instance of an instance
+                            reservation, in megabytes.
+                          format: int32
+                          type: integer
+                        min:
+                          description: min is the smallest number of hosts of a host
+                            reservation.
+                          format: int32
+                          type: integer
+                        missingResources:
+                          description: |-
+                            missingResources is true if some of the reserved resources are no
+                            longer available.
+                          type: boolean
+                        resourceID:
+                          description: |-
+                            resourceID is the ID of the resource Blazar created to back the
+                            reservation.
+                          maxLength: 36
+                          type: string
+                        resourceProperties:
+                          description: |-
+                            resourceProperties filters the candidate hosts on their extra
+                            capabilities.
+                          maxLength: 4096
+                          type: string
+                        resourceType:
+                          description: |-
+                            resourceType is the type of resource reserved: `physical:host`,
+                            `virtual:instance` or `flavor:instance`.
+                          maxLength: 66
+                          type: string
+                        resourcesChanged:
+                          description: |-
+                            resourcesChanged is true if some of the reserved resources were
+                            replaced.
+                          type: boolean
+                        serverGroupID:
+                          description: |-
+                            serverGroupID is the ID of the server group Blazar created for an
+                            instance reservation.
+                          maxLength: 36
+                          type: string
+                        status:
+                          description: status is the status of the reservation.
+                          maxLength: 13
+                          type: string
+                        vcpus:
+                          description: |-
+                            vcpus is the number of virtual CPUs per instance of an instance
+                            reservation.
+                          format: int32
+                          type: integer
+                      type: object
+                    maxItems: 32
+                    type: array
+                    x-kubernetes-list-type: atomic
+                  startDate:
+                    description: startDate is the time at which the lease starts.
+                    format: date-time
+                    type: string
+                  status:
+                    description: status is the status of the lease.
+                    maxLength: 255
+                    type: string
+                  trustID:
+                    description: |-
+                      trustID is the ID of the Keystone trust Blazar uses to act on behalf of
+                      the lease owner.
+                    maxLength: 255
+                    type: string
+                  updatedAt:
+                    description: updatedAt shows the date and time when the resource
+                      was updated.
+                    format: date-time
+                    type: string
+                  userID:
+                    description: userID is the ID of the user that created the lease.
+                    maxLength: 255
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+        x-kubernetes-validations:
+        - message: metadata.name must be at most 80 characters when spec.resource.name
+            is not set
+          rule: '!has(self.spec.resource) || has(self.spec.resource.name) || size(self.metadata.name)
+            <= 80'
+    served: true
+    storage: true
+    subresources:
+      status: {}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
   name: limits.openstack.k-orc.cloud
 spec:
   group: openstack.k-orc.cloud
@@ -4468,9 +5477,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: domainRef is immutable
-                      rule: self == oldSelf
                   projectRef:
                     description: |-
                       projectRef is a reference to the ORC Project which this resource is associated with.
@@ -4479,18 +5485,12 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: projectRef is immutable
-                      rule: self == oldSelf
                   regionRef:
                     description: regionRef is a reference to the ORC Region which
                       this resource is associated with.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: regionRef is immutable
-                      rule: self == oldSelf
                   resourceLimit:
                     description: |-
                       resourceLimit is the override value of the limit.
@@ -4506,18 +5506,12 @@ spec:
                     minLength: 1
                     pattern: ^[\S]+$
                     type: string
-                    x-kubernetes-validations:
-                    - message: resourceName is immutable
-                      rule: self == oldSelf
                   serviceRef:
                     description: serviceRef is a reference to the ORC Service which
                       this resource is associated with.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: serviceRef is immutable
-                      rule: self == oldSelf
                 required:
                 - resourceLimit
                 - resourceName
@@ -4528,6 +5522,26 @@ spec:
                   rule: has(self.projectRef) || has(self.domainRef)
                 - message: projectRef and domainRef are mutually exclusive
                   rule: '!(has(self.projectRef) && has(self.domainRef))'
+                - fieldPath: .domainRef
+                  message: domainRef is immutable
+                  rule: has(self.domainRef) == has(oldSelf.domainRef) && (!has(self.domainRef)
+                    || self.domainRef == oldSelf.domainRef)
+                - fieldPath: .projectRef
+                  message: projectRef is immutable
+                  rule: has(self.projectRef) == has(oldSelf.projectRef) && (!has(self.projectRef)
+                    || self.projectRef == oldSelf.projectRef)
+                - fieldPath: .regionRef
+                  message: regionRef is immutable
+                  rule: has(self.regionRef) == has(oldSelf.regionRef) && (!has(self.regionRef)
+                    || self.regionRef == oldSelf.regionRef)
+                - fieldPath: .resourceName
+                  message: resourceName is immutable
+                  rule: has(self.resourceName) == has(oldSelf.resourceName) && (!has(self.resourceName)
+                    || self.resourceName == oldSelf.resourceName)
+                - fieldPath: .serviceRef
+                  message: serviceRef is immutable
+                  rule: has(self.serviceRef) == has(oldSelf.serviceRef) && (!has(self.serviceRef)
+                    || self.serviceRef == oldSelf.serviceRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -4925,9 +5939,6 @@ spec:
                     maxItems: 64
                     type: array
                     x-kubernetes-list-type: set
-                    x-kubernetes-validations:
-                    - message: availabilityZoneHints is immutable
-                      rule: self == oldSelf
                   description:
                     description: description is a human-readable description for the
                       resource.
@@ -4940,9 +5951,6 @@ spec:
                     minLength: 1
                     pattern: ^[A-Za-z0-9]{1,63}(.[A-Za-z0-9-]{1,63})*(.[A-Za-z]{2,63})*.?$
                     type: string
-                    x-kubernetes-validations:
-                    - message: dnsDomain is immutable
-                      rule: self == oldSelf
                   external:
                     description: |-
                       external indicates whether the network has an external routing
@@ -4979,9 +5987,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: projectRef is immutable
-                      rule: self == oldSelf
                   segments:
                     description: segments is a list of provider segment objects.
                     items:
@@ -5023,9 +6028,6 @@ spec:
                     maxItems: 256
                     type: array
                     x-kubernetes-list-type: atomic
-                    x-kubernetes-validations:
-                    - message: segments is immutable
-                      rule: self == oldSelf
                   shared:
                     description: |-
                       shared indicates whether this resource is shared across all
@@ -5046,6 +6048,24 @@ spec:
                     type: array
                     x-kubernetes-list-type: set
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .availabilityZoneHints
+                  message: availabilityZoneHints is immutable
+                  rule: has(self.availabilityZoneHints) == has(oldSelf.availabilityZoneHints)
+                    && (!has(self.availabilityZoneHints) || self.availabilityZoneHints
+                    == oldSelf.availabilityZoneHints)
+                - fieldPath: .dnsDomain
+                  message: dnsDomain is immutable
+                  rule: has(self.dnsDomain) == has(oldSelf.dnsDomain) && (!has(self.dnsDomain)
+                    || self.dnsDomain == oldSelf.dnsDomain)
+                - fieldPath: .projectRef
+                  message: projectRef is immutable
+                  rule: has(self.projectRef) == has(oldSelf.projectRef) && (!has(self.projectRef)
+                    || self.projectRef == oldSelf.projectRef)
+                - fieldPath: .segments
+                  message: segments is immutable
+                  rule: has(self.segments) == has(oldSelf.segments) && (!has(self.segments)
+                    || self.segments == oldSelf.segments)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -5565,9 +6585,6 @@ spec:
                     maxItems: 128
                     type: array
                     x-kubernetes-list-type: atomic
-                    x-kubernetes-validations:
-                    - message: addresses is immutable
-                      rule: self == oldSelf
                   adminStateUp:
                     default: true
                     description: |-
@@ -5634,8 +6651,6 @@ spec:
                         type: string
                     type: object
                     x-kubernetes-validations:
-                    - message: hostID is immutable
-                      rule: self == oldSelf
                     - message: exactly one of id or serverRef must be set
                       rule: (has(self.id) && size(self.id) > 0) != (has(self.serverRef)
                         && size(self.serverRef) > 0)
@@ -5656,9 +6671,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: networkRef is immutable
-                      rule: self == oldSelf
                   portSecurity:
                     default: Inherit
                     description: |-
@@ -5681,9 +6693,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: projectRef is immutable
-                      rule: self == oldSelf
                   propagateUplinkStatus:
                     description: |-
                       propagateUplinkStatus represents the uplink status propagation of
@@ -5692,9 +6701,6 @@ spec:
                       Dalmatian (2024.2) release, we should address this later.
                       https://github.com/k-orc/openstack-resource-controller/pull/641#discussion_r2694783787
                     type: boolean
-                    x-kubernetes-validations:
-                    - message: propagateUplinkStatus is immutable
-                      rule: self == oldSelf
                   securityGroupRefs:
                     description: |-
                       securityGroupRefs are references to the security groups associated
@@ -5757,9 +6763,6 @@ spec:
                     x-kubernetes-list-map-keys:
                     - key
                     x-kubernetes-list-type: map
-                    x-kubernetes-validations:
-                    - message: valueSpecs is immutable
-                      rule: self == oldSelf
                   vnicType:
                     description: |-
                       vnicType specifies the type of vNIC which this port should be
@@ -5784,6 +6787,31 @@ spec:
                     set to Disabled
                   rule: 'has(self.portSecurity) && self.portSecurity == ''Disabled''
                     ? !has(self.allowedAddressPairs) : true'
+                - fieldPath: .addresses
+                  message: addresses is immutable
+                  rule: has(self.addresses) == has(oldSelf.addresses) && (!has(self.addresses)
+                    || self.addresses == oldSelf.addresses)
+                - fieldPath: .hostID
+                  message: hostID is immutable
+                  rule: has(self.hostID) == has(oldSelf.hostID) && (!has(self.hostID)
+                    || self.hostID == oldSelf.hostID)
+                - fieldPath: .networkRef
+                  message: networkRef is immutable
+                  rule: has(self.networkRef) == has(oldSelf.networkRef) && (!has(self.networkRef)
+                    || self.networkRef == oldSelf.networkRef)
+                - fieldPath: .projectRef
+                  message: projectRef is immutable
+                  rule: has(self.projectRef) == has(oldSelf.projectRef) && (!has(self.projectRef)
+                    || self.projectRef == oldSelf.projectRef)
+                - fieldPath: .propagateUplinkStatus
+                  message: propagateUplinkStatus is immutable
+                  rule: has(self.propagateUplinkStatus) == has(oldSelf.propagateUplinkStatus)
+                    && (!has(self.propagateUplinkStatus) || self.propagateUplinkStatus
+                    == oldSelf.propagateUplinkStatus)
+                - fieldPath: .valueSpecs
+                  message: valueSpecs is immutable
+                  rule: has(self.valueSpecs) == has(oldSelf.valueSpecs) && (!has(self.valueSpecs)
+                    || self.valueSpecs == oldSelf.valueSpecs)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -6259,9 +7287,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: domainRef is immutable
-                      rule: self == oldSelf
                   enabled:
                     description: enabled defines whether a project is enabled or not.
                       Default is true.
@@ -6285,6 +7310,11 @@ spec:
                     type: array
                     x-kubernetes-list-type: set
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .domainRef
+                  message: domainRef is immutable
+                  rule: has(self.domainRef) == has(oldSelf.domainRef) && (!has(self.domainRef)
+                    || self.domainRef == oldSelf.domainRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -6431,6 +7461,436 @@ spec:
                     maxItems: 80
                     type: array
                     x-kubernetes-list-type: atomic
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+        x-kubernetes-validations:
+        - message: metadata.name must be at most 64 characters when spec.resource.name
+            is not set
+          rule: '!has(self.spec.resource) || has(self.spec.resource.name) || size(self.metadata.name)
+            <= 64'
+    served: true
+    storage: true
+    subresources:
+      status: {}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: recordsets.openstack.k-orc.cloud
+spec:
+  group: openstack.k-orc.cloud
+  names:
+    categories:
+    - openstack
+    kind: RecordSet
+    listKind: RecordSetList
+    plural: recordsets
+    singular: recordset
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - description: Resource ID
+      jsonPath: .status.id
+      name: ID
+      type: string
+    - description: Availability status of resource
+      jsonPath: .status.conditions[?(@.type=='Available')].status
+      name: Available
+      type: string
+    - description: Message describing current progress status
+      jsonPath: .status.conditions[?(@.type=='Progressing')].message
+      name: Message
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: RecordSet is the Schema for an ORC resource.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: spec specifies the desired state of the resource.
+            properties:
+              cloudCredentialsRef:
+                description: cloudCredentialsRef points to a secret containing OpenStack
+                  credentials
+                properties:
+                  cloudName:
+                    description: cloudName specifies the name of the entry in the
+                      clouds.yaml file to use.
+                    maxLength: 256
+                    minLength: 1
+                    type: string
+                  secretName:
+                    description: |-
+                      secretName is the name of a secret in the same namespace as the resource being provisioned.
+                      The secret must contain a key named `clouds.yaml` which contains an OpenStack clouds.yaml file.
+                      The secret may optionally contain a key named `cacert` containing a PEM-encoded CA certificate.
+                    maxLength: 253
+                    minLength: 1
+                    type: string
+                required:
+                - cloudName
+                - secretName
+                type: object
+              import:
+                description: |-
+                  import refers to an existing OpenStack resource which will be imported instead of
+                  creating a new one.
+                maxProperties: 1
+                minProperties: 1
+                properties:
+                  filter:
+                    description: |-
+                      filter contains a resource query which is expected to return a single
+                      result. The controller will continue to retry if filter returns no
+                      results. If filter returns multiple results the controller will set an
+                      error state and will not continue to retry.
+                    minProperties: 1
+                    properties:
+                      description:
+                        description: description of the existing resource
+                        maxLength: 255
+                        minLength: 1
+                        type: string
+                      name:
+                        description: name of the existing resource
+                        maxLength: 255
+                        minLength: 1
+                        type: string
+                        x-kubernetes-validations:
+                        - message: must end with a period
+                          rule: self.endsWith('.')
+                      ttl:
+                        description: ttl of the existing resource
+                        format: int32
+                        maximum: 2147483647
+                        minimum: 1
+                        type: integer
+                      type:
+                        description: type of the existing resource
+                        enum:
+                        - A
+                        - AAAA
+                        - CNAME
+                        - MX
+                        - NS
+                        - PTR
+                        - SPF
+                        - SRV
+                        - SSHFP
+                        - TXT
+                        - CAA
+                        type: string
+                      zoneRef:
+                        description: |-
+                          zoneRef is a reference to the ORC DNSZone to look for the recordset in. If not specified,
+                          all zones in the project are searched.
+                        maxLength: 253
+                        minLength: 1
+                        type: string
+                    type: object
+                  id:
+                    description: |-
+                      id contains the unique identifier of an existing OpenStack resource. Note
+                      that when specifying an import by ID, the resource MUST already exist.
+                      The ORC object will enter an error state if the resource does not exist.
+                    format: uuid
+                    maxLength: 36
+                    type: string
+                type: object
+              managedOptions:
+                description: managedOptions specifies options which may be applied
+                  to managed objects.
+                properties:
+                  onDelete:
+                    default: delete
+                    description: |-
+                      onDelete specifies the behaviour of the controller when the ORC
+                      object is deleted. Options are `delete` - delete the OpenStack resource;
+                      `detach` - do not delete the OpenStack resource. If not specified, the
+                      default is `delete`.
+                    enum:
+                    - delete
+                    - detach
+                    type: string
+                type: object
+              managementPolicy:
+                default: managed
+                description: |-
+                  managementPolicy defines how ORC will treat the object. Valid values are
+                  `managed`: ORC will create, update, and delete the resource; `unmanaged`:
+                  ORC will import an existing resource, and will not apply updates to it or
+                  delete it.
+                enum:
+                - managed
+                - unmanaged
+                type: string
+                x-kubernetes-validations:
+                - message: managementPolicy is immutable
+                  rule: self == oldSelf
+              resource:
+                description: |-
+                  resource specifies the desired state of the resource.
+
+                  resource may not be specified if the management policy is `unmanaged`.
+
+                  resource must be specified if the management policy is `managed`.
+                properties:
+                  description:
+                    description: description is a human-readable description for the
+                      resource.
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  name:
+                    description: name is the name of the recordset, e.g. "www.example.com.".
+                      Must end with a period.
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                    x-kubernetes-validations:
+                    - message: must end with a period
+                      rule: self.endsWith('.')
+                  records:
+                    description: |-
+                      records are the record data for this recordset, in Designate's format for the given type
+                      (e.g. an IP address for A/AAAA, a hostname for CNAME/MX/NS, text for TXT).
+                    items:
+                      maxLength: 1024
+                      type: string
+                    maxItems: 64
+                    minItems: 1
+                    type: array
+                    x-kubernetes-list-type: set
+                  ttl:
+                    description: |-
+                      ttl is the Time To Live for the recordset, in seconds. If not specified, the zone's default
+                      TTL applies.
+                    format: int32
+                    maximum: 2147483647
+                    minimum: 1
+                    type: integer
+                  type:
+                    description: type is the RRTYPE of the recordset, e.g. A, CNAME,
+                      TXT.
+                    enum:
+                    - A
+                    - AAAA
+                    - CNAME
+                    - MX
+                    - NS
+                    - PTR
+                    - SPF
+                    - SRV
+                    - SSHFP
+                    - TXT
+                    - CAA
+                    type: string
+                  zoneRef:
+                    description: zoneRef is a reference to the ORC DNSZone this recordset
+                      belongs to.
+                    maxLength: 253
+                    minLength: 1
+                    type: string
+                required:
+                - name
+                - records
+                - type
+                - zoneRef
+                type: object
+                x-kubernetes-validations:
+                - fieldPath: .name
+                  message: name is immutable
+                  rule: has(self.name) == has(oldSelf.name) && (!has(self.name) ||
+                    self.name == oldSelf.name)
+                - fieldPath: .type
+                  message: type is immutable
+                  rule: has(self.type) == has(oldSelf.type) && (!has(self.type) ||
+                    self.type == oldSelf.type)
+                - fieldPath: .zoneRef
+                  message: zoneRef is immutable
+                  rule: has(self.zoneRef) == has(oldSelf.zoneRef) && (!has(self.zoneRef)
+                    || self.zoneRef == oldSelf.zoneRef)
+              resyncPeriod:
+                description: |-
+                  resyncPeriod defines how frequently the controller will re-reconcile
+                  this resource even when no changes have been detected. This overrides
+                  the global default resync period. The value must be a valid Go duration
+                  string, e.g. "10m", "1h". Set to "0s" to disable periodic resync for
+                  this resource. Very low values may cause excessive OpenStack API load.
+                type: string
+            required:
+            - cloudCredentialsRef
+            type: object
+            x-kubernetes-validations:
+            - message: resource must be specified when policy is managed
+              rule: 'self.managementPolicy == ''managed'' ? has(self.resource) : true'
+            - message: import may not be specified when policy is managed
+              rule: 'self.managementPolicy == ''managed'' ? !has(self.__import__)
+                : true'
+            - message: resource may not be specified when policy is unmanaged
+              rule: 'self.managementPolicy == ''unmanaged'' ? !has(self.resource)
+                : true'
+            - message: import must be specified when policy is unmanaged
+              rule: 'self.managementPolicy == ''unmanaged'' ? has(self.__import__)
+                : true'
+            - message: managedOptions may only be provided when policy is managed
+              rule: 'has(self.managedOptions) ? self.managementPolicy == ''managed''
+                : true'
+          status:
+            description: status defines the observed state of the resource.
+            properties:
+              conditions:
+                description: |-
+                  conditions represents the observed status of the object.
+                  Known .status.conditions.type are: "Available", "Progressing"
+
+                  Available represents the availability of the OpenStack resource. If it is
+                  true then the resource is ready for use.
+
+                  Progressing indicates whether the controller is still attempting to
+                  reconcile the current state of the OpenStack resource to the desired
+                  state. Progressing will be False either because the desired state has
+                  been achieved, or because some terminal error prevents it from ever being
+                  achieved and the controller is no longer attempting to reconcile. If
+                  Progressing is True, an observer waiting on the resource should continue
+                  to wait.
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                maxItems: 32
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              id:
+                description: id is the unique identifier of the OpenStack resource.
+                maxLength: 1024
+                type: string
+              lastSyncTime:
+                description: |-
+                  lastSyncTime is the timestamp of the last successful reconciliation
+                  that fetched state from OpenStack. It is updated each time the
+                  controller successfully reads the resource state from the OpenStack
+                  API.
+                format: date-time
+                type: string
+              resource:
+                description: resource contains the observed state of the OpenStack
+                  resource.
+                properties:
+                  description:
+                    description: description is a human-readable description for the
+                      resource.
+                    maxLength: 1024
+                    type: string
+                  name:
+                    description: name is the name of the recordset, e.g. "www.example.com.".
+                    maxLength: 1024
+                    type: string
+                  projectID:
+                    description: projectID is the ID of the project that owns this
+                      recordset (inherited from its zone).
+                    maxLength: 1024
+                    type: string
+                  records:
+                    description: records are the record data for this recordset.
+                    items:
+                      maxLength: 1024
+                      type: string
+                    maxItems: 64
+                    type: array
+                    x-kubernetes-list-type: set
+                  status:
+                    description: status is the status of the recordset in Designate,
+                      e.g. ACTIVE, PENDING or ERROR.
+                    maxLength: 1024
+                    type: string
+                  ttl:
+                    description: ttl is the Time To Live for the recordset, in seconds.
+                    format: int32
+                    type: integer
+                  type:
+                    description: type is the RRTYPE of the recordset.
+                    maxLength: 255
+                    type: string
+                  zoneID:
+                    description: zoneID is the ID of the DNSZone this recordset belongs
+                      to.
+                    maxLength: 1024
+                    type: string
                 type: object
             type: object
         required:
@@ -6608,10 +8068,12 @@ spec:
                     minLength: 1
                     pattern: ^[^,]+$
                     type: string
-                    x-kubernetes-validations:
-                    - message: name is immutable
-                      rule: self == oldSelf
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .name
+                  message: name is immutable
+                  rule: has(self.name) == has(oldSelf.name) && (!has(self.name) ||
+                    self.name == oldSelf.name)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -6935,32 +8397,36 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: regionRef is immutable
-                      rule: self == oldSelf
                   resourceName:
                     description: resourceName is name of the resource to be limited.
                     maxLength: 255
                     minLength: 1
                     pattern: ^[\S]+$
                     type: string
-                    x-kubernetes-validations:
-                    - message: resourceName is immutable
-                      rule: self == oldSelf
                   serviceRef:
                     description: serviceRef is a reference to the ORC Service which
                       this resource is associated with.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: serviceRef is immutable
-                      rule: self == oldSelf
                 required:
                 - defaultLimit
                 - resourceName
                 - serviceRef
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .regionRef
+                  message: regionRef is immutable
+                  rule: has(self.regionRef) == has(oldSelf.regionRef) && (!has(self.regionRef)
+                    || self.regionRef == oldSelf.regionRef)
+                - fieldPath: .resourceName
+                  message: resourceName is immutable
+                  rule: has(self.resourceName) == has(oldSelf.resourceName) && (!has(self.resourceName)
+                    || self.resourceName == oldSelf.resourceName)
+                - fieldPath: .serviceRef
+                  message: serviceRef is immutable
+                  rule: has(self.serviceRef) == has(oldSelf.serviceRef) && (!has(self.serviceRef)
+                    || self.serviceRef == oldSelf.serviceRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -7223,6 +8689,11 @@ spec:
                         maxLength: 253
                         minLength: 1
                         type: string
+                      system:
+                        description: system filters by the referenced System scope.
+                        enum:
+                        - all
+                        type: string
                       userRef:
                         description: userRef filters by the referenced User.
                         maxLength: 253
@@ -7271,7 +8742,7 @@ spec:
                   domainRef:
                     description: |-
                       domainRef references the Domain scope for the assignment.
-                      Exactly one of projectRef or domainRef must be specified.
+                      Exactly one of projectRef, domainRef, or system must be specified.
                     maxLength: 253
                     minLength: 1
                     type: string
@@ -7285,7 +8756,7 @@ spec:
                   projectRef:
                     description: |-
                       projectRef references the Project scope for the assignment.
-                      Exactly one of projectRef or domainRef must be specified.
+                      Exactly one of projectRef, domainRef, or system must be specified.
                     maxLength: 253
                     minLength: 1
                     type: string
@@ -7293,6 +8764,15 @@ spec:
                     description: roleRef references the Role being assigned.
                     maxLength: 253
                     minLength: 1
+                    type: string
+                  system:
+                    description: |-
+                      system references the System scope for this assignment.
+                      Due to an upstream Keystone caching bug in versions prior to hibiscus,
+                      system scoped role assignments might only become available after a few minutes.
+                      Exactly one of projectRef, domainRef, or system must be specified.
+                    enum:
+                    - all
                     type: string
                   userRef:
                     description: |-
@@ -7308,9 +8788,10 @@ spec:
                 - message: exactly one of userRef or groupRef is required
                   rule: (has(self.userRef) && !has(self.groupRef)) || (!has(self.userRef)
                     && has(self.groupRef))
-                - message: exactly one of projectRef or domainRef is required
-                  rule: (has(self.projectRef) && !has(self.domainRef)) || (!has(self.projectRef)
-                    && has(self.domainRef))
+                - message: exactly one of projectRef, domainRef, or system is required
+                  rule: (has(self.projectRef) && !has(self.domainRef) && !has(self.system))
+                    || (!has(self.projectRef) && has(self.domainRef) && !has(self.system))
+                    || (!has(self.projectRef) && !has(self.domainRef) && has(self.system))
                 - message: RoleAssignmentResourceSpec is immutable
                   rule: self == oldSelf
               resyncPeriod:
@@ -7445,6 +8926,11 @@ spec:
                     type: string
                   roleID:
                     description: roleID is the OpenStack ID of the assigned role.
+                    maxLength: 1024
+                    type: string
+                  system:
+                    description: system identifies the system scope which is currently
+                      only "all" (if scopeType is System).
                     maxLength: 1024
                     type: string
                   userID:
@@ -7625,9 +9111,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: domainRef is immutable
-                      rule: self == oldSelf
                   name:
                     description: |-
                       name will be the name of the created resource. If not specified, the
@@ -7636,6 +9119,11 @@ spec:
                     minLength: 1
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .domainRef
+                  message: domainRef is immutable
+                  rule: has(self.domainRef) == has(oldSelf.domainRef) && (!has(self.domainRef)
+                    || self.domainRef == oldSelf.domainRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -7775,6 +9263,11 @@ spec:
         required:
         - spec
         type: object
+        x-kubernetes-validations:
+        - message: metadata.name must be at most 64 characters when spec.resource.name
+            is not set
+          rule: '!has(self.spec.resource) || has(self.spec.resource.name) || size(self.metadata.name)
+            <= 64'
     served: true
     storage: true
     subresources:
@@ -8212,9 +9705,6 @@ spec:
                     maxItems: 64
                     type: array
                     x-kubernetes-list-type: set
-                    x-kubernetes-validations:
-                    - message: availabilityZoneHints is immutable
-                      rule: self == oldSelf
                   description:
                     description: description is a human-readable description for the
                       resource.
@@ -8226,9 +9716,6 @@ spec:
                       distributed indicates whether the router is distributed or not. It
                       is available when dvr extension is enabled.
                     type: boolean
-                    x-kubernetes-validations:
-                    - message: distributed is immutable
-                      rule: self == oldSelf
                   externalGateways:
                     description: |-
                       externalGateways is a list of external gateways for the router.
@@ -8248,9 +9735,6 @@ spec:
                     maxItems: 1
                     type: array
                     x-kubernetes-list-type: atomic
-                    x-kubernetes-validations:
-                    - message: externalGateways is immutable
-                      rule: self == oldSelf
                   name:
                     description: |-
                       name is a human-readable name of the router. If not set, the
@@ -8266,9 +9750,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: projectRef is immutable
-                      rule: self == oldSelf
                   routes:
                     description: routes is a list of static routes hosted by this
                       router.
@@ -8311,6 +9792,24 @@ spec:
                     type: array
                     x-kubernetes-list-type: set
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .availabilityZoneHints
+                  message: availabilityZoneHints is immutable
+                  rule: has(self.availabilityZoneHints) == has(oldSelf.availabilityZoneHints)
+                    && (!has(self.availabilityZoneHints) || self.availabilityZoneHints
+                    == oldSelf.availabilityZoneHints)
+                - fieldPath: .distributed
+                  message: distributed is immutable
+                  rule: has(self.distributed) == has(oldSelf.distributed) && (!has(self.distributed)
+                    || self.distributed == oldSelf.distributed)
+                - fieldPath: .externalGateways
+                  message: externalGateways is immutable
+                  rule: has(self.externalGateways) == has(oldSelf.externalGateways)
+                    && (!has(self.externalGateways) || self.externalGateways == oldSelf.externalGateways)
+                - fieldPath: .projectRef
+                  message: projectRef is immutable
+                  rule: has(self.projectRef) == has(oldSelf.projectRef) && (!has(self.projectRef)
+                    || self.projectRef == oldSelf.projectRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -8750,9 +10249,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: projectRef is immutable
-                      rule: self == oldSelf
                   rules:
                     description: rules is a list of security group rules belonging
                       to this SG.
@@ -8873,9 +10369,6 @@ spec:
                     description: stateful indicates if the security group is stateful
                       or stateless.
                     type: boolean
-                    x-kubernetes-validations:
-                    - message: stateful is immutable
-                      rule: self == oldSelf
                   tags:
                     description: tags is a list of tags which will be applied to the
                       security group.
@@ -8890,6 +10383,15 @@ spec:
                     type: array
                     x-kubernetes-list-type: set
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .projectRef
+                  message: projectRef is immutable
+                  rule: has(self.projectRef) == has(oldSelf.projectRef) && (!has(self.projectRef)
+                    || self.projectRef == oldSelf.projectRef)
+                - fieldPath: .stateful
+                  message: stateful is immutable
+                  rule: has(self.stateful) == has(oldSelf.stateful) && (!has(self.stateful)
+                    || self.stateful == oldSelf.stateful)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -9668,9 +11170,6 @@ spec:
                       to create the server.
                     maxLength: 255
                     type: string
-                    x-kubernetes-validations:
-                    - message: availabilityZone is immutable
-                      rule: self == oldSelf
                   bootVolume:
                     description: |-
                       bootVolume specifies a volume to boot from instead of an image.
@@ -9691,27 +11190,18 @@ spec:
                     required:
                     - volumeRef
                     type: object
-                    x-kubernetes-validations:
-                    - message: bootVolume is immutable
-                      rule: self == oldSelf
                   configDrive:
                     description: |-
                       configDrive specifies whether to attach a config drive to the server.
                       When true, configuration data will be available via a special drive
                       instead of the metadata service.
                     type: boolean
-                    x-kubernetes-validations:
-                    - message: configDrive is immutable
-                      rule: self == oldSelf
                   flavorRef:
                     description: flavorRef references the flavor to use for the server
                       instance.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: flavorRef is immutable
-                      rule: self == oldSelf
                   imageRef:
                     description: |-
                       imageRef references the image to use for the server instance.
@@ -9719,9 +11209,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: imageRef is immutable
-                      rule: self == oldSelf
                   keypairRef:
                     description: |-
                       keypairRef is a reference to a KeyPair object. The server will be
@@ -9729,9 +11216,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: keypairRef is immutable
-                      rule: self == oldSelf
                   metadata:
                     description: metadata is a list of metadata key-value pairs which
                       will be set on the server.
@@ -9842,7 +11326,8 @@ spec:
                       serverGroupRef:
                         description: |-
                           serverGroupRef is a reference to a ServerGroup object. The server will be
-                          scheduled on a host in the specified server group.
+                          scheduled on a host in the specified server group. It is mutually
+                          exclusive with the deprecated spec.resource.serverGroupRef.
                         maxLength: 253
                         minLength: 1
                         type: string
@@ -9852,9 +11337,17 @@ spec:
                         maxLength: 255
                         type: string
                     type: object
-                    x-kubernetes-validations:
-                    - message: schedulerHints is immutable
-                      rule: self == oldSelf
+                  serverGroupRef:
+                    description: |-
+                      serverGroupRef is a reference to a ServerGroup object. The server
+                      will be created in the server group. It is mutually exclusive with
+                      schedulerHints.serverGroupRef.
+
+                      Deprecated: use schedulerHints.serverGroupRef instead. This field is
+                      retained for compatibility with manifests written for ORC v2.
+                    maxLength: 253
+                    minLength: 1
+                    type: string
                   tags:
                     description: tags is a list of tags which will be applied to the
                       server.
@@ -9880,9 +11373,6 @@ spec:
                         minLength: 1
                         type: string
                     type: object
-                    x-kubernetes-validations:
-                    - message: userData is immutable
-                      rule: self == oldSelf
                   volumes:
                     description: volumes is a list of volumes attached to the server.
                     items:
@@ -9916,6 +11406,53 @@ spec:
                   rule: has(self.imageRef) || has(self.bootVolume)
                 - message: imageRef and bootVolume are mutually exclusive
                   rule: '!(has(self.imageRef) && has(self.bootVolume))'
+                - message: serverGroupRef and schedulerHints.serverGroupRef are mutually
+                    exclusive
+                  rule: '!has(self.serverGroupRef) || !has(self.schedulerHints) ||
+                    !has(self.schedulerHints.serverGroupRef)'
+                - fieldPath: .availabilityZone
+                  message: availabilityZone is immutable
+                  rule: has(self.availabilityZone) == has(oldSelf.availabilityZone)
+                    && (!has(self.availabilityZone) || self.availabilityZone == oldSelf.availabilityZone)
+                - fieldPath: .bootVolume
+                  message: bootVolume is immutable
+                  rule: has(self.bootVolume) == has(oldSelf.bootVolume) && (!has(self.bootVolume)
+                    || self.bootVolume == oldSelf.bootVolume)
+                - fieldPath: .configDrive
+                  message: configDrive is immutable
+                  rule: has(self.configDrive) == has(oldSelf.configDrive) && (!has(self.configDrive)
+                    || self.configDrive == oldSelf.configDrive)
+                - fieldPath: .flavorRef
+                  message: flavorRef is immutable
+                  rule: has(self.flavorRef) == has(oldSelf.flavorRef) && (!has(self.flavorRef)
+                    || self.flavorRef == oldSelf.flavorRef)
+                - fieldPath: .imageRef
+                  message: imageRef is immutable
+                  rule: has(self.imageRef) == has(oldSelf.imageRef) && (!has(self.imageRef)
+                    || self.imageRef == oldSelf.imageRef)
+                - fieldPath: .keypairRef
+                  message: keypairRef is immutable
+                  rule: has(self.keypairRef) == has(oldSelf.keypairRef) && (!has(self.keypairRef)
+                    || self.keypairRef == oldSelf.keypairRef)
+                - fieldPath: .userData
+                  message: userData is immutable
+                  rule: has(self.userData) == has(oldSelf.userData) && (!has(self.userData)
+                    || self.userData == oldSelf.userData)
+                - fieldPath: .serverGroupRef
+                  message: serverGroupRef is immutable
+                  rule: '!has(oldSelf.serverGroupRef) || (has(self.serverGroupRef)
+                    ? self.serverGroupRef == oldSelf.serverGroupRef : has(self.schedulerHints)
+                    && has(self.schedulerHints.serverGroupRef) && self.schedulerHints.serverGroupRef
+                    == oldSelf.serverGroupRef)'
+                - fieldPath: .schedulerHints
+                  message: schedulerHints is immutable
+                  rule: 'has(oldSelf.schedulerHints) ? (has(self.schedulerHints) &&
+                    self.schedulerHints == oldSelf.schedulerHints) : (!has(self.schedulerHints)
+                    || (has(oldSelf.serverGroupRef) && !has(self.serverGroupRef) &&
+                    has(self.schedulerHints.serverGroupRef) && !has(self.schedulerHints.differentHostServerRefs)
+                    && !has(self.schedulerHints.sameHostServerRefs) && !has(self.schedulerHints.query)
+                    && !has(self.schedulerHints.targetCell) && !has(self.schedulerHints.differentCell)
+                    && !has(self.schedulerHints.buildNearHostIP) && !has(self.schedulerHints.additionalProperties)))'
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -10667,22 +12204,24 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: networkRef is immutable
-                      rule: self == oldSelf
                   subnetRef:
                     description: subnetRef is a reference to the ORC Subnet which
                       this resource is associated with.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: subnetRef is immutable
-                      rule: self == oldSelf
                 type: object
                 x-kubernetes-validations:
                 - message: networkRef and subnetRef must be specified together
                   rule: has(self.networkRef) == has(self.subnetRef)
+                - fieldPath: .networkRef
+                  message: networkRef is immutable
+                  rule: has(self.networkRef) == has(oldSelf.networkRef) && (!has(self.networkRef)
+                    || self.networkRef == oldSelf.networkRef)
+                - fieldPath: .subnetRef
+                  message: subnetRef is immutable
+                  rule: has(self.subnetRef) == has(oldSelf.subnetRef) && (!has(self.subnetRef)
+                    || self.subnetRef == oldSelf.subnetRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -11126,9 +12665,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: addressScopeRef is immutable
-                      rule: self == oldSelf
                   defaultPrefixLength:
                     description: |-
                       defaultPrefixLength is the size of the prefix to allocate when
@@ -11137,9 +12673,6 @@ spec:
                       minPrefixLength and maxPrefixLength, inclusive.
                     format: int32
                     type: integer
-                    x-kubernetes-validations:
-                    - message: defaultPrefixLength is immutable
-                      rule: self == oldSelf
                   description:
                     description: description is a human-readable description for the
                       resource.
@@ -11151,9 +12684,6 @@ spec:
                       isDefault defines whether the subnet pool is the default pool
                       or not.
                     type: boolean
-                    x-kubernetes-validations:
-                    - message: isDefault is immutable
-                      rule: self == oldSelf
                   maxPrefixLength:
                     description: |-
                       maxPrefixLength is the maximum prefix size that can be
@@ -11164,9 +12694,6 @@ spec:
                     maximum: 128
                     minimum: 1
                     type: integer
-                    x-kubernetes-validations:
-                    - message: maxPrefixLength is immutable
-                      rule: self == oldSelf
                   minPrefixLength:
                     description: |-
                       minPrefixLength is the smallest prefix that can be allocated
@@ -11176,9 +12703,6 @@ spec:
                     format: int32
                     minimum: 1
                     type: integer
-                    x-kubernetes-validations:
-                    - message: minPrefixLength is immutable
-                      rule: self == oldSelf
                   name:
                     description: |-
                       name will be the name of the created resource. If not specified, the
@@ -11202,27 +12726,18 @@ spec:
                     minItems: 1
                     type: array
                     x-kubernetes-list-type: set
-                    x-kubernetes-validations:
-                    - message: prefixes is immutable
-                      rule: self == oldSelf
                   projectRef:
                     description: projectRef is a reference to the ORC Project which
                       this resource is associated with.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: projectRef is immutable
-                      rule: self == oldSelf
                   shared:
                     description: |-
                       shared indicates whether this resource is shared across all projects.
                       By default, it is false, and only administrative users can
                       change this value.
                     type: boolean
-                    x-kubernetes-validations:
-                    - message: shared is immutable
-                      rule: self == oldSelf
                   tags:
                     description: tags is a list of tags which will be applied to the
                       subnet pool.
@@ -11248,6 +12763,39 @@ spec:
                     maxPrefixLength
                   rule: '!has(self.defaultPrefixLength) || (self.defaultPrefixLength
                     >= self.minPrefixLength && self.defaultPrefixLength <= self.maxPrefixLength)'
+                - fieldPath: .addressScopeRef
+                  message: addressScopeRef is immutable
+                  rule: has(self.addressScopeRef) == has(oldSelf.addressScopeRef)
+                    && (!has(self.addressScopeRef) || self.addressScopeRef == oldSelf.addressScopeRef)
+                - fieldPath: .defaultPrefixLength
+                  message: defaultPrefixLength is immutable
+                  rule: has(self.defaultPrefixLength) == has(oldSelf.defaultPrefixLength)
+                    && (!has(self.defaultPrefixLength) || self.defaultPrefixLength
+                    == oldSelf.defaultPrefixLength)
+                - fieldPath: .isDefault
+                  message: isDefault is immutable
+                  rule: has(self.isDefault) == has(oldSelf.isDefault) && (!has(self.isDefault)
+                    || self.isDefault == oldSelf.isDefault)
+                - fieldPath: .maxPrefixLength
+                  message: maxPrefixLength is immutable
+                  rule: has(self.maxPrefixLength) == has(oldSelf.maxPrefixLength)
+                    && (!has(self.maxPrefixLength) || self.maxPrefixLength == oldSelf.maxPrefixLength)
+                - fieldPath: .minPrefixLength
+                  message: minPrefixLength is immutable
+                  rule: has(self.minPrefixLength) == has(oldSelf.minPrefixLength)
+                    && (!has(self.minPrefixLength) || self.minPrefixLength == oldSelf.minPrefixLength)
+                - fieldPath: .prefixes
+                  message: prefixes is immutable
+                  rule: has(self.prefixes) == has(oldSelf.prefixes) && (!has(self.prefixes)
+                    || self.prefixes == oldSelf.prefixes)
+                - fieldPath: .projectRef
+                  message: projectRef is immutable
+                  rule: has(self.projectRef) == has(oldSelf.projectRef) && (!has(self.projectRef)
+                    || self.projectRef == oldSelf.projectRef)
+                - fieldPath: .shared
+                  message: shared is immutable
+                  rule: has(self.shared) == has(oldSelf.shared) && (!has(self.shared)
+                    || self.shared == oldSelf.shared)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -11754,9 +13302,6 @@ spec:
                     maxLength: 49
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: cidr is immutable
-                      rule: self == oldSelf
                   description:
                     description: description is a human-readable description for the
                       resource.
@@ -11778,9 +13323,6 @@ spec:
                       dnsPublishFixedIP will either enable or disable the publication of
                       fixed IPs to the DNS. Defaults to false.
                     type: boolean
-                    x-kubernetes-validations:
-                    - message: dnsPublishFixedIP is immutable
-                      rule: self == oldSelf
                   enableDHCP:
                     description: enableDHCP will either enable to disable the DHCP
                       service.
@@ -11845,9 +13387,6 @@ spec:
                     - 6
                     format: int32
                     type: integer
-                    x-kubernetes-validations:
-                    - message: ipVersion is immutable
-                      rule: self == oldSelf
                   ipv6:
                     description: ipv6 contains IPv6-specific options. It may only
                       be set if IPVersion is 6.
@@ -11871,9 +13410,6 @@ spec:
                         - dhcpv6-stateless
                         type: string
                     type: object
-                    x-kubernetes-validations:
-                    - message: ipv6 is immutable
-                      rule: self == oldSelf
                   name:
                     description: name is a human-readable name of the subnet. If not
                       set, the object's name will be used.
@@ -11887,9 +13423,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: networkRef is immutable
-                      rule: self == oldSelf
                   projectRef:
                     description: |-
                       projectRef is a reference to the ORC Project this resource is associated with.
@@ -11897,18 +13430,12 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: projectRef is immutable
-                      rule: self == oldSelf
                   routerRef:
                     description: routerRef specifies a router to attach the subnet
                       to
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: routerRef is immutable
-                      rule: self == oldSelf
                   tags:
                     description: tags is a list of tags which will be applied to the
                       subnet.
@@ -11927,6 +13454,36 @@ spec:
                 - ipVersion
                 - networkRef
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .cidr
+                  message: cidr is immutable
+                  rule: has(self.cidr) == has(oldSelf.cidr) && (!has(self.cidr) ||
+                    self.cidr == oldSelf.cidr)
+                - fieldPath: .dnsPublishFixedIP
+                  message: dnsPublishFixedIP is immutable
+                  rule: has(self.dnsPublishFixedIP) == has(oldSelf.dnsPublishFixedIP)
+                    && (!has(self.dnsPublishFixedIP) || self.dnsPublishFixedIP ==
+                    oldSelf.dnsPublishFixedIP)
+                - fieldPath: .ipVersion
+                  message: ipVersion is immutable
+                  rule: has(self.ipVersion) == has(oldSelf.ipVersion) && (!has(self.ipVersion)
+                    || self.ipVersion == oldSelf.ipVersion)
+                - fieldPath: .ipv6
+                  message: ipv6 is immutable
+                  rule: has(self.ipv6) == has(oldSelf.ipv6) && (!has(self.ipv6) ||
+                    self.ipv6 == oldSelf.ipv6)
+                - fieldPath: .networkRef
+                  message: networkRef is immutable
+                  rule: has(self.networkRef) == has(oldSelf.networkRef) && (!has(self.networkRef)
+                    || self.networkRef == oldSelf.networkRef)
+                - fieldPath: .projectRef
+                  message: projectRef is immutable
+                  rule: has(self.projectRef) == has(oldSelf.projectRef) && (!has(self.projectRef)
+                    || self.projectRef == oldSelf.projectRef)
+                - fieldPath: .routerRef
+                  message: routerRef is immutable
+                  rule: has(self.routerRef) == has(oldSelf.routerRef) && (!has(self.routerRef)
+                    || self.routerRef == oldSelf.routerRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -12187,6 +13744,400 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     controller-gen.kubebuilder.io/version: v0.20.1
+  name: swiftcontainers.openstack.k-orc.cloud
+spec:
+  group: openstack.k-orc.cloud
+  names:
+    categories:
+    - openstack
+    kind: SwiftContainer
+    listKind: SwiftContainerList
+    plural: swiftcontainers
+    singular: swiftcontainer
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - description: Resource ID
+      jsonPath: .status.id
+      name: ID
+      type: string
+    - description: Availability status of resource
+      jsonPath: .status.conditions[?(@.type=='Available')].status
+      name: Available
+      type: string
+    - description: Message describing current progress status
+      jsonPath: .status.conditions[?(@.type=='Progressing')].message
+      name: Message
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: SwiftContainer is the Schema for an ORC resource.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: spec specifies the desired state of the resource.
+            properties:
+              cloudCredentialsRef:
+                description: cloudCredentialsRef points to a secret containing OpenStack
+                  credentials
+                properties:
+                  cloudName:
+                    description: cloudName specifies the name of the entry in the
+                      clouds.yaml file to use.
+                    maxLength: 256
+                    minLength: 1
+                    type: string
+                  secretName:
+                    description: |-
+                      secretName is the name of a secret in the same namespace as the resource being provisioned.
+                      The secret must contain a key named `clouds.yaml` which contains an OpenStack clouds.yaml file.
+                      The secret may optionally contain a key named `cacert` containing a PEM-encoded CA certificate.
+                    maxLength: 253
+                    minLength: 1
+                    type: string
+                required:
+                - cloudName
+                - secretName
+                type: object
+              import:
+                description: |-
+                  import refers to an existing OpenStack resource which will be imported instead of
+                  creating a new one.
+                maxProperties: 1
+                minProperties: 1
+                properties:
+                  filter:
+                    description: |-
+                      filter contains a resource query which is expected to return a single
+                      result. The controller will continue to retry if filter returns no
+                      results. If filter returns multiple results the controller will set an
+                      error state and will not continue to retry.
+                    minProperties: 1
+                    properties:
+                      name:
+                        description: name is the exact name of the Swift container.
+                        maxLength: 255
+                        minLength: 1
+                        pattern: ^[^,]+$
+                        type: string
+                        x-kubernetes-validations:
+                        - message: Swift container names cannot contain '/'
+                          rule: '!self.contains(''/'')'
+                    type: object
+                  id:
+                    description: |-
+                      id contains the name of an existing resource. Note: This resource uses
+                      the resource name as the unique identifier, not a UUID.
+                      When specifying an import by ID, the resource MUST already exist.
+                      The ORC object will enter an error state if the resource does not exist.
+                    maxLength: 1024
+                    type: string
+                type: object
+              managedOptions:
+                description: managedOptions specifies options which may be applied
+                  to managed objects.
+                properties:
+                  onDelete:
+                    default: delete
+                    description: |-
+                      onDelete specifies the behaviour of the controller when the ORC
+                      object is deleted. Options are `delete` - delete the OpenStack resource;
+                      `detach` - do not delete the OpenStack resource. If not specified, the
+                      default is `delete`.
+                    enum:
+                    - delete
+                    - detach
+                    type: string
+                type: object
+              managementPolicy:
+                default: managed
+                description: |-
+                  managementPolicy defines how ORC will treat the object. Valid values are
+                  `managed`: ORC will create, update, and delete the resource; `unmanaged`:
+                  ORC will import an existing resource, and will not apply updates to it or
+                  delete it.
+                enum:
+                - managed
+                - unmanaged
+                type: string
+                x-kubernetes-validations:
+                - message: managementPolicy is immutable
+                  rule: self == oldSelf
+              resource:
+                description: |-
+                  resource specifies the desired state of the resource.
+
+                  resource may not be specified if the management policy is `unmanaged`.
+
+                  resource must be specified if the management policy is `managed`.
+                properties:
+                  metadata:
+                    description: metadata contains the X-Container-Meta-* properties
+                      of the container.
+                    items:
+                      description: SwiftContainerMetadata is a container metadata
+                        property.
+                      properties:
+                        name:
+                          description: |-
+                            name is the name of the metadata property, without the
+                            X-Container-Meta- prefix.
+                          maxLength: 128
+                          minLength: 1
+                          type: string
+                        value:
+                          description: value is the value of the metadata property.
+                          maxLength: 256
+                          minLength: 1
+                          type: string
+                      required:
+                      - name
+                      - value
+                      type: object
+                    maxItems: 90
+                    type: array
+                    x-kubernetes-list-map-keys:
+                    - name
+                    x-kubernetes-list-type: map
+                    x-kubernetes-validations:
+                    - message: metadata names must be unique ignoring ASCII case
+                      rule: self.all(m, self.exists_one(n, n.name.lowerAscii() ==
+                        m.name.lowerAscii()))
+                  name:
+                    description: |-
+                      name will be the name of the created resource. If not specified, the
+                      name of the ORC object will be used.
+                    maxLength: 255
+                    minLength: 1
+                    pattern: ^[^,]+$
+                    type: string
+                    x-kubernetes-validations:
+                    - message: Swift container names cannot contain '/'
+                      rule: '!self.contains(''/'')'
+                  readACL:
+                    description: readACL is the X-Container-Read access control list.
+                    maxLength: 1024
+                    minLength: 1
+                    type: string
+                  storagePolicy:
+                    description: storagePolicy is the name of the Swift storage policy
+                      for the container.
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                  writeACL:
+                    description: writeACL is the X-Container-Write access control
+                      list.
+                    maxLength: 1024
+                    minLength: 1
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: SwiftContainerResourceSpec is immutable
+                  rule: self == oldSelf
+              resyncPeriod:
+                description: |-
+                  resyncPeriod defines how frequently the controller will re-reconcile
+                  this resource even when no changes have been detected. This overrides
+                  the global default resync period. The value must be a valid Go duration
+                  string, e.g. "10m", "1h". Set to "0s" to disable periodic resync for
+                  this resource. Very low values may cause excessive OpenStack API load.
+                type: string
+            required:
+            - cloudCredentialsRef
+            type: object
+            x-kubernetes-validations:
+            - message: resource must be specified when policy is managed
+              rule: 'self.managementPolicy == ''managed'' ? has(self.resource) : true'
+            - message: import may not be specified when policy is managed
+              rule: 'self.managementPolicy == ''managed'' ? !has(self.__import__)
+                : true'
+            - message: resource may not be specified when policy is unmanaged
+              rule: 'self.managementPolicy == ''unmanaged'' ? !has(self.resource)
+                : true'
+            - message: import must be specified when policy is unmanaged
+              rule: 'self.managementPolicy == ''unmanaged'' ? has(self.__import__)
+                : true'
+            - message: managedOptions may only be provided when policy is managed
+              rule: 'has(self.managedOptions) ? self.managementPolicy == ''managed''
+                : true'
+            - message: spec.import.id must be a non-empty Swift container name without
+                '/'
+              rule: '!has(self.__import__) || !has(self.__import__.id) || (size(self.__import__.id)
+                > 0 && !self.__import__.id.contains(''/''))'
+          status:
+            description: status defines the observed state of the resource.
+            properties:
+              conditions:
+                description: |-
+                  conditions represents the observed status of the object.
+                  Known .status.conditions.type are: "Available", "Progressing"
+
+                  Available represents the availability of the OpenStack resource. If it is
+                  true then the resource is ready for use.
+
+                  Progressing indicates whether the controller is still attempting to
+                  reconcile the current state of the OpenStack resource to the desired
+                  state. Progressing will be False either because the desired state has
+                  been achieved, or because some terminal error prevents it from ever being
+                  achieved and the controller is no longer attempting to reconcile. If
+                  Progressing is True, an observer waiting on the resource should continue
+                  to wait.
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                maxItems: 32
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              id:
+                description: id is the unique identifier of the OpenStack resource.
+                maxLength: 1024
+                type: string
+              lastSyncTime:
+                description: |-
+                  lastSyncTime is the timestamp of the last successful reconciliation
+                  that fetched state from OpenStack. It is updated each time the
+                  controller successfully reads the resource state from the OpenStack
+                  API.
+                format: date-time
+                type: string
+              resource:
+                description: resource contains the observed state of the OpenStack
+                  resource.
+                properties:
+                  bytesUsed:
+                    description: bytesUsed is the total number of bytes stored in
+                      the container.
+                    format: int64
+                    type: integer
+                  metadata:
+                    description: |-
+                      metadata contains the X-Container-Meta-* properties of the container.
+                      TempURL keys are not reported.
+                    items:
+                      description: SwiftContainerMetadataStatus is an observed container
+                        metadata property.
+                      properties:
+                        name:
+                          description: name is the name of the metadata property.
+                          maxLength: 1024
+                          type: string
+                        value:
+                          description: value is the value of the metadata property.
+                          maxLength: 1024
+                          type: string
+                      type: object
+                    maxItems: 128
+                    type: array
+                    x-kubernetes-list-type: atomic
+                  name:
+                    description: name is the name of the container in Swift.
+                    maxLength: 1024
+                    type: string
+                  objectCount:
+                    description: objectCount is the number of objects stored in the
+                      container.
+                    format: int64
+                    type: integer
+                  readACL:
+                    description: readACL is the X-Container-Read access control list.
+                    maxLength: 1024
+                    type: string
+                  storagePolicy:
+                    description: storagePolicy is the name of the Swift storage policy
+                      for the container.
+                    maxLength: 1024
+                    type: string
+                  writeACL:
+                    description: writeACL is the X-Container-Write access control
+                      list.
+                    maxLength: 1024
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
   name: trunks.openstack.k-orc.cloud
 spec:
   group: openstack.k-orc.cloud
@@ -12431,18 +14382,12 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: portRef is immutable
-                      rule: self == oldSelf
                   projectRef:
                     description: projectRef is a reference to the ORC Project which
                       this resource is associated with.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: projectRef is immutable
-                      rule: self == oldSelf
                   subports:
                     description: subports is the list of ports to attach to the trunk.
                     items:
@@ -12495,6 +14440,15 @@ spec:
                 required:
                 - portRef
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .portRef
+                  message: portRef is immutable
+                  rule: has(self.portRef) == has(oldSelf.portRef) && (!has(self.portRef)
+                    || self.portRef == oldSelf.portRef)
+                - fieldPath: .projectRef
+                  message: projectRef is immutable
+                  rule: has(self.projectRef) == has(oldSelf.projectRef) && (!has(self.projectRef)
+                    || self.projectRef == oldSelf.projectRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -12814,8 +14768,9 @@ spec:
                       id contains the unique identifier of an existing OpenStack resource. Note
                       that when specifying an import by ID, the resource MUST already exist.
                       The ORC object will enter an error state if the resource does not exist.
-                    format: uuid
-                    maxLength: 36
+                    maxLength: 64
+                    minLength: 32
+                    pattern: ^([0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12}|[0-9a-fA-F]{64})$
                     type: string
                 type: object
               managedOptions:
@@ -12862,9 +14817,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: defaultProjectRef is immutable
-                      rule: self == oldSelf
                   description:
                     description: description is a human-readable description for the
                       resource.
@@ -12877,9 +14829,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: domainRef is immutable
-                      rule: self == oldSelf
                   enabled:
                     description: enabled defines whether a user is enabled or disabled
                     type: boolean
@@ -12903,6 +14852,15 @@ spec:
                 x-kubernetes-validations:
                 - message: passwordRef may not be removed once set
                   rule: '!has(oldSelf.passwordRef) || has(self.passwordRef)'
+                - fieldPath: .defaultProjectRef
+                  message: defaultProjectRef is immutable
+                  rule: has(self.defaultProjectRef) == has(oldSelf.defaultProjectRef)
+                    && (!has(self.defaultProjectRef) || self.defaultProjectRef ==
+                    oldSelf.defaultProjectRef)
+                - fieldPath: .domainRef
+                  message: domainRef is immutable
+                  rule: has(self.domainRef) == has(oldSelf.domainRef) && (!has(self.domainRef)
+                    || self.domainRef == oldSelf.domainRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -13232,9 +15190,6 @@ spec:
                       to create the volume.
                     maxLength: 255
                     type: string
-                    x-kubernetes-validations:
-                    - message: availabilityZone is immutable
-                      rule: self == oldSelf
                   description:
                     description: description is a human-readable description for the
                       resource.
@@ -13249,9 +15204,6 @@ spec:
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: imageRef is immutable
-                      rule: self == oldSelf
                   metadata:
                     description: |-
                       metadata key and value pairs to be associated with the volume.
@@ -13274,9 +15226,6 @@ spec:
                     maxItems: 64
                     type: array
                     x-kubernetes-list-type: atomic
-                    x-kubernetes-validations:
-                    - message: metadata is immutable
-                      rule: self == oldSelf
                   name:
                     description: |-
                       name will be the name of the created resource. If not specified, the
@@ -13290,21 +15239,36 @@ spec:
                     format: int32
                     minimum: 1
                     type: integer
-                    x-kubernetes-validations:
-                    - message: size is immutable
-                      rule: self == oldSelf
                   volumeTypeRef:
                     description: volumeTypeRef is a reference to the ORC VolumeType
                       which this resource is associated with.
                     maxLength: 253
                     minLength: 1
                     type: string
-                    x-kubernetes-validations:
-                    - message: volumeTypeRef is immutable
-                      rule: self == oldSelf
                 required:
                 - size
                 type: object
+                x-kubernetes-validations:
+                - fieldPath: .availabilityZone
+                  message: availabilityZone is immutable
+                  rule: has(self.availabilityZone) == has(oldSelf.availabilityZone)
+                    && (!has(self.availabilityZone) || self.availabilityZone == oldSelf.availabilityZone)
+                - fieldPath: .imageRef
+                  message: imageRef is immutable
+                  rule: has(self.imageRef) == has(oldSelf.imageRef) && (!has(self.imageRef)
+                    || self.imageRef == oldSelf.imageRef)
+                - fieldPath: .metadata
+                  message: metadata is immutable
+                  rule: has(self.metadata) == has(oldSelf.metadata) && (!has(self.metadata)
+                    || self.metadata == oldSelf.metadata)
+                - fieldPath: .size
+                  message: size is immutable
+                  rule: has(self.size) == has(oldSelf.size) && (!has(self.size) ||
+                    self.size == oldSelf.size)
+                - fieldPath: .volumeTypeRef
+                  message: volumeTypeRef is immutable
+                  rule: has(self.volumeTypeRef) == has(oldSelf.volumeTypeRef) && (!has(self.volumeTypeRef)
+                    || self.volumeTypeRef == oldSelf.volumeTypeRef)
               resyncPeriod:
                 description: |-
                   resyncPeriod defines how frequently the controller will re-reconcile
@@ -13988,12 +15952,15 @@ rules:
   - flavors
   - floatingips
   - groups
+  - hostaggregates
   - images
   - keypairs
+  - leases
   - limits
   - networks
   - ports
   - projects
+  - recordsets
   - regions
   - registeredlimits
   - roles
@@ -14007,6 +15974,7 @@ rules:
   - sharenetworks
   - subnets
   - subnetpools
+  - swiftcontainers
   - trunks
   - users
   - volumes
@@ -14040,12 +16008,15 @@ rules:
   - flavors
   - floatingips
   - groups
+  - hostaggregates
   - images
   - keypairs
+  - leases
   - limits
   - networks
   - ports
   - projects
+  - recordsets
   - regions
   - registeredlimits
   - roles
@@ -14059,6 +16030,7 @@ rules:
   - sharenetworks
   - subnets
   - subnetpools
+  - swiftcontainers
   - trunks
   - users
   - volumes
@@ -14078,12 +16050,15 @@ rules:
   - flavors/status
   - floatingips/status
   - groups/status
+  - hostaggregates/status
   - images/status
   - keypairs/status
+  - leases/status
   - limits/status
   - networks/status
   - ports/status
   - projects/status
+  - recordsets/status
   - regions/status
   - registeredlimits/status
   - roles/status
@@ -14097,6 +16072,7 @@ rules:
   - sharenetworks/status
   - subnets/status
   - subnetpools/status
+  - swiftcontainers/status
   - trunks/status
   - users/status
   - volumes/status
@@ -14130,12 +16106,15 @@ rules:
   - flavors
   - floatingips
   - groups
+  - hostaggregates
   - images
   - keypairs
+  - leases
   - limits
   - networks
   - ports
   - projects
+  - recordsets
   - regions
   - registeredlimits
   - roleassignments
@@ -14149,6 +16128,7 @@ rules:
   - sharenetworks
   - subnetpools
   - subnets
+  - swiftcontainers
   - trunks
   - users
   - volumes
@@ -14172,12 +16152,15 @@ rules:
   - flavors/status
   - floatingips/status
   - groups/status
+  - hostaggregates/status
   - images/status
   - keypairs/status
+  - leases/status
   - limits/status
   - networks/status
   - ports/status
   - projects/status
+  - recordsets/status
   - regions/status
   - registeredlimits/status
   - roleassignments/status
@@ -14191,6 +16174,7 @@ rules:
   - sharenetworks/status
   - subnetpools/status
   - subnets/status
+  - swiftcontainers/status
   - trunks/status
   - users/status
   - volumes/status
@@ -14320,7 +16304,7 @@ spec:
         - --health-probe-bind-address=:8081
         command:
         - /manager
-        image: quay.io/orc/openstack-resource-controller:v3.0.0-pre1
+        image: quay.io/orc/openstack-resource-controller:v3.0.0-pre2
         livenessProbe:
           httpGet:
             path: /healthz
@@ -14347,8 +16331,6 @@ spec:
             drop:
             - ALL
           privileged: false
-          runAsGroup: 65532
-          runAsUser: 65532
         terminationMessagePolicy: FallbackToLogsOnError
       securityContext:
         runAsNonRoot: true
