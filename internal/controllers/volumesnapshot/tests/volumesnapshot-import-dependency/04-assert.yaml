@@ -1,0 +1,20 @@
+---
+apiVersion: kuttl.dev/v1beta1
+kind: TestAssert
+commands:
+- script: "! kubectl get volumesnapshot.openstack.k-orc.cloud volumesnapshot-import-dependency --namespace $NAMESPACE"
+  skipLogOutput: true
+---
+# Deleting an unmanaged import must leave the managed source resource intact.
+apiVersion: openstack.k-orc.cloud/v1alpha1
+kind: VolumeSnapshot
+metadata:
+  name: volumesnapshot-import-dependency-external
+status:
+  conditions:
+  - type: Available
+    status: "True"
+    reason: Success
+  - type: Progressing
+    status: "False"
+    reason: Success

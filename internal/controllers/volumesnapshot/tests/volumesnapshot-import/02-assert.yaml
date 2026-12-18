@@ -1,0 +1,43 @@
+---
+apiVersion: kuttl.dev/v1beta1
+kind: TestAssert
+resourceRefs:
+- apiVersion: openstack.k-orc.cloud/v1alpha1
+  kind: VolumeSnapshot
+  name: volumesnapshot-import-external
+  ref: created
+- apiVersion: openstack.k-orc.cloud/v1alpha1
+  kind: VolumeSnapshot
+  name: volumesnapshot-import-external-not-this-one
+  ref: trap
+- apiVersion: openstack.k-orc.cloud/v1alpha1
+  kind: VolumeSnapshot
+  name: volumesnapshot-import
+  ref: imported
+- apiVersion: openstack.k-orc.cloud/v1alpha1
+  kind: Volume
+  name: volumesnapshot-import
+  ref: volume
+assertAll:
+- celExpr: "created.status.id != ''"
+- celExpr: "created.status.id != trap.status.id"
+- celExpr: "imported.status.id == created.status.id"
+- celExpr: "imported.status.resource.volumeID == volume.status.id"
+---
+apiVersion: openstack.k-orc.cloud/v1alpha1
+kind: VolumeSnapshot
+metadata:
+  name: volumesnapshot-import
+status:
+  conditions:
+  - type: Available
+    status: "True"
+    reason: Success
+  - type: Progressing
+    status: "False"
+    reason: Success
+  resource:
+    name: volumesnapshot-import-external
+    description: VolumeSnapshot volumesnapshot-import-external from "volumesnapshot-import" test
+    status: available
+    size: 1

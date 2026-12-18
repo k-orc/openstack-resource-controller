@@ -252,6 +252,8 @@ nameReference:
     path: spec/resource/passwordRef
   - kind: Volume
     path: spec/cloudCredentialsRef/secretName
+  - kind: VolumeSnapshot
+    path: spec/cloudCredentialsRef/secretName
   - kind: VolumeType
     path: spec/cloudCredentialsRef/secretName
   kind: Secret
@@ -314,6 +316,10 @@ nameReference:
     path: spec/resource/bootVolume/volumeRef
   - kind: Server
     path: spec/resource/volumes[]/volumeRef
+  - kind: VolumeSnapshot
+    path: spec/import/filter/volumeRef
+  - kind: VolumeSnapshot
+    path: spec/resource/volumeRef
   kind: Volume
 - fieldSpecs:
   - kind: Volume

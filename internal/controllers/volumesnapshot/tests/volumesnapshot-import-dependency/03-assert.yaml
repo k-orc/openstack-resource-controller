@@ -1,0 +1,20 @@
+---
+apiVersion: kuttl.dev/v1beta1
+kind: TestAssert
+commands:
+- script: "! kubectl get volume.openstack.k-orc.cloud volumesnapshot-import-dependency --namespace $NAMESPACE"
+  skipLogOutput: true
+---
+# Removing the import dependency must not remove the imported snapshot.
+apiVersion: openstack.k-orc.cloud/v1alpha1
+kind: VolumeSnapshot
+metadata:
+  name: volumesnapshot-import-dependency
+status:
+  conditions:
+  - type: Available
+    status: "True"
+    reason: Success
+  - type: Progressing
+    status: "False"
+    reason: Success

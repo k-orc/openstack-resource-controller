@@ -1,0 +1,19 @@
+---
+apiVersion: openstack.k-orc.cloud/v1alpha1
+kind: VolumeSnapshot
+metadata:
+  name: volumesnapshot-sample
+spec:
+  cloudCredentialsRef:
+    cloudName: openstack
+    secretName: openstack-clouds
+  managementPolicy: managed
+  resource:
+    name: volumesnapshot-sample
+    description: Sample VolumeSnapshot
+    # Reference an existing ORC Volume in the same namespace.
+    volumeRef: volume-sample
+    force: false
+    metadata:
+    - name: purpose
+      value: sample

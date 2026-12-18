@@ -1,0 +1,9 @@
+---
+apiVersion: kuttl.dev/v1beta1
+kind: TestStep
+commands:
+# Deletion must remain blocked until the snapshots are deleted.
+- command: kubectl delete volume.openstack.k-orc.cloud volumesnapshot-dependency volumesnapshot-dependency-pending --wait=false
+  namespaced: true
+- command: kubectl delete secret volumesnapshot-dependency --wait=false
+  namespaced: true

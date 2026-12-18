@@ -56,6 +56,7 @@ type MockScopeFactory struct {
 	UserClient                  *mock.MockUserClient
 	SwiftContainerClient        *mock.MockSwiftContainerClient
 	VolumeClient                *mock.MockVolumeClient
+	VolumeSnapshotClient        *mock.MockVolumeSnapshotClient
 	VolumeTypeClient            *mock.MockVolumeTypeClient
 	ShareNetworkClient          *mock.MockShareNetworkClient
 	SubnetPoolClient            *mock.MockSubnetPoolClient
@@ -89,6 +90,7 @@ func NewMockScopeFactory(mockCtrl *gomock.Controller) *MockScopeFactory {
 	sharenetworkClient := mock.NewMockShareNetworkClient(mockCtrl)
 	subnetpoolClient := mock.NewMockSubnetPoolClient(mockCtrl)
 	volumeClient := mock.NewMockVolumeClient(mockCtrl)
+	volumesnapshotClient := mock.NewMockVolumeSnapshotClient(mockCtrl)
 	volumetypeClient := mock.NewMockVolumeTypeClient(mockCtrl)
 	limitClient := mock.NewMockLimitClient(mockCtrl)
 
@@ -117,6 +119,7 @@ func NewMockScopeFactory(mockCtrl *gomock.Controller) *MockScopeFactory {
 		UserClient:                  userClient,
 		SwiftContainerClient:        swiftContainerClient,
 		VolumeClient:                volumeClient,
+		VolumeSnapshotClient:        volumesnapshotClient,
 		VolumeTypeClient:            volumetypeClient,
 		LimitClient:                 limitClient,
 	}
@@ -159,6 +162,10 @@ func (f *MockScopeFactory) NewUserClient() (osclients.UserClient, error) {
 
 func (f *MockScopeFactory) NewVolumeClient() (osclients.VolumeClient, error) {
 	return f.VolumeClient, nil
+}
+
+func (f *MockScopeFactory) NewVolumeSnapshotClient() (osclients.VolumeSnapshotClient, error) {
+	return f.VolumeSnapshotClient, nil
 }
 
 func (f *MockScopeFactory) NewVolumeTypeClient() (osclients.VolumeTypeClient, error) {

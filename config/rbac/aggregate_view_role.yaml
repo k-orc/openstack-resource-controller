@@ -51,6 +51,7 @@ rules:
   - trunks
   - users
   - volumes
+  - volumesnapshots
   - volumetypes
   verbs:
   - get
@@ -93,6 +94,7 @@ rules:
   - trunks/status
   - users/status
   - volumes/status
+  - volumesnapshots/status
   - volumetypes/status
   verbs:
   - get

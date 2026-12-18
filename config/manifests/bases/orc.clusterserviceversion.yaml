@@ -194,6 +194,11 @@ spec:
       kind: Volume
       name: volumes.openstack.k-orc.cloud
       version: v1alpha1
+    - description: VolumeSnapshot is the Schema for an ORC resource.
+      displayName: Volume Snapshot
+      kind: VolumeSnapshot
+      name: volumesnapshots.openstack.k-orc.cloud
+      version: v1alpha1
     - description: VolumeType is the Schema for an ORC resource.
       displayName: Volume Type
       kind: VolumeType
