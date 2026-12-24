@@ -263,6 +263,13 @@ var _ = Describe("Upload tests", Ordered, func() {
 		Entry("sha512", orcv1alpha1.ImageHashAlgorithmSHA512),
 	)
 
+	It("should fail without uploading when the server does not return the image", func() {
+		// The file server returns 404 for unknown paths. The mock allows the
+		// upload, so uploading the error page would make this succeed.
+		err := uploadTest("missing.img", optionalUpload())
+		Expect(err).To(MatchError(ContainSubstring("404 Not Found")), "uploadImageContent()")
+	})
+
 	DescribeTable("should fail to uncompress invalid",
 		func(algorithm orcv1alpha1.ImageCompression) {
 			// Some compression algorithms read data and return an

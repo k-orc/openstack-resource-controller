@@ -102,6 +102,9 @@ func (actuator imageActuator) uploadImageContent(ctx context.Context, orcImage *
 		err = errors.Join(err, resp.Body.Close())
 	}()
 	log.V(logging.Debug).Info("got response", "status", resp.Status, "contentLength", resp.ContentLength)
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("error requesting %s: unexpected status %s", download.URL, resp.Status)
+	}
 
 	// Report progress while reading downloaded data
 	reader := newReaderWithProgress(resp.Body, actuator.downloadProgressReporter(ctx, orcImage, resp.ContentLength))
