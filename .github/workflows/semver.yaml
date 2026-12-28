@@ -42,7 +42,7 @@ jobs:
       # if semver=major, this will return RC=1, so let's ignore the failure so label
       # can be set later. We check for actual errors in the next step.
       continue-on-error: true
-      uses: joelanford/go-apidiff@60c4206be8f84348ebda2a3e0c3ac9cb54b8f685 # tag=v0.8.3
+      uses: joelanford/go-apidiff@54b22644b9d5108802af8e1f04bb4684f2ec9cdc # tag=v0.8.4
 
     # go-apidiff returns RC=1 when semver=major, which makes the workflow to return
     # a failure. Instead let's just return a failure if go-apidiff failed to run.
