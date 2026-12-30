@@ -17,11 +17,19 @@ limitations under the License.
 package role
 
 import (
+	"context"
 	"testing"
 
 	"github.com/gophercloud/gophercloud/v2/openstack/identity/v3/roles"
-	orcv1alpha1 "github.com/k-orc/openstack-resource-controller/v3/api/v1alpha1"
+	"go.uber.org/mock/gomock"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/utils/ptr"
+	"sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/client/fake"
+
+	orcv1alpha1 "github.com/k-orc/openstack-resource-controller/v3/api/v1alpha1"
+	"github.com/k-orc/openstack-resource-controller/v3/internal/osclients/mock"
 )
 
 func TestNeedsUpdate(t *testing.T) {
@@ -115,5 +123,85 @@ func TestHandleDescriptionUpdate(t *testing.T) {
 			}
 		})
 
+	}
+}
+
+func TestListOSResourcesForAdoption(t *testing.T) {
+	const namespace = "test-namespace"
+
+	testcases := []struct {
+		name       string
+		domainRef  *orcv1alpha1.KubernetesNameRef
+		k8sObjects []client.Object
+		wantAdopt  bool
+	}{
+		{
+			name:      "Domain dosen't exist",
+			domainRef: ptr.To[orcv1alpha1.KubernetesNameRef]("frankfurt"),
+			wantAdopt: false,
+		},
+		{
+			name:      "Domain exist but is not ready",
+			domainRef: ptr.To[orcv1alpha1.KubernetesNameRef]("frankfurt"),
+			k8sObjects: []client.Object{
+				&orcv1alpha1.Domain{
+					ObjectMeta: metav1.ObjectMeta{
+						Name:      "frankfurt",
+						Namespace: namespace,
+					},
+
+					// No status here, which means the domain is considered as not ready
+				},
+			},
+			wantAdopt: false,
+		},
+
+		{
+			name:      "Domain exist and is ready",
+			domainRef: ptr.To[orcv1alpha1.KubernetesNameRef]("frankfurt"),
+			k8sObjects: []client.Object{
+				&orcv1alpha1.Domain{
+					ObjectMeta: metav1.ObjectMeta{
+						Name:      "frankfurt",
+						Namespace: namespace,
+					},
+					Status: orcv1alpha1.DomainStatus{
+						ID: ptr.To("abc123"),
+						Conditions: []metav1.Condition{
+							{Type: orcv1alpha1.ConditionAvailable, Status: metav1.ConditionTrue},
+						},
+					},
+				},
+			},
+			wantAdopt: true,
+		},
+	}
+
+	for _, tt := range testcases {
+		t.Run(tt.name, func(t *testing.T) {
+			scheme := runtime.NewScheme()
+			if err := orcv1alpha1.AddToScheme(scheme); err != nil {
+				t.Fatal(err)
+			}
+			k8sclient := fake.NewClientBuilder().WithScheme(scheme).WithObjects(tt.k8sObjects...).Build()
+			keystone := mock.NewMockRoleClient(gomock.NewController(t))
+
+			if tt.wantAdopt {
+				keystone.EXPECT().ListRoles(gomock.Any(), roles.ListOpts{Name: "operator", DomainID: "abc123"})
+			}
+
+			role := &orcv1alpha1.Role{
+				ObjectMeta: metav1.ObjectMeta{Name: "operator", Namespace: namespace},
+				Spec: orcv1alpha1.RoleSpec{
+					Resource: &orcv1alpha1.RoleResourceSpec{DomainRef: tt.domainRef},
+				},
+			}
+			actuator := roleActuator{osClient: keystone, k8sClient: k8sclient}
+			_, canAdopt := actuator.ListOSResourcesForAdoption(context.Background(), role)
+
+			if canAdopt != tt.wantAdopt {
+				t.Errorf("canAdopt: want %v, got %v", tt.wantAdopt, canAdopt)
+			}
+		})
 	}
 }
